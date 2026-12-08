@@ -215,7 +215,10 @@
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-terracotta-950 uppercase mb-1">Mật khẩu *</label>
-                            <input type="password" id="staffLoginPass" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-chamgold-600/40 bg-white text-sm focus:outline-none focus:border-terracotta-800">
+                            <div class="relative">
+                                <input type="password" id="staffLoginPass" required placeholder="••••••••" class="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-chamgold-600/40 bg-white text-sm focus:outline-none focus:border-terracotta-800">
+                                <button type="button" onclick="toggleStaffLoginPass()" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-500 hover:text-terracotta-800 text-xs font-semibold px-1" title="Hiện/Ẩn mật khẩu">👁️</button>
+                            </div>
                         </div>
                     </div>
                     <button type="submit" class="w-full py-3 rounded-xl bg-chamgold-600 hover:bg-chamgold-700 text-white font-semibold text-sm shadow-md transition">
@@ -239,6 +242,7 @@
                             <select id="regBranch" class="w-full px-3.5 py-2.5 rounded-xl border border-chamgold-600/40 bg-white text-sm focus:outline-none focus:border-terracotta-800">
                                 <option value="Chi 1">Chi 1</option>
                                 <option value="Chi 2">Chi 2</option>
+                                <option value="Chi 3">Chi 3</option>
                                 <option value="Nhánh ngoại">Nhánh ngoại</option>
                                 <option value="Chưa rõ">Chưa rõ — chờ Trưởng chi / Admin xác nhận</option>
                             </select>
@@ -249,30 +253,13 @@
                     </button>
                 </form>
 
-                <!-- TÀI KHOẢN MẪU HỖ TRỢ KIỂM TRA NHANH -->
-                <div class="bg-amber-50/90 border border-chamgold-500/50 rounded-2xl p-3.5 text-xs text-stone-800 space-y-2">
-                    <div class="font-bold text-terracotta-900 flex flex-wrap items-center justify-between gap-2">
-                        <span>🔑 Tài khoản đăng nhập nhanh:</span>
-                        <span class="text-[11px] font-normal text-terracotta-800">Admin: Trà Quang Kiên (0903513573)</span>
+                <!-- CHÂN TRANG ĐĂNG NHẬP BẢO MẬT (KHÔNG LỘ MẬT KHẨU) -->
+                <div class="bg-amber-50/90 border border-chamgold-500/50 rounded-2xl p-3.5 text-xs text-stone-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <span class="font-bold text-terracotta-900">🔐 Quên mật khẩu?</span>
+                        <span>Liên hệ Admin Tổng: <strong>Trà Quang Kiên</strong> (SĐT: <a href="tel:0903513573" class="font-bold text-terracotta-800 underline">0903513573</a>) để được hỗ trợ khôi phục.</span>
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        <button type="button" onclick="quickFillDemo('admin')" class="text-left p-2 rounded-xl bg-white hover:bg-amber-100/70 border border-chamgold-500/40 transition">
-                            <div class="font-bold text-terracotta-900">Admin Tổng: Trà Quang Kiên</div>
-                            <div class="text-[11px] text-stone-600">SĐT: <code>0903513573</code> • Pass: <code>admin</code></div>
-                        </button>
-                        <button type="button" onclick="quickFillDemo('chi1')" class="text-left p-2 rounded-xl bg-white hover:bg-amber-100/70 border border-chamgold-500/40 transition">
-                            <div class="font-bold text-chamgold-700">Trưởng Chi 1: Trà Quốc Bảo</div>
-                            <div class="text-[11px] text-stone-600">SĐT: <code>0901111001</code> • Pass: <code>chi123</code></div>
-                        </button>
-                        <button type="button" onclick="quickFillDemo('chi2')" class="text-left p-2 rounded-xl bg-white hover:bg-amber-100/70 border border-chamgold-500/40 transition">
-                            <div class="font-bold text-chamgold-700">Trưởng Chi 2: Trà Thanh Tùng</div>
-                            <div class="text-[11px] text-stone-600">SĐT: <code>0902222001</code> • Pass: <code>chi223</code></div>
-                        </button>
-                        <button type="button" onclick="quickFillDemo('member')" class="text-left p-2 rounded-xl bg-white hover:bg-emerald-50 border border-emerald-300 transition">
-                            <div class="font-bold text-emerald-800">Thành viên: Trà Hoàng Nam</div>
-                            <div class="text-[11px] text-stone-600">SĐT: <code>0911223344</code> (Chỉ SĐT + Họ tên)</div>
-                        </button>
-                    </div>
+                    <span class="text-[11px] text-stone-500 shrink-0">Bảo mật nội bộ Tộc TRÀ</span>
                 </div>
             </div>
 
@@ -297,11 +284,14 @@
                                 </svg>
                             </div>
                             <div class="min-w-0">
-                                <div class="flex items-center gap-2">
+                                <div class="flex items-center gap-2 flex-wrap">
                                     <h1 class="font-heritage text-base sm:text-lg font-bold text-chamgold-300 truncate">GIA PHẢ TỘC TRÀ</h1>
                                     <span id="mainCloudBadge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-950/80 text-emerald-300 border border-emerald-500/40 shrink-0">
-                                        ☁️ Đã đồng bộ Supabase
+                                        ☁️ Đã đồng bộ đám mây (Realtime)
                                     </span>
+                                    <button type="button" onclick="forceSyncNow()" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/10 hover:bg-white/20 text-amber-100 border border-chamgold-300/35 shrink-0" title="Đẩy và tải lại dữ liệu mới nhất với Supabase">
+                                        🔄 Đồng bộ ngay
+                                    </button>
                                 </div>
                                 <p id="currentUserBadge" class="text-[11px] text-amber-100/90 truncate">Đang đăng nhập...</p>
                             </div>
@@ -311,7 +301,7 @@
                         </button>
                     </div>
 
-                    <!-- 5 Tab chức năng chính -->
+                    <!-- Các Tab chức năng chính -->
                     <nav class="flex items-center gap-1 overflow-x-auto pb-1 lg:pb-0 bg-terracotta-950/75 p-1 rounded-2xl border border-chamgold-400/25">
                         <button onclick="switchMainTab('tree')" id="tab-tree" class="main-tab px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-chamgold-600 text-white shadow transition">
                             🌳 Sơ đồ cây
@@ -328,6 +318,9 @@
                         </button>
                         <button onclick="switchMainTab('rituals')" id="tab-rituals" class="main-tab px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap text-amber-100 hover:bg-white/10 transition">
                             📜 Văn khấn & Âm lịch
+                        </button>
+                        <button onclick="switchMainTab('accounts')" id="tab-accounts" class="hidden main-tab px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap text-amber-100 hover:bg-white/10 transition">
+                            🔐 Quản lý Tài khoản & Mật khẩu
                         </button>
                     </nav>
                 </div>
@@ -551,7 +544,89 @@
                     </button>
                 </div>
             </section>
+
+            <!-- TAB 6: QUẢN LÝ TÀI KHOẢN & KHÔI PHỤC MẬT KHẨU (CHỈ ADMIN TRÀ QUANG KIÊN) -->
+            <section id="view-accounts" class="hidden max-w-6xl w-full mx-auto px-3 sm:px-6 py-6 space-y-6">
+                <div class="bg-white rounded-2xl border border-chamgold-600/30 p-5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="font-heritage text-lg sm:text-xl font-bold text-terracotta-900">🔐 Quản Lý Tài Khoản & Khôi Phục Mật Khẩu (Admin)</h2>
+                        <p class="text-xs sm:text-sm text-stone-600 mt-0.5">
+                            Toàn quyền xem mật khẩu các Trưởng chi để hỗ trợ khôi phục khi quên, cấp lại mật khẩu mới hoặc tạo thêm tài khoản Trưởng chi.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap gap-2 shrink-0">
+                        <button type="button" onclick="toggleShowAllPasswords()" id="btnToggleAllPass" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 border border-chamgold-600/40 text-xs sm:text-sm font-semibold text-terracotta-950">
+                            👁️ Hiện tất cả mật khẩu
+                        </button>
+                        <button type="button" onclick="openAccountModal(null)" class="px-4 py-2 rounded-xl bg-terracotta-800 hover:bg-terracotta-900 text-white text-xs sm:text-sm font-semibold shadow-2xs">
+                            + Thêm Trưởng chi / Tài khoản
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-chamgold-600/30 overflow-hidden shadow-2xs">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead>
+                                <tr class="bg-terracotta-900 text-chamgold-300 border-b border-chamgold-500">
+                                    <th class="py-3 px-4 font-bold">Họ và tên</th>
+                                    <th class="py-3 px-4 font-bold">Số điện thoại</th>
+                                    <th class="py-3 px-4 font-bold">Vai trò & Chi phụ trách</th>
+                                    <th class="py-3 px-4 font-bold">Mật khẩu hiện tại</th>
+                                    <th class="py-3 px-4 font-bold text-right">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="accountsTableBody" class="divide-y divide-stone-200"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
         </main>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL CẤP LẠI MẬT KHẨU / THÊM TRƯỞNG CHI (CHỈ ADMIN)                  -->
+    <!-- ===================================================================== -->
+    <div id="accountFormModal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4" onclick="closeAccountModal(event)">
+        <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden border border-chamgold-500/60" onclick="event.stopPropagation()">
+            <div class="bg-terracotta-900 text-white px-5 py-4 flex items-center justify-between border-b border-chamgold-400">
+                <h3 id="accModalTitle" class="font-heritage text-base sm:text-lg font-bold text-chamgold-300">Cấp lại mật khẩu / Tài khoản</h3>
+                <button type="button" onclick="closeAccountModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center">✕</button>
+            </div>
+            <form onsubmit="saveAccountForm(event)" class="p-5 space-y-3.5 text-sm">
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 mb-1">Họ và tên *</label>
+                    <input type="text" id="accNameInput" required placeholder="Vd: Trà Văn Minh" class="w-full px-3 py-2 rounded-xl border border-chamgold-600/35">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 mb-1">Số điện thoại đăng nhập *</label>
+                    <input type="tel" id="accPhoneInput" required placeholder="Vd: 0903333001" class="w-full px-3 py-2 rounded-xl border border-chamgold-600/35">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-stone-700 mb-1">Vai trò *</label>
+                        <select id="accRoleInput" onchange="toggleAccPassField()" class="w-full px-3 py-2 rounded-xl border border-chamgold-600/35 bg-white">
+                            <option value="chi_head">Trưởng chi</option>
+                            <option value="member">Thành viên</option>
+                            <option value="admin">Admin Tổng</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-stone-700 mb-1">Phạm vi Chi</label>
+                        <input type="text" id="accChiInput" placeholder="Vd: Chi 1, Chi 2, Chi 3..." value="Chi 1" class="w-full px-3 py-2 rounded-xl border border-chamgold-600/35">
+                    </div>
+                </div>
+                <div id="accPassWrapper">
+                    <label class="block text-xs font-bold text-stone-700 mb-1">Mật khẩu đăng nhập *</label>
+                    <input type="text" id="accPassInput" placeholder="Nhập mật khẩu mới cho Trưởng chi / Admin" class="w-full px-3 py-2 rounded-xl border border-chamgold-600/35 bg-amber-50/50 font-mono">
+                    <p class="text-[11px] text-stone-500 mt-1">Thành viên thường đăng nhập bằng SĐT + Họ tên nên không cần mật khẩu.</p>
+                </div>
+                <div class="pt-2 flex justify-end gap-2 border-t border-stone-200">
+                    <button type="button" onclick="closeAccountModal()" class="px-4 py-2 rounded-xl bg-stone-100 text-stone-700 font-medium">Hủy</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-terracotta-800 hover:bg-terracotta-900 text-white font-semibold">Lưu & Đồng bộ</button>
+                </div>
+            </form>
+        </div>
     </div>
 
     <!-- ===================================================================== -->
@@ -1710,10 +1785,11 @@
         async function executeWipeSampleData() {
             if (currentUser?.role !== 'admin') return;
             const rootName = document.getElementById('wipeRootNameInput').value.trim() || 'Thủy Tổ Tộc Trà';
+            const adminAcc = db.users.find(u => u.phone === '0903513573') || {
+                id: 'u1', phone: '0903513573', name: 'Trà Quang Kiên', role: 'admin', chiScope: 'ALL', pass: 'admin', status: 'approved', createdAt: new Date().toLocaleDateString('vi-VN')
+            };
             db = {
-                users: [
-                    { id: 'u1', phone: '0903513573', name: 'Trà Quang Kiên', role: 'admin', chiScope: 'ALL', pass: 'admin', status: 'approved', createdAt: new Date().toLocaleDateString('vi-VN') }
-                ],
+                users: [adminAcc],
                 members: [
                     {
                         id: 'p_root_1', parentId: null, spouseOf: null, generation: 1, sortOrder: 1,
@@ -1735,363 +1811,362 @@
         }
 
         // =====================================================================
-        // NHẬP LIỆU / ĐỀ XUẤT CẬP NHẬT & TẢI ẢNH LÊN SUPABASE STORAGE
+        // CẤU HÌNH KẾT NỐI SUPABASE DỰ ÁN GIA PHẢ TỘC TRÀ
         // =====================================================================
-        function openPersonForm(mode) {
-            const base = db.members.find(m => m.id === activePersonId);
-            if (!base) return;
-            formActionMode = mode;
-            closeProfileModal();
+        const SUPABASE_URL = 'https://ztghijhmgeyfhpguczqp.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_TmNK-H-8w3iAkuwrsDkAlQ_xEcESRiQ';
+        const CLOUD_ROW_ID = 'toc_tra_main';
+        const LOCAL_CACHE_KEY = 'giapha_toc_tra_cache_v4';
 
-            const direct = canDirectManageBranch(base.branch);
-            let nextGen = base.generation;
-            let nextBranch = base.branch;
-            let nextLineage = base.lineage;
-            let ruleNote = '';
-            document.getElementById('pfUploadStatus').textContent = '';
-            document.getElementById('pfAvatarFileInput').value = '';
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-            if (mode === 'edit') {
-                document.getElementById('personFormTitle').textContent = `Cập nhật hồ sơ: ${base.name}`;
-                document.getElementById('pfName').value = base.name;
-                document.getElementById('pfBirthOrder').value = base.birthOrder || '';
-                document.getElementById('pfStatus').value = base.alive ? 'alive' : 'deceased';
-                document.getElementById('pfBirthYear').value = base.birthYear || '';
-                document.getElementById('pfPhone').value = base.phone || '';
-                document.getElementById('pfJob').value = base.job || '';
-                document.getElementById('pfAddress').value = base.address || '';
-                document.getElementById('pfLifeSpan').value = base.lifeSpan || '';
-                document.getElementById('pfLunarDeath').value = base.lunarDeath || '';
-                pfAvatarData = base.avatar;
-                ruleNote = `Giữ nguyên Đời ${base.generation} • ${base.branch} • ${base.lineage}.`;
-            } else if (mode === 'add_child') {
-                nextGen = base.generation + 1;
-                if (base.isFemaleLine || base.lineage === 'Ngoại tộc') {
-                    nextBranch = 'Nhánh ngoại';
-                    nextLineage = 'Ngoại tộc';
-                } else {
-                    nextBranch = base.branch === 'Gốc' ? 'Chi 1' : base.branch;
-                    nextLineage = 'Nội tộc';
-                }
-                document.getElementById('personFormTitle').textContent = `Thêm con của ${base.name}`;
-                document.getElementById('pfName').value = '';
-                document.getElementById('pfBirthOrder').value = '';
-                document.getElementById('pfStatus').value = 'alive';
-                document.getElementById('pfBirthYear').value = '';
-                document.getElementById('pfPhone').value = '';
-                document.getElementById('pfJob').value = '';
-                document.getElementById('pfAddress').value = base.address || '';
-                document.getElementById('pfLifeSpan').value = '';
-                document.getElementById('pfLunarDeath').value = '';
-                pfAvatarData = avatarSvg('TV', nextLineage === 'Ngoại tộc' ? '#BE185D' : '#631d10');
-                ruleNote = `Tự động kế thừa: Đời ${nextGen} • ${nextBranch} • ${nextLineage} (từ ${base.name}).`;
-            } else {
-                nextGen = base.generation;
-                nextBranch = base.branch;
-                nextLineage = base.isFemaleLine ? 'Rể' : 'Dâu';
-                document.getElementById('personFormTitle').textContent = `Thêm vợ/chồng của ${base.name}`;
-                document.getElementById('pfName').value = '';
-                document.getElementById('pfBirthOrder').value = nextLineage;
-                document.getElementById('pfStatus').value = 'alive';
-                document.getElementById('pfBirthYear').value = '';
-                document.getElementById('pfPhone').value = '';
-                document.getElementById('pfJob').value = '';
-                document.getElementById('pfAddress').value = base.address || '';
-                document.getElementById('pfLifeSpan').value = '';
-                document.getElementById('pfLunarDeath').value = '';
-                pfAvatarData = avatarSvg(nextLineage, '#855f19');
-                ruleNote = `Tự động gán: Cùng Đời ${nextGen} • ${nextBranch} • ${nextLineage}.`;
+        function avatarSvg(text, bg) {
+// ... existing code ... -->
+        let pfAvatarData = '';
+        let convDirection = 'solar2lunar';
+        let isApplyingRemoteUpdate = false;
+        let showAllPasswords = false;
+        let revealedUserIds = new Set();
+        let editingAccountId = null;
+
+        function setCloudStatus(text, isOk = true) {
+            const b1 = document.getElementById('authCloudBadge');
+            const b2 = document.getElementById('mainCloudBadge');
+            if (b1) {
+                b1.textContent = text;
+                b1.className = `px-2.5 py-1 rounded-full text-[11px] font-semibold border ${
+                    isOk ? 'bg-emerald-950/75 text-emerald-300 border-emerald-500/40' : 'bg-amber-950/75 text-chamgold-300 border-chamgold-400/40'
+                }`;
             }
-
-            document.getElementById('pfAvatarPreview').src = pfAvatarData;
-            document.getElementById('autoRuleBanner').textContent = ruleNote + (direct ? ' (Lưu trực tiếp)' : ' (Gửi vào hàng đợi Chờ phê duyệt)');
-            document.getElementById('pfSubmitBtn').textContent = direct ? 'Lưu trực tiếp' : 'Gửi đề xuất duyệt';
-            togglePfStatusFields();
-
-            const fm = document.getElementById('personFormModal');
-            fm.classList.remove('hidden');
-            fm.classList.add('flex');
+            if (b2) {
+                b2.textContent = text;
+                b2.className = `px-2 py-0.5 rounded-full text-[10px] font-semibold border shrink-0 ${
+                    isOk ? 'bg-emerald-950/80 text-emerald-300 border-emerald-500/40' : 'bg-amber-950/80 text-chamgold-300 border-chamgold-400/40'
+                }`;
+            }
         }
 
-        function togglePfStatusFields() {
-            const isAlive = document.getElementById('pfStatus').value === 'alive';
-            document.getElementById('pfAliveFields').classList.toggle('hidden', !isAlive);
-            document.getElementById('pfDeceasedFields').classList.toggle('hidden', isAlive);
-        }
-
-        function compressImageToBlobAndBase64(file) {
-            return new Promise((resolve) => {
-                const reader = new FileReader();
-                reader.onload = (ev) => {
-                    const img = new Image();
-                    img.onload = () => {
-                        const canvas = document.createElement('canvas');
-                        const max = 260;
-                        let w = img.width, h = img.height;
-                        if (w > h && w > max) { h *= max / w; w = max; }
-                        else if (h > max) { w *= max / h; h = max; }
-                        canvas.width = w; canvas.height = h;
-                        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-                        const base64 = canvas.toDataURL('image/jpeg', 0.8);
-                        canvas.toBlob((blob) => resolve({ blob, base64 }), 'image/jpeg', 0.8);
-                    };
-                    img.src = ev.target.result;
-                };
-                reader.readAsDataURL(file);
+        function normalizeDb(rawDb) {
+            const state = rawDb && typeof rawDb === 'object' ? rawDb : structuredClone(INITIAL_DATA);
+            if (!Array.isArray(state.users)) state.users = structuredClone(INITIAL_DATA.users);
+            if (!Array.isArray(state.members)) state.members = structuredClone(INITIAL_DATA.members);
+            if (!Array.isArray(state.chapMaSchedule)) state.chapMaSchedule = structuredClone(INITIAL_DATA.chapMaSchedule);
+            if (!Array.isArray(state.announcements)) state.announcements = structuredClone(INITIAL_DATA.announcements);
+            if (!Array.isArray(state.pendingItems)) state.pendingItems = [];
+            state.members.forEach((m, i) => {
+                if (typeof m.sortOrder !== 'number') m.sortOrder = i + 1;
             });
+            return state;
         }
 
-        async function handlePfAvatarUpload(e) {
-            const file = e.target.files[0];
-            if (!file) return;
-            const statusEl = document.getElementById('pfUploadStatus');
-            statusEl.textContent = 'Đang xử lý và tải ảnh lên...';
-
-            const { blob, base64 } = await compressImageToBlobAndBase64(file);
-            pfAvatarData = base64;
-            document.getElementById('pfAvatarPreview').src = base64;
+        async function loadDb() {
+            setCloudStatus('☁️ Đang kết nối Supabase...', false);
+            try {
+                const cached = localStorage.getItem(LOCAL_CACHE_KEY);
+                db = cached ? normalizeDb(JSON.parse(cached)) : normalizeDb(structuredClone(INITIAL_DATA));
+            } catch (e) {
+                db = normalizeDb(structuredClone(INITIAL_DATA));
+            }
 
             try {
-                if (blob) {
-                    const fileName = `member_${Date.now()}_${Math.random().toString(36).slice(2, 7)}.jpg`;
-                    const { error } = await supabaseClient.storage
-                        .from('avatars')
-                        .upload(fileName, blob, { contentType: 'image/jpeg', upsert: true });
-                    if (!error) {
-                        const { data: pubData } = supabaseClient.storage.from('avatars').getPublicUrl(fileName);
-                        if (pubData && pubData.publicUrl) {
-                            pfAvatarData = pubData.publicUrl;
-                            document.getElementById('pfAvatarPreview').src = pubData.publicUrl;
-                            statusEl.textContent = '✓ Đã tải ảnh lên kho đám mây Supabase.';
-                            return;
-                        }
+                const { data, error } = await supabaseClient
+                    .from('giapha_store')
+                    .select('data')
+                    .eq('id', CLOUD_ROW_ID)
+                    .maybeSingle();
+
+                if (error) {
+                    console.warn('Supabase read error:', error);
+                    setCloudStatus(`⚠️ Lỗi DB: ${error.code || error.message}`, false);
+                    return;
+                }
+
+                if (data && data.data) {
+                    db = normalizeDb(data.data);
+                    localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(db));
+                    setCloudStatus('☁️ Đã đồng bộ đám mây (Realtime)', true);
+                } else {
+                    // Bảng trống (0 rows, data === null, không có error) -> Tự động ghi khởi tạo lên Supabase
+                    const ok = await saveDb(true);
+                    if (ok) {
+                        setCloudStatus('☁️ Đã đồng bộ đám mây (Realtime)', true);
                     }
                 }
-            } catch (err) {}
-            statusEl.textContent = '✓ Đã lưu ảnh nén (dự phòng).';
+            } catch (err) {
+                console.warn('Supabase network error:', err);
+                setCloudStatus(`⚠️ Lỗi kết nối: ${err.message || 'Mạng'}`, false);
+            }
         }
 
-        async function submitPersonForm(e) {
-            e.preventDefault();
-            const base = db.members.find(m => m.id === activePersonId);
-            if (!base) return;
+        async function saveDb(isInitialSeed = false) {
+            try {
+                localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(db));
+            } catch (e) {}
 
-            const name = document.getElementById('pfName').value.trim();
-            const birthOrder = document.getElementById('pfBirthOrder').value.trim();
-            const alive = document.getElementById('pfStatus').value === 'alive';
-            const birthYear = document.getElementById('pfBirthYear').value.trim();
-            const phone = document.getElementById('pfPhone').value.trim();
-            const job = document.getElementById('pfJob').value.trim();
-            const address = document.getElementById('pfAddress').value.trim();
-            const lifeSpan = document.getElementById('pfLifeSpan').value.trim();
-            const lunarDeath = document.getElementById('pfLunarDeath').value.trim();
-
-            let nextGen = base.generation;
-            let nextBranch = base.branch;
-            let nextLineage = base.lineage;
-            let parentId = base.parentId;
-            let spouseOf = base.spouseOf;
-            let isFemaleLine = base.isFemaleLine;
-            let sortOrder = base.sortOrder || 1;
-
-            if (formActionMode === 'add_child') {
-                nextGen = base.generation + 1;
-                parentId = base.spouseOf || base.id;
-                spouseOf = null;
-                const existingSiblings = db.members.filter(m => m.parentId === parentId && !m.spouseOf);
-                sortOrder = existingSiblings.length + 1;
-                if (base.isFemaleLine || base.lineage === 'Ngoại tộc') {
-                    nextBranch = 'Nhánh ngoại';
-                    nextLineage = 'Ngoại tộc';
-                    isFemaleLine = true;
+            if (isApplyingRemoteUpdate) return true;
+            setCloudStatus('☁️ Đang lưu lên Supabase...', false);
+            try {
+                const { error } = await supabaseClient
+                    .from('giapha_store')
+                    .upsert(
+                        {
+                            id: CLOUD_ROW_ID,
+                            data: db,
+                            updated_at: new Date().toISOString()
+                        },
+                        { onConflict: 'id' }
+                    );
+                if (error) {
+                    console.warn('Supabase save error:', error);
+                    setCloudStatus(`⚠️ Lỗi lưu (${error.code || 'RLS'}): ${error.message}`, false);
+                    return false;
                 } else {
-                    nextBranch = base.branch === 'Gốc' ? 'Chi 1' : base.branch;
-                    nextLineage = 'Nội tộc';
-                    isFemaleLine = false;
+                    setCloudStatus('☁️ Đã đồng bộ đám mây (Realtime)', true);
+                    return true;
                 }
-            } else if (formActionMode === 'add_spouse') {
-                nextGen = base.generation;
-                nextBranch = base.branch;
-                parentId = null;
-                spouseOf = base.id;
-                nextLineage = base.isFemaleLine ? 'Rể' : 'Dâu';
-                isFemaleLine = false;
-                sortOrder = 99;
+            } catch (err) {
+                setCloudStatus(`⚠️ Lỗi kết nối: ${err.message || 'Mạng'}`, false);
+                return false;
             }
+        }
 
-            const newPersonObj = {
-                id: formActionMode === 'edit' ? base.id : 'p_' + Date.now(),
-                parentId,
-                spouseOf,
-                generation: nextGen,
-                sortOrder,
-                name,
-                branch: nextBranch,
-                lineage: nextLineage,
-                isFemaleLine,
-                birthOrder,
-                alive,
-                birthYear: alive ? birthYear : (lifeSpan.split('-')[0] || '').trim(),
-                lifeSpan: !alive ? lifeSpan : '',
-                lunarDeath: !alive ? lunarDeath : '',
-                job: alive ? job : '',
-                phone: alive ? phone : '',
-                address: alive ? address : '',
-                avatar: pfAvatarData || base.avatar
-            };
-
-            const direct = canDirectManageBranch(nextBranch);
-            if (direct) {
-                if (formActionMode === 'edit') {
-                    const idx = db.members.findIndex(m => m.id === base.id);
-                    if (idx !== -1) db.members[idx] = newPersonObj;
-                    showToast('Đã cập nhật hồ sơ và đồng bộ đám mây!');
-                } else {
-                    db.members.push(newPersonObj);
-                    showToast(`Đã thêm ${name} vào cây gia phả!`);
-                }
-                await saveDb();
-                closePersonFormModal();
-                renderAllViews();
+        async function forceSyncNow() {
+            showToast('Đang đồng bộ dữ liệu với Supabase...');
+            const ok = await saveDb();
+            if (ok) {
+                await loadDb();
+                if (currentUser) renderAllViews();
+                showToast('Đã đồng bộ dữ liệu thành công với Supabase!');
             } else {
-                const nowStr = new Date().toLocaleString('vi-VN', { hour12: false });
-                const summary = formActionMode === 'edit'
-                    ? `Sửa thông tin: ${name} (Đời ${nextGen}, ${nextBranch})`
-                    : formActionMode === 'add_child'
-                        ? `Thêm con: ${name} (con của ${base.name}, Đời ${nextGen}, ${nextLineage})`
-                        : `Thêm vợ/chồng: ${name} cho ${base.name} (${nextLineage})`;
-
-                const oldDesc = formActionMode === 'edit'
-                    ? `Tên: ${base.name} • Vai vế: ${base.birthOrder || '—'} • SĐT: ${base.phone || '—'} • Nghề: ${base.job || '—'} • Địa chỉ: ${base.address || '—'}`
-                    : `Neo trên: ${base.name} (Đời ${base.generation}, ${base.branch})`;
-
-                const newDesc = `Tên: ${name} • Vai vế: ${birthOrder || '—'} • Đời ${nextGen} • ${nextBranch} • ${nextLineage} • SĐT: ${phone || '—'} • Nghề: ${job || '—'} • Địa chỉ: ${address || '—'}`;
-
-                db.pendingItems.unshift({
-                    id: 'pend_' + Date.now(),
-                    kind: formActionMode === 'edit' ? 'edit_member' : 'add_member',
-                    targetId: base.id,
-                    chi: nextBranch === 'Chi 2' ? 'Chi 2' : 'Chi 1',
-                    senderName: currentUser.name,
-                    senderPhone: currentUser.phone,
-                    submittedAt: nowStr,
-                    summary,
-                    oldSummary: oldDesc,
-                    newSummary: newDesc,
-                    payload: newPersonObj
-                });
-                await saveDb();
-                closePersonFormModal();
-                updateApprovalBadge();
-                renderApprovals();
-                showToast('Đã gửi đề xuất! Chờ Trưởng chi / Admin duyệt.');
+                showToast('Không thể đồng bộ. Vui lòng kiểm tra trạng thái góc trên.');
             }
         }
 
-        function closePersonFormModal(e) {
-            if (e && e.target !== document.getElementById('personFormModal')) return;
-            const fm = document.getElementById('personFormModal');
-            fm.classList.add('hidden');
-            fm.classList.remove('flex');
+        function subscribeRealtimeSync() {
+// ... existing code ... -->
+        function hideAuthMessage() {
+            document.getElementById('authMessage').classList.add('hidden');
         }
 
+        function toggleStaffLoginPass() {
+            const inp = document.getElementById('staffLoginPass');
+            inp.type = inp.type === 'password' ? 'text' : 'password';
+        }
+
+        function handleMemberLogin(e) {
+// ... existing code ... -->
+            const canReorder = user.role === 'admin' || user.role === 'chi_head';
+            document.getElementById('btnToggleReorder').classList.toggle('hidden', !canReorder);
+            document.getElementById('btnWipeSampleData').classList.toggle('hidden', user.role !== 'admin');
+            document.getElementById('tab-accounts').classList.toggle('hidden', user.role !== 'admin');
+
+            reorderMode = false;
+            document.getElementById('reorderNoticeBanner').classList.add('hidden');
+
+            renderAllViews();
+            switchMainTab('tree');
+        }
+
+        function logoutUser() {
+            currentUser = null;
+            reorderMode = false;
+            showAllPasswords = false;
+            revealedUserIds.clear();
+            document.getElementById('mainApp').classList.add('hidden');
+            document.getElementById('mainApp').classList.remove('flex');
+            document.getElementById('authScreen').classList.remove('hidden');
+        }
+
+        function canDirectManageBranch(branch) {
+// ... existing code ... -->
+        // ĐIỀU HƯỚNG TAB
         // =====================================================================
-        // LỊCH GIỖ KỴ & CHẠP MÃ + BÁO TIN / SỰ KIỆN
-        // =====================================================================
-        function parseLunarMonthDay(lunarStr) {
-            if (!lunarStr) return { m: 99, d: 99 };
-            const match = lunarStr.match(/(\d{1,2})\s*[\/\-]\s*(\d{1,2})/);
-            if (match) return { d: parseInt(match[1], 10), m: parseInt(match[2], 10) };
-            return { m: 99, d: 99 };
+        function switchMainTab(tab) {
+            const allTabs = ['tree', 'directory', 'events', 'approvals', 'rituals', 'accounts'];
+            allTabs.forEach(t => {
+                if (t === 'accounts' && currentUser?.role !== 'admin') {
+                    document.getElementById('view-accounts').classList.add('hidden');
+                    return;
+                }
+                document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+                const btn = document.getElementById(`tab-${t}`);
+                if (btn) {
+                    btn.className = t === tab
+                        ? 'main-tab px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-chamgold-600 text-white shadow transition'
+                        : 'main-tab px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap text-amber-100 hover:bg-white/10 transition';
+                }
+            });
+            if (tab === 'tree') renderTree();
+            if (tab === 'directory') renderDirectory();
+            if (tab === 'events') { renderLunarTimeline(); renderAnnouncements(); }
+            if (tab === 'approvals') renderApprovals();
+            if (tab === 'rituals') { initDateConverter(); initPrayerSelect(); }
+            if (tab === 'accounts' && currentUser?.role === 'admin') renderAccountsManager();
         }
 
-        function renderLunarTimeline() {
-            const chiFilter = document.getElementById('timelineChiFilter').value;
-            const items = [];
-
-            db.members.filter(m => !m.alive && m.lunarDeath).forEach(m => {
-                if (chiFilter !== 'ALL' && m.branch !== chiFilter) return;
-                const md = parseLunarMonthDay(m.lunarDeath);
-                items.push({
-                    sortKey: md.m * 100 + md.d,
-                    kind: 'Giỗ kỵ',
-                    lunarDate: m.lunarDeath,
-                    title: `Giỗ ${m.name}`,
-                    meta: `Đời ${m.generation} • ${m.branch} (${m.lineage}) • ${m.lifeSpan || 'Đã khuất'}`,
-                    personId: m.id
-                });
-            });
-
-            db.chapMaSchedule.forEach(cm => {
-                if (chiFilter !== 'ALL' && cm.chi !== chiFilter) return;
-                items.push({
-                    sortKey: cm.lunarMonth * 100 + cm.lunarDay,
-                    kind: 'Chạp mã',
-                    lunarDate: `${String(cm.lunarDay).padStart(2, '0')}/${String(cm.lunarMonth).padStart(2, '0')} Âm lịch`,
-                    title: cm.label,
-                    meta: `${cm.chi} • ${cm.detail}`,
-                    personId: null
-                });
-            });
-
-            items.sort((a, b) => a.sortKey - b.sortKey);
-            const box = document.getElementById('lunarTimelineContainer');
-            if (!items.length) {
-                box.innerHTML = '<p class="text-sm text-stone-500 py-4">Chưa có mốc giỗ kỵ hoặc chạp mã phù hợp.</p>';
-                return;
-            }
-
-            box.innerHTML = items.map(it => `
-                <div ${it.personId ? `onclick="openProfileModal('${it.personId}')"` : ''}
-                     class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3.5 rounded-2xl border ${
-                         it.kind === 'Chạp mã' ? 'bg-amber-50/90 border-chamgold-500/60' : 'bg-white border-chamgold-600/25 hover:border-terracotta-800/40'
-                     } ${it.personId ? 'cursor-pointer' : ''} transition">
-                    <div class="flex items-center gap-3">
-                        <span class="px-3 py-1.5 rounded-xl font-bold text-xs shrink-0 ${
-                            it.kind === 'Chạp mã' ? 'bg-chamgold-600 text-white' : 'bg-terracotta-800 text-chamgold-300'
-                        }">
-                            ${it.lunarDate}
-                        </span>
-                        <div>
-                            <div class="flex items-center gap-2">
-                                <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-sandstone text-terracotta-950">${it.kind}</span>
-                                <h4 class="font-heritage font-bold text-sm sm:text-base text-stone-900">${it.title}</h4>
-                            </div>
-                            <p class="text-xs text-stone-600 mt-0.5">${it.meta}</p>
-                        </div>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        async function handleAddAnnouncement(e) {
-            e.preventDefault();
-            db.announcements.unshift({
-                id: 'ann_' + Date.now(),
-                type: document.getElementById('annType').value,
-                branch: document.getElementById('annBranch').value,
-                title: document.getElementById('annTitle').value.trim(),
-                datePlace: document.getElementById('annDatePlace').value.trim(),
-                content: document.getElementById('annContent').value.trim(),
-                by: `${currentUser.name} (${currentUser.phone})`
-            });
-            await saveDb();
-            e.target.reset();
+        function renderAllViews() {
+            updateApprovalBadge();
+            renderTree();
+            renderDirectory();
+            renderLunarTimeline();
             renderAnnouncements();
-            showToast('Đã đăng báo tin / sự kiện!');
+            renderApprovals();
+            if (currentUser?.role === 'admin') renderAccountsManager();
         }
 
-        function renderAnnouncements() {
-            const box = document.getElementById('announcementsList');
-            if (!db.announcements.length) {
-                box.innerHTML = '<p class="text-sm text-stone-500">Chưa có báo tin nào.</p>';
-                return;
+        // =====================================================================
+        // QUẢN LÝ TÀI KHOẢN & KHÔI PHỤC MẬT KHẨU (CHỈ ADMIN TRÀ QUANG KIÊN)
+        // =====================================================================
+        function toggleShowAllPasswords() {
+            if (currentUser?.role !== 'admin') return;
+            showAllPasswords = !showAllPasswords;
+            document.getElementById('btnToggleAllPass').textContent = showAllPasswords
+                ? '🙈 Ẩn tất cả mật khẩu'
+                : '👁️ Hiện tất cả mật khẩu';
+            renderAccountsManager();
+        }
+
+        function toggleSingleUserPassword(userId) {
+            if (currentUser?.role !== 'admin') return;
+            if (revealedUserIds.has(userId)) revealedUserIds.delete(userId);
+            else revealedUserIds.add(userId);
+            renderAccountsManager();
+        }
+
+        function renderAccountsManager() {
+            if (currentUser?.role !== 'admin') return;
+            const tbody = document.getElementById('accountsTableBody');
+            if (!tbody) return;
+
+            tbody.innerHTML = db.users.map(u => {
+                const isStaff = u.role === 'admin' || u.role === 'chi_head';
+                const isRevealed = showAllPasswords || revealedUserIds.has(u.id);
+                const roleBadge = u.role === 'admin'
+                    ? '<span class="px-2.5 py-0.5 rounded-full bg-terracotta-800 text-chamgold-300 text-xs font-bold">Admin Tổng</span>'
+                    : u.role === 'chi_head'
+                        ? `<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-terracotta-950 text-xs font-bold">Trưởng ${u.chiScope}</span>`
+                        : `<span class="px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-700 text-xs font-semibold">Thành viên (${u.chiScope})</span>`;
+
+                const passCell = isStaff
+                    ? `<div class="flex items-center gap-2">
+                           <code class="px-2.5 py-1 rounded-lg bg-amber-50 border border-chamgold-500/40 font-mono text-xs font-bold text-terracotta-950">
+                               ${isRevealed ? (u.pass || '(Chưa đặt)') : '••••••••'}
+                           </code>
+                           <button type="button" onclick="toggleSingleUserPassword('${u.id}')" class="px-2 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-xs font-semibold text-stone-700">
+                               ${isRevealed ? '🙈 Ẩn' : '👁️ Hiện'}
+                           </button>
+                       </div>`
+                    : '<span class="text-xs italic text-stone-400">Đăng nhập bằng SĐT + Họ tên</span>';
+
+                return `
+                <tr class="hover:bg-sandstone/50 transition">
+                    <td class="py-3 px-4 font-bold text-stone-900">${u.name}</td>
+                    <td class="py-3 px-4 font-mono text-xs sm:text-sm text-stone-800">${u.phone}</td>
+                    <td class="py-3 px-4">${roleBadge}</td>
+                    <td class="py-3 px-4">${passCell}</td>
+                    <td class="py-3 px-4 text-right space-x-1.5 whitespace-nowrap">
+                        <button type="button" onclick="openAccountModal('${u.id}')" class="px-3 py-1.5 rounded-xl bg-chamgold-600 hover:bg-chamgold-700 text-white text-xs font-semibold">
+                            🔑 Đổi / Cấp lại pass
+                        </button>
+                        ${u.phone !== '0903513573' ? `
+                        <button type="button" onclick="deleteUserAccount('${u.id}')" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold">
+                            Xóa
+                        </button>` : ''}
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        function openAccountModal(userId) {
+            if (currentUser?.role !== 'admin') return;
+            editingAccountId = userId;
+            if (userId) {
+                const u = db.users.find(item => item.id === userId);
+                if (!u) return;
+                document.getElementById('accModalTitle').textContent = `Cập nhật / Cấp lại mật khẩu: ${u.name}`;
+                document.getElementById('accNameInput').value = u.name;
+                document.getElementById('accPhoneInput').value = u.phone;
+                document.getElementById('accRoleInput').value = u.role;
+                document.getElementById('accChiInput').value = u.chiScope || 'Chi 1';
+                document.getElementById('accPassInput').value = u.pass || '';
+            } else {
+                document.getElementById('accModalTitle').textContent = 'Thêm mới Trưởng chi / Tài khoản';
+                document.getElementById('accNameInput').value = '';
+                document.getElementById('accPhoneInput').value = '';
+                document.getElementById('accRoleInput').value = 'chi_head';
+                document.getElementById('accChiInput').value = 'Chi 1';
+                document.getElementById('accPassInput').value = '';
             }
-            box.innerHTML = db.announcements.map(a => `
-                <div class="p-4 rounded-2xl border border-chamgold-600/25 bg-sandstone/50 space-y-1.5">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div class="flex items-center gap-2">
-                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${
+            toggleAccPassField();
+            const m = document.getElementById('accountFormModal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeAccountModal(e) {
+            if (e && e.target !== document.getElementById('accountFormModal')) return;
+            const m = document.getElementById('accountFormModal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function toggleAccPassField() {
+            const role = document.getElementById('accRoleInput').value;
+            const isStaff = role === 'admin' || role === 'chi_head';
+            document.getElementById('accPassWrapper').classList.toggle('hidden', !isStaff);
+            document.getElementById('accPassInput').required = isStaff;
+        }
+
+        async function saveAccountForm(e) {
+            e.preventDefault();
+            if (currentUser?.role !== 'admin') return;
+            const name = document.getElementById('accNameInput').value.trim();
+            const phone = document.getElementById('accPhoneInput').value.trim();
+            const role = document.getElementById('accRoleInput').value;
+            const chiScope = role === 'admin' ? 'ALL' : (document.getElementById('accChiInput').value.trim() || 'Chi 1');
+            const pass = (role === 'admin' || role === 'chi_head') ? document.getElementById('accPassInput').value.trim() : '';
+
+            if (editingAccountId) {
+                const idx = db.users.findIndex(u => u.id === editingAccountId);
+                if (idx !== -1) {
+                    db.users[idx] = { ...db.users[idx], name, phone, role, chiScope, pass };
+                }
+                showToast(`Đã cập nhật tài khoản & mật khẩu cho ${name}!`);
+            } else {
+                if (db.users.some(u => u.phone === phone)) {
+                    showToast('Số điện thoại này đã tồn tại trong danh sách tài khoản.');
+                    return;
+                }
+                db.users.push({
+                    id: 'u_' + Date.now(),
+                    phone,
+                    name,
+                    role,
+                    chiScope,
+                    pass,
+                    status: 'approved',
+                    createdAt: new Date().toLocaleDateString('vi-VN')
+                });
+                showToast(`Đã tạo tài khoản ${name} (${chiScope})!`);
+            }
+
+            await saveDb();
+            closeAccountModal();
+            renderAccountsManager();
+        }
+
+        async function deleteUserAccount(userId) {
+            if (currentUser?.role !== 'admin') return;
+            const target = db.users.find(u => u.id === userId);
+            if (!target || target.phone === '0903513573') return;
+            db.users = db.users.filter(u => u.id !== userId);
+            await saveDb();
+            renderAccountsManager();
+            showToast(`Đã xóa tài khoản ${target.name}.`);
+        }
+
+        // =====================================================================
+        // SẮP XẾP VỊ TRÍ HÀNG NGANG (CÙNG CHA/MẸ, CÙNG ĐỜI)
                                 a.type === 'Tang gia' ? 'bg-stone-800 text-white' : a.type === 'Cưới hỏi' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-terracotta-950'
                             }">${a.type}</span>
                             <span class="text-xs font-semibold text-stone-600">${a.branch}</span>
