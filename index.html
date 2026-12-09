@@ -1989,6 +1989,317 @@
       }
     }
 
+    /* --- MENU RÚT GỌN & THANH ĐIỀU HƯỚNG ĐIỆN THOẠI (MOBILE RESPONSIVE) --- */
+    .mobile-menu-btn {
+      display: none;
+      background: rgba(255, 232, 158, 0.18);
+      border: 1.5px solid var(--primary-gold);
+      color: #ffe89e;
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .mobile-menu-btn:hover {
+      background: rgba(255, 232, 158, 0.3);
+    }
+
+    .mobile-drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(28, 20, 16, 0.48);
+      z-index: 190;
+    }
+
+    .mobile-drawer-backdrop.open {
+      display: block;
+    }
+
+    .mobile-nav-drawer {
+      display: none;
+      position: fixed;
+      top: 52px;
+      left: 8px;
+      right: 8px;
+      background: #fffdf9;
+      border: 2px solid var(--primary-gold);
+      border-radius: 14px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.32);
+      z-index: 200;
+      padding: 12px;
+      max-height: calc(100vh - 70px);
+      overflow-y: auto;
+      animation: slideUp 0.18s ease;
+    }
+
+    .mobile-nav-drawer.open {
+      display: block;
+    }
+
+    .mobile-drawer-user {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: linear-gradient(135deg, #6e1414, #8b1e1e);
+      color: #ffe89e;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+
+    .mobile-drawer-user-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .mobile-drawer-user-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mobile-drawer-user-role {
+      font-size: 11px;
+      color: #f3d9d9;
+    }
+
+    .mobile-switch-acc-btn {
+      background: var(--primary-gold);
+      color: #4a0d0d;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .mobile-drawer-search {
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    .mobile-drawer-search input {
+      width: 100%;
+      padding: 8px 12px 8px 32px;
+      border-radius: 9px;
+      border: 1px solid #d5c5ab;
+      background: #faf6ee;
+      font-size: 13px;
+      color: var(--text-dark);
+      outline: none;
+    }
+
+    .mobile-drawer-search .m-search-icon {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .mobile-drawer-search-results {
+      background: #fff;
+      border: 1px solid #e2d6c3;
+      border-radius: 8px;
+      margin-top: 4px;
+      max-height: 170px;
+      overflow-y: auto;
+      display: none;
+    }
+
+    .mobile-drawer-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .mobile-drawer-item {
+      background: #faf6ee;
+      border: 1px solid #e2d4bc;
+      color: var(--text-dark);
+      padding: 9px 10px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      text-align: left;
+      transition: all 0.15s;
+    }
+
+    .mobile-drawer-item.active {
+      background: var(--primary-red);
+      color: #ffe89e;
+      border-color: var(--primary-gold);
+    }
+
+    .mobile-drawer-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      padding-top: 8px;
+      border-top: 1px dashed #e2d4bc;
+    }
+
+    .mobile-drawer-action-btn {
+      padding: 9px 10px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      border: 1px solid #d5c5ab;
+      background: #fff;
+      color: var(--text-dark);
+    }
+
+    .mobile-drawer-action-btn.install {
+      background: linear-gradient(135deg, #ffe89e 0%, #f3c64f 100%);
+      color: #5c1010;
+      border-color: #d9a927;
+    }
+
+    .mobile-drawer-action-btn.admin {
+      background: var(--primary-red);
+      color: #ffe89e;
+      border-color: var(--primary-gold);
+    }
+
+    .mobile-bottom-nav {
+      display: none;
+    }
+
+    @media (max-width: 960px) {
+      .topbar {
+        padding: 7px 10px;
+        gap: 6px;
+        max-width: 100vw;
+      }
+      .brand {
+        gap: 7px;
+        padding: 2px 4px;
+        min-width: 0;
+        flex: 1;
+      }
+      .brand-crest {
+        width: 30px;
+        height: 30px;
+        font-size: 12px;
+        flex-shrink: 0;
+      }
+      .brand-title {
+        min-width: 0;
+      }
+      .brand-title h1 {
+        font-size: 13.5px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .brand-title p {
+        display: none;
+      }
+      .nav-tabs,
+      .search-wrapper,
+      .quick-actions,
+      #btnInstallApp,
+      #btnOpenAdmin {
+        display: none !important;
+      }
+      .auth-status-box {
+        gap: 6px;
+        flex-shrink: 0;
+      }
+      .user-role-badge {
+        padding: 5px 8px;
+        font-size: 11px;
+        max-width: 132px;
+      }
+      .user-role-badge span {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: inline-block;
+        max-width: 96px;
+      }
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+      .mobile-bottom-nav {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        background: linear-gradient(135deg, #6e1414 0%, #8b1e1e 100%);
+        border-top: 2px solid var(--primary-gold);
+        padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px)) 4px;
+        flex-shrink: 0;
+        z-index: 95;
+      }
+      .m-bottom-btn {
+        background: transparent;
+        border: none;
+        color: #f5dada;
+        padding: 5px 2px;
+        border-radius: 8px;
+        font-size: 10.5px;
+        font-weight: 600;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        cursor: pointer;
+      }
+      .m-bottom-btn .m-ico {
+        font-size: 15px;
+        line-height: 1.1;
+      }
+      .m-bottom-btn.active {
+        background: var(--primary-gold);
+        color: #4a0d0d;
+        font-weight: 800;
+      }
+      .legend-box {
+        left: 8px;
+        bottom: 64px;
+        padding: 5px 9px;
+        gap: 7px;
+        font-size: 10.5px;
+      }
+      .zoom-controls {
+        right: 10px;
+        bottom: 64px;
+        gap: 6px;
+      }
+      .ctrl-btn {
+        padding: 7px 10px;
+        font-size: 13px;
+      }
+      .ctrl-btn.primary-root {
+        padding: 7px 10px;
+        font-size: 11px;
+      }
+    }
+
     @media (max-width: 760px) {
       .brand-title p, .legend-hint { display: none; }
       .search-wrapper { display: none; }
@@ -2038,8 +2349,46 @@
       <div class="user-role-badge" id="userRoleBadge" onclick="openLoginModal()" title="Bấm để chuyển tài khoản hoặc đăng xuất">
         👤 <span id="currentUserLabel">Khách xem</span>
       </div>
+      <button class="mobile-menu-btn" id="mobileMenuBtn" onclick="toggleMobileMenu()" aria-label="Mở menu">
+        ☰ <span>Menu</span>
+      </button>
     </div>
   </header>
+
+  <!-- MENU RÚT GỌN DÀNH CHO ĐIỆN THOẠI -->
+  <div class="mobile-drawer-backdrop" id="mobileDrawerBackdrop" onclick="closeMobileMenu()"></div>
+  <div class="mobile-nav-drawer" id="mobileNavDrawer">
+    <div class="mobile-drawer-user">
+      <div class="mobile-drawer-user-info">
+        <span class="mobile-drawer-user-name" id="mobileUserNameLabel">👤 Khách xem</span>
+        <span class="mobile-drawer-user-role" id="mobileUserRoleLabel">Chế độ chỉ xem</span>
+      </div>
+      <button type="button" class="mobile-switch-acc-btn" onclick="closeMobileMenu(); openLoginModal();">Đổi tài khoản</button>
+    </div>
+
+    <div class="mobile-drawer-search">
+      <span class="m-search-icon">🔍</span>
+      <input type="text" id="mobileSearchInput" placeholder="Tìm nhanh thành viên trong họ..." autocomplete="off" oninput="handleMobileSearch(this.value)" />
+      <div class="mobile-drawer-search-results" id="mobileSearchResults"></div>
+    </div>
+
+    <div class="mobile-drawer-grid">
+      <button type="button" class="mobile-drawer-item active" id="mDrawerTabTree" onclick="switchTab('tree'); closeMobileMenu();">🌳 Sơ đồ Phả hệ</button>
+      <button type="button" class="mobile-drawer-item" id="mDrawerTabDir" onclick="switchTab('directory'); closeMobileMenu();">📇 Danh bạ</button>
+      <button type="button" class="mobile-drawer-item" id="mDrawerTabMap" onclick="switchTab('map'); closeMobileMenu();">📍 Bản đồ Tộc họ</button>
+      <button type="button" class="mobile-drawer-item" id="mDrawerTabRitual" onclick="switchTab('ritual'); closeMobileMenu();">🕯️ Văn khấn & Âm lịch</button>
+    </div>
+
+    <div class="mobile-drawer-grid" id="mobileTreeOpsGroup" style="margin-bottom:8px;">
+      <button type="button" class="mobile-drawer-item" onclick="expandAll(); closeMobileMenu();">📂 Mở hết nhánh</button>
+      <button type="button" class="mobile-drawer-item" onclick="collapseToGen(2); closeMobileMenu();">📁 Gọn theo Chi</button>
+    </div>
+
+    <div class="mobile-drawer-actions">
+      <button type="button" class="mobile-drawer-action-btn install" onclick="closeMobileMenu(); triggerInstallApp();">📲 Cài App</button>
+      <button type="button" class="mobile-drawer-action-btn admin" id="mDrawerAdminBtn" style="display:none;" onclick="closeMobileMenu(); openAdminModal();">⚙️ Quản trị</button>
+    </div>
+  </div>
 
   <!-- =================================================================
        PHẦN 1: SƠ ĐỒ CÂY PHẢ HỆ
@@ -2299,6 +2648,22 @@
       </div>
     </div>
   </section>
+
+  <!-- THANH ĐIỀU HƯỚNG NHANH DƯỚI CÙNG TRÊN ĐIỆN THOẠI -->
+  <nav class="mobile-bottom-nav" aria-label="Điều hướng nhanh">
+    <button type="button" class="m-bottom-btn active" id="mBotTree" onclick="switchTab('tree')">
+      <span class="m-ico">🌳</span><span>Sơ đồ</span>
+    </button>
+    <button type="button" class="m-bottom-btn" id="mBotDir" onclick="switchTab('directory')">
+      <span class="m-ico">📇</span><span>Danh bạ</span>
+    </button>
+    <button type="button" class="m-bottom-btn" id="mBotMap" onclick="switchTab('map')">
+      <span class="m-ico">📍</span><span>Bản đồ</span>
+    </button>
+    <button type="button" class="m-bottom-btn" id="mBotRitual" onclick="switchTab('ritual')">
+      <span class="m-ico">🕯️</span><span>Văn khấn</span>
+    </button>
+  </nav>
 
   <!-- =================================================================
        MODAL CHI TIẾT THÀNH VIÊN, CẬP NHẬT & THÊM MỚI QUAN HỆ
@@ -2744,14 +3109,76 @@
     function applySessionUI() {
       const label = document.getElementById("currentUserLabel");
       const adminBtn = document.getElementById("btnOpenAdmin");
+      const mName = document.getElementById("mobileUserNameLabel");
+      const mRole = document.getElementById("mobileUserRoleLabel");
+      const mAdminBtn = document.getElementById("mDrawerAdminBtn");
+
       if (!currentSession) {
         label.textContent = "Đăng nhập";
         adminBtn.style.display = "none";
+        if (mName) mName.textContent = "👤 Chưa đăng nhập";
+        if (mRole) mRole.textContent = "Bấm Đổi tài khoản để đăng nhập";
+        if (mAdminBtn) mAdminBtn.style.display = "none";
         return;
       }
-      label.textContent = `${currentSession.displayName} • ${currentSession.roleLabel}`;
-      adminBtn.style.display = currentSession.role === "admin" ? "inline-block" : "none";
+      const isMobileView = window.innerWidth <= 960;
+      label.textContent = isMobileView
+        ? currentSession.displayName
+        : `${currentSession.displayName} • ${currentSession.roleLabel}`;
+      const isAdmin = currentSession.role === "admin";
+      adminBtn.style.display = isAdmin ? "inline-block" : "none";
+      if (mName) mName.textContent = `👤 ${currentSession.displayName}`;
+      if (mRole) mRole.textContent = `Vai trò: ${currentSession.roleLabel}${currentSession.branch ? " (" + currentSession.branch + ")" : ""}`;
+      if (mAdminBtn) mAdminBtn.style.display = isAdmin ? "flex" : "none";
     }
+
+    function toggleMobileMenu() {
+      const drawer = document.getElementById("mobileNavDrawer");
+      const backdrop = document.getElementById("mobileDrawerBackdrop");
+      const isOpen = drawer.classList.contains("open");
+      if (isOpen) {
+        closeMobileMenu();
+      } else {
+        drawer.classList.add("open");
+        backdrop.classList.add("open");
+      }
+    }
+
+    function closeMobileMenu() {
+      const drawer = document.getElementById("mobileNavDrawer");
+      const backdrop = document.getElementById("mobileDrawerBackdrop");
+      if (drawer) drawer.classList.remove("open");
+      if (backdrop) backdrop.classList.remove("open");
+    }
+
+    function handleMobileSearch(rawVal) {
+      const kw = removeAccents((rawVal || "").trim());
+      const box = document.getElementById("mobileSearchResults");
+      if (!kw) {
+        box.style.display = "none";
+        return;
+      }
+      const matches = membersData.filter(m =>
+        removeAccents(m.full_name).includes(kw) ||
+        (m.spouse && removeAccents(m.spouse).includes(kw))
+      );
+      if (matches.length === 0) {
+        box.innerHTML = `<div class="search-item" style="color:#888;">Không tìm thấy thành viên phù hợp</div>`;
+      } else {
+        box.innerHTML = matches.map(m => `
+          <div class="search-item" onclick="closeMobileMenu(); focusMemberOnTree(${m.id});">
+            <span><strong>${m.full_name}</strong></span>
+            <small>Đời ${m.generation} • ${m.gender === 'female' ? 'Nữ' : 'Đinh'}</small>
+          </div>
+        `).join("");
+      }
+      box.style.display = "block";
+    }
+
+    window.addEventListener("resize", () => {
+      applySessionUI();
+      if (window.innerWidth > 960) closeMobileMenu();
+    });
 
     /**
      * PANEL QUẢN TRỊ ADMIN (TÀI KHOẢN & MẬT KHẨU / NHẬT KÝ / SUPABASE)
@@ -2987,6 +3414,13 @@
       document.getElementById("tabBtnDir").classList.toggle("active", isDir);
       document.getElementById("tabBtnMap").classList.toggle("active", isMap);
       document.getElementById("tabBtnRitual").classList.toggle("active", isRitual);
+
+      ["mDrawerTabTree", "mBotTree"].forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle("active", isTree); });
+      ["mDrawerTabDir", "mBotDir"].forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle("active", isDir); });
+      ["mDrawerTabMap", "mBotMap"].forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle("active", isMap); });
+      ["mDrawerTabRitual", "mBotRitual"].forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle("active", isRitual); });
+      const mTreeOps = document.getElementById("mobileTreeOpsGroup");
+      if (mTreeOps) mTreeOps.style.display = isTree ? "grid" : "none";
 
       document.getElementById("sectionTree").classList.toggle("active", isTree);
       document.getElementById("sectionDirectory").classList.toggle("active", isDir);
