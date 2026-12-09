@@ -3343,62 +3343,106 @@
     }
 
     function initSupabaseClient() {
-      if (supabaseConfig.url && supabaseConfig.anonKey && window.supabase) {
+      supabaseClient = null;
+      const cleanUrl = (supabaseConfig.url || "").trim().replace(/\/$/, "");
+      const cleanKey = (supabaseConfig.anonKey || "").trim();
+      if (cleanUrl && cleanKey && window.supabase) {
         try {
-          supabaseClient = window.supabase.createClient(supabaseConfig.url, supabaseConfig.anonKey);
+          supabaseClient = window.supabase.createClient(cleanUrl, cleanKey);
         } catch (e) {
           supabaseClient = null;
         }
       }
     }
 
-    async function syncToSupabaseIfConfigured() {
-      if (!supabaseClient) return;
+    async function syncToSupabaseIfConfigured(showFeedback = false) {
+      if (!supabaseClient) {
+        if (showFeedback) showToast("⚠️ Chưa nhập đủ URL và Anon Key của Supabase.");
+        return { ok: false, message: "Chưa cấu hình Supabase" };
+      }
       try {
-        await supabaseClient.from("giapha_state").upsert({
-          id: 1,
-          members_json: membersData,
-          accounts_json: accountsConfig,
-          logs_json: systemLogs.slice(0, 200),
-          updated_at: new Date().toISOString()
-        });
-      } catch (e) {}
+        const { error } = await supabaseClient
+          .from("giapha_state")
+          .upsert({
+            id: 1,
+            members_json: membersData,
+            accounts_json: accountsConfig,
+            logs_json: systemLogs.slice(0, 200),
+            updated_at: new Date().toISOString()
+          }, { onConflict: "id" });
+
+        if (error) {
+          const errMsg = `${error.message || "Lỗi Supabase"}${error.code ? " (" + error.code + ")" : ""}`;
+          if (showFeedback) {
+            alert("❌ Đồng bộ lên Supabase thất bại:\n" + errMsg + "\n\nGợi ý kiểm tra:\n1. Đúng Project URL & Anon Public Key chưa?\n2. Đã chạy lệnh tạo bảng giapha_state & mở RLS Policies chưa?");
+          }
+          return { ok: false, message: errMsg };
+        }
+        if (showFeedback) {
+          showToast("✅ Đã đẩy toàn bộ dữ liệu lên Supabase thành công!");
+        }
+        return { ok: true };
+      } catch (e) {
+        const msg = e && e.message ? e.message : "Lỗi mạng / không thể kết nối Supabase";
+        if (showFeedback) alert("❌ Lỗi kết nối Supabase: " + msg);
+        return { ok: false, message: msg };
+      }
     }
 
-    async function pullFromSupabase() {
+    async function pullFromSupabase(isAutoOnLoad = false) {
       if (!supabaseClient) {
-        showToast("⚠️ Vui lòng nhập URL và Anon Key trước.");
+        if (!isAutoOnLoad) showToast("⚠️ Vui lòng nhập URL và Anon Key trước.");
         return;
       }
       try {
-        const { data, error } = await supabaseClient.from("giapha_state").select("*").eq("id", 1).single();
-        if (error || !data) {
-          showToast("⚠️ Chưa có dữ liệu trên Supabase hoặc bảng giapha_state chưa tạo.");
+        const { data, error } = await supabaseClient
+          .from("giapha_state")
+          .select("*")
+          .eq("id", 1)
+          .maybeSingle();
+
+        if (error) {
+          if (!isAutoOnLoad) {
+            alert("❌ Lỗi khi tải dữ liệu từ Supabase:\n" + error.message + (error.code ? " (" + error.code + ")" : ""));
+          }
+          return;
+        }
+        if (!data) {
+          if (!isAutoOnLoad) {
+            showToast("⚠️ Bảng giapha_state trên Supabase đang trống (chưa có dòng id=1). Hãy bấm 'Lưu & Đồng bộ lên Cloud' trước!");
+          }
           return;
         }
         if (Array.isArray(data.members_json) && data.members_json.length > 0) {
           membersData = data.members_json;
         }
-        if (data.accounts_json) accountsConfig = data.accounts_json;
-        if (Array.isArray(data.logs_json)) systemLogs = data.logs_json;
+        if (data.accounts_json && Object.keys(data.accounts_json).length > 0) {
+          accountsConfig = data.accounts_json;
+        }
+        if (Array.isArray(data.logs_json)) {
+          systemLogs = data.logs_json;
+        }
         persistLocalState();
         renderTree(membersData);
         renderDirectory();
+        if (clanMapInstance) renderClanMapMarkers();
         showToast("☁️ Đã tải dữ liệu mới nhất từ Supabase!");
       } catch (e) {
-        showToast("⚠️ Lỗi kết nối Supabase.");
+        if (!isAutoOnLoad) showToast("⚠️ Lỗi kết nối Supabase: " + (e.message || ""));
       }
     }
 
     async function saveSupabaseSettings(e) {
       e.preventDefault();
-      supabaseConfig.url = document.getElementById("sbUrlInput").value.trim();
+      supabaseConfig.url = document.getElementById("sbUrlInput").value.trim().replace(/\/$/, "");
       supabaseConfig.anonKey = document.getElementById("sbKeyInput").value.trim();
       persistLocalState();
       initSupabaseClient();
-      await syncToSupabaseIfConfigured();
+      const res = await syncToSupabaseIfConfigured(true);
       renderAdminTab("cloud");
-      showToast("☁️ Đã lưu cấu hình Supabase!");
+      if (res && res.ok) {
+        showToast("☁️ Đã lưu cấu hình và đẩy dữ liệu lên Supabase!");
+      }
     }
 
     function showToast(msg) {
@@ -5474,7 +5518,7 @@ Nam mô A Di Đà Phật! (3 lần)`
     // Khởi chạy ban đầu & tự động đồng bộ từ Supabase nếu đã cấu hình
     initSupabaseClient();
     if (supabaseClient) {
-      pullFromSupabase().catch(() => {});
+      pullFromSupabase(true).catch(() => {});
     }
     switchLoginRole("member");
     if (currentSession) {
