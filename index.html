@@ -2926,7 +2926,16 @@
 
     let accountsConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.ACCOUNTS) || "null") || defaultAccounts;
     let systemLogs = JSON.parse(localStorage.getItem(STORAGE_KEYS.LOGS) || "[]");
-    let supabaseConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.SUPABASE) || '{"url":"https://ztghijhmgeyfhpugczqp.supabase.co","anonKey":""}');
+    const DEFAULT_SUPABASE_URL = "https://ztghijhmgeyfhpugczqp.supabase.co";
+    const DEFAULT_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_TmNK-H-8w3iAkuwrsDkAlQ_xEcESRiQ";
+    const DEFAULT_SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp0Z2hpamhtZ2V5ZmhwdWdjenFwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NzM3MDQsImV4cCI6MjExMjI0OTcwNH0.UgDALzsWRGsmrpqRNlBdx7LTUTELy25TFWHmuCporac";
+
+    const storedSupabase = JSON.parse(localStorage.getItem(STORAGE_KEYS.SUPABASE) || "null") || {};
+    let supabaseConfig = {
+      url: (storedSupabase.url || DEFAULT_SUPABASE_URL).trim(),
+      publishableKey: (storedSupabase.publishableKey || DEFAULT_SUPABASE_PUBLISHABLE_KEY).trim(),
+      anonKey: (storedSupabase.anonKey || DEFAULT_SUPABASE_ANON_KEY).trim()
+    };
     let currentSession = JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION) || "null");
     let supabaseClient = null;
 
@@ -3304,12 +3313,22 @@
           </p>
           <form onsubmit="saveSupabaseSettings(event)">
             <div class="form-group" style="margin-bottom:8px;">
-              <label>Supabase Project URL</label>
+              <label>Supabase Project URL (Data API)</label>
               <input type="url" class="form-control" id="sbUrlInput" value="${supabaseConfig.url || ''}" placeholder="https://xxxx.supabase.co" />
             </div>
+            <div class="form-group" style="margin-bottom:8px;">
+              <label>Supabase Publishable API Key</label>
+              <div class="pw-input-wrap">
+                <input type="password" class="form-control" id="sbPubKeyInput" value="${supabaseConfig.publishableKey || ''}" placeholder="sb_publishable_..." />
+                <button type="button" class="pw-eye-btn" onclick="togglePasswordVisibility('sbPubKeyInput', this)">👁️</button>
+              </div>
+            </div>
             <div class="form-group" style="margin-bottom:10px;">
-              <label>Supabase Anon Key</label>
-              <input type="password" class="form-control" id="sbKeyInput" value="${supabaseConfig.anonKey || ''}" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." />
+              <label>Supabase Anon Public Key</label>
+              <div class="pw-input-wrap">
+                <input type="password" class="form-control" id="sbKeyInput" value="${supabaseConfig.anonKey || ''}" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." />
+                <button type="button" class="pw-eye-btn" onclick="togglePasswordVisibility('sbKeyInput', this)">👁️</button>
+              </div>
             </div>
             <div class="form-actions">
               <button type="button" class="btn-cancel" onclick="pullFromSupabase()">⬇️ Tải từ Cloud về</button>
@@ -3345,7 +3364,7 @@
     function initSupabaseClient() {
       supabaseClient = null;
       const cleanUrl = (supabaseConfig.url || "").trim().replace(/\/$/, "");
-      const cleanKey = (supabaseConfig.anonKey || "").trim();
+      const cleanKey = (supabaseConfig.anonKey || supabaseConfig.publishableKey || "").trim();
       if (cleanUrl && cleanKey && window.supabase) {
         try {
           supabaseClient = window.supabase.createClient(cleanUrl, cleanKey);
@@ -3435,6 +3454,8 @@
     async function saveSupabaseSettings(e) {
       e.preventDefault();
       supabaseConfig.url = document.getElementById("sbUrlInput").value.trim().replace(/\/$/, "");
+      const pubInp = document.getElementById("sbPubKeyInput");
+      if (pubInp) supabaseConfig.publishableKey = pubInp.value.trim();
       supabaseConfig.anonKey = document.getElementById("sbKeyInput").value.trim();
       persistLocalState();
       initSupabaseClient();
