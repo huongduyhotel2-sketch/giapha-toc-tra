@@ -39,6 +39,14 @@
       background: #c28e5c;
       border-radius: 9999px;
     }
+    th.sortable-th {
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.15s;
+    }
+    th.sortable-th:hover {
+      background-color: #e6d3b5;
+    }
   </style>
 </head>
 <body class="min-h-screen py-4 px-3 sm:px-6">
@@ -93,7 +101,7 @@
       <!-- Alert Box -->
       <div id="authAlert" class="hidden mb-5 p-3.5 rounded-xl text-sm font-medium border"></div>
 
-      <!-- 1. CON CHÁU LOGIN (Chỉ cần SĐT + Họ tên -> Tự động lưu lịch sử đăng nhập) -->
+      <!-- 1. CON CHÁU LOGIN -->
       <form id="panelConChau" onsubmit="handleConChauLogin(event)" class="space-y-5 bg-white p-6 rounded-2xl border border-[#decba8] shadow-sm">
         <div class="border-b border-[#efe4d4] pb-3">
           <h2 class="font-serif-title text-lg font-bold text-[#7a2317]">Đăng nhập dành cho Con cháu Tộc TRÀ</h2>
@@ -114,7 +122,7 @@
         </button>
       </form>
 
-      <!-- 2. TRƯỞNG CÁC CHI (Đăng nhập / Đăng ký / Đổi pass / Quên pass) -->
+      <!-- 2. TRƯỞNG CÁC CHI -->
       <div id="panelTruongChi" class="hidden space-y-5 bg-white p-6 rounded-2xl border border-[#decba8] shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#efe4d4] pb-3">
           <div>
@@ -129,7 +137,6 @@
           </div>
         </div>
 
-        <!-- TC Sub-form A: Đăng nhập -->
         <form id="tcFormLogin" onsubmit="handleTruongChiLogin(event)" class="space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
@@ -149,7 +156,6 @@
           </button>
         </form>
 
-        <!-- TC Sub-form B: Đăng ký Trưởng chi mới -->
         <form id="tcFormRegister" onsubmit="handleTruongChiRegister(event)" class="hidden space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
@@ -183,7 +189,6 @@
           </button>
         </form>
 
-        <!-- TC Sub-form C: Đổi mật khẩu -->
         <form id="tcFormChange" onsubmit="handleTruongChiChangePass(event)" class="hidden space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
@@ -204,7 +209,6 @@
           </button>
         </form>
 
-        <!-- TC Sub-form D: Quên mật khẩu -> Chờ Admin Approval -> Gửi Zalo / Call -->
         <form id="tcFormForgot" onsubmit="handleTruongChiForgotPass(event)" class="hidden space-y-4">
           <p class="text-xs text-[#5c2c1d] bg-[#f5ebd9] p-3 rounded-xl border border-[#dec7a3]">
             Yêu cầu khôi phục mật khẩu sẽ gửi tới <strong>Admin Trà Quang Kiên</strong>. Sau khi Admin phê duyệt cấp mật khẩu mới, hệ thống sẽ mở nút gửi tự động qua <strong>Zalo</strong> hoặc Admin gọi trực tiếp tới số điện thoại của bạn.
@@ -239,7 +243,6 @@
           </div>
         </div>
 
-        <!-- Admin Login Form -->
         <form id="admFormLogin" onsubmit="handleAdminLogin(event)" class="space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
@@ -259,7 +262,6 @@
           </button>
         </form>
 
-        <!-- Admin Change Pass Form -->
         <form id="admFormChange" onsubmit="handleAdminChangePass(event)" class="hidden space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
@@ -280,7 +282,6 @@
           </button>
         </form>
 
-        <!-- Admin Recover Pass Form -->
         <form id="admFormRecover" onsubmit="handleAdminRecoverPass(event)" class="hidden space-y-4">
           <p class="text-xs text-[#5c2c1d] bg-[#f5ebd9] p-3 rounded-xl border border-[#dec7a3]">
             Xác thực đúng Email khôi phục đã đăng ký của Admin (<strong>traquangkien190877@gmail.com</strong>) và Số điện thoại để đặt lại mật khẩu mới.
@@ -361,9 +362,8 @@
         </button>
       </nav>
 
-      <!-- TAB 1: FAMILY TREE (OBJECT-FIRST + CASCADING REGISTRATION) -->
+      <!-- ==================== TAB 1: FAMILY TREE ==================== -->
       <div id="tab-tree" class="p-5 sm:p-7">
-        <!-- Toolbar -->
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-5">
           <div class="flex flex-wrap items-center gap-2">
             <input type="text" id="searchTreeInput" oninput="renderFamilyTree()" placeholder="🔍 Tìm tên cụ, ông, bà, đời, chi..." class="px-3.5 py-2 rounded-xl bg-white border border-[#d6c3ad] text-sm w-60" />
@@ -378,7 +378,6 @@
             </select>
           </div>
 
-          <!-- RULE B BUTTON: ĐĂNG KÝ MỚI BỎ QUA CHỌN OBJECT -> DROPDOWN THEO TỪNG ĐỜI -->
           <div class="flex flex-wrap items-center gap-2">
             <button onclick="openCascadingRegisterModal()" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold shadow flex items-center gap-1.5">
               <span>✍️</span> Đăng ký mới (Chọn Cha/Mẹ theo từng đời)
@@ -386,14 +385,11 @@
           </div>
         </div>
 
-        <!-- INSTRUCTION BANNER FOR RULE A -->
-        <div class="mb-5 p-3.5 rounded-xl bg-[#f5ebd9] border border-[#dec7a3] text-xs text-[#5c2c1d] flex flex-wrap items-center justify-between gap-2">
-          <div>
-            💡 <strong>Nguyên tắc cập nhật trên Phả hệ (Mục A):</strong> Bấm chọn trực tiếp vào <strong>thẻ (biểu tượng) của một người</strong> bên dưới để mở bảng điều khiển: <em>(1) Điều chỉnh thông tin</em>, <em>(2) Tạo mới (Đẻ thêm con / Sinh thêm cháu / Cưới thêm vợ-chồng — tự động cộng Đời, Chi, Trưởng/Thứ)</em>, hoặc <em>(3) Deleted (Xóa)</em>.
-          </div>
+        <div class="mb-5 p-3.5 rounded-xl bg-[#f5ebd9] border border-[#dec7a3] text-xs text-[#5c2c1d]">
+          💡 <strong>Nguyên tắc cập nhật trên Phả hệ (Mục A):</strong> Bấm chọn trực tiếp vào <strong>thẻ (biểu tượng) của một người</strong> bên dưới để mở bảng điều khiển: <em>(1) Điều chỉnh thông tin</em>, <em>(2) Tạo mới (Đẻ thêm con / Sinh thêm cháu / Cưới thêm vợ-chồng — tự động cộng Đời, Chi, Trưởng/Thứ)</em>, hoặc <em>(3) Deleted (Xóa)</em>.
         </div>
 
-        <!-- SELECTED OBJECT ACTION PANEL (MỤC A) -->
+        <!-- SELECTED OBJECT ACTION PANEL -->
         <div id="selectedObjectPanel" class="hidden mb-6 p-5 rounded-2xl bg-white border-2 border-[#7a2317] shadow-lg">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#efe4d4]">
             <div>
@@ -407,13 +403,11 @@
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4">
-            <!-- (1) Điều chỉnh thông tin -->
             <button onclick="openEditSelectedModal()" class="p-3.5 rounded-xl bg-[#fcf8f2] hover:bg-[#f3e7d5] border border-[#d6c3ad] text-left transition">
               <div class="font-bold text-sm text-[#5c1910]">(1) Cập nhật / Điều chỉnh thông tin</div>
               <p class="text-xs text-[#7c5846] mt-1">Sửa họ tên, năm sinh, ngày giỗ, nơi ở, SĐT, tiểu sử của người đang chọn.</p>
             </button>
 
-            <!-- (2) Tạo mới thông tin từ người này -->
             <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-300 space-y-2">
               <div class="font-bold text-sm text-emerald-900">(2) Tạo mới từ người này (Tự động Chi/Đời)</div>
               <div class="flex flex-wrap gap-1.5">
@@ -429,7 +423,6 @@
               </div>
             </div>
 
-            <!-- (3) Deleted -->
             <button onclick="deleteSelectedObject()" class="p-3.5 rounded-xl bg-red-50/80 hover:bg-red-100 border border-red-300 text-left transition">
               <div class="font-bold text-sm text-red-800">(3) Deleted (Xóa người này)</div>
               <p class="text-xs text-red-700 mt-1" id="selObjDeleteHint">Xóa đối tượng này khỏi cây gia phả nếu nhập sai.</p>
@@ -437,11 +430,10 @@
           </div>
         </div>
 
-        <!-- Generation Grouped Tree View -->
         <div id="treeContainer" class="space-y-6"></div>
       </div>
 
-      <!-- TAB 2: DIRECTORY -->
+      <!-- ==================== TAB 2: DIRECTORY ==================== -->
       <div id="tab-directory" class="hidden p-5 sm:p-7">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
           <h2 class="font-serif-title text-xl font-bold text-[#5c1910]">Danh bạ Liên lạc Con cháu Tộc TRÀ</h2>
@@ -463,88 +455,190 @@
         </div>
       </div>
 
-      <!-- TAB 3: ANNIVERSARY & CHAP MA -->
-      <div id="tab-anniversary" class="hidden p-5 sm:p-7">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
-          <div>
-            <h2 class="font-serif-title text-xl font-bold text-[#5c1910]">Lịch Ngày Giỗ (Kỵ nhật) &amp; Lễ Chạp mã</h2>
-            <p class="text-xs text-[#7c5846] mt-0.5">Tự động tổng hợp từ ngày mất (Âm lịch) của các bậc Tiền nhân trong Phả hệ.</p>
+      <!-- ==================== TAB 3: ANNIVERSARY & CHAP MA ==================== -->
+      <div id="tab-anniversary" class="hidden p-5 sm:p-7 space-y-7">
+        <!-- PHẦN A: THÔNG BÁO SỰ KIỆN SẮP TỚI (TỰ ĐỘNG XÓA KHI QUA NGÀY) -->
+        <div>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="font-serif-title text-xl font-bold text-[#5c1910]">Thông báo Lịch Giỗ &amp; Chạp mã sắp tới</h2>
+              <p class="text-xs text-[#7c5846] mt-0.5">
+                Thông báo sự kiện có gắn ngày hiệu lực; <strong>khi qua ngày diễn ra sự kiện, tin thông báo sẽ tự động xóa (Auto-Deleted)</strong> để bảng tin luôn gọn gàng.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="btnAddEvent" onclick="openAddAnnouncementModal()" class="hidden px-4 py-2 rounded-xl bg-[#7a2317] hover:bg-[#5c1910] text-white text-xs sm:text-sm font-semibold shadow">
+                + Đăng thông báo Chạp mã / Lễ (Tự xóa khi qua ngày)
+              </button>
+              <button id="btnAddFixedFestival" onclick="openAddFestivalModal()" class="hidden px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold shadow">
+                + Thêm Lễ hội cố định vào Bảng dưới
+              </button>
+            </div>
           </div>
-          <button id="btnAddEvent" onclick="addChapMaEvent()" class="hidden px-4 py-2 rounded-xl bg-[#7a2317] text-white text-xs sm:text-sm font-semibold">
-            + Thêm lịch Chạp mã / Họp họ
-          </button>
+
+          <div id="chapMaList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         </div>
 
-        <div id="chapMaList" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6"></div>
+        <hr class="border-[#decba8]" />
 
-        <h3 class="font-bold text-sm uppercase tracking-wider text-[#7a2317] mb-3">Danh sách Ngày Giỗ Tổ Tiên (Âm lịch)</h3>
-        <div id="anniversaryList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        <!-- PHẦN B: BẢNG DANH SÁCH NGÀY GIỖ TỔ TIÊN, ÔNG BÀ & CÁC NGÀY LỄ HỘI TRONG TỘC TRÀ -->
+        <div class="space-y-4">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div>
+              <h3 class="font-serif-title text-xl font-bold text-[#7a2317]">
+                Danh sách ngày giỗ tổ tiên, ông bà &amp; các ngày lễ hội trong tộc Trà
+              </h3>
+              <p class="text-xs text-[#7c5846] mt-0.5">
+                Lưu trữ cố định vĩnh viễn. <strong>Bấm trực tiếp vào tiêu đề từng cột</strong> để sắp xếp (Sort) tăng/giảm dần hoặc dùng bộ lọc bên phải để tra cứu nhanh.
+              </p>
+            </div>
+
+            <!-- BỘ LỌC TÌM KIẾM ĐA TIÊU CHÍ -->
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="text" id="annSearchInput" oninput="renderAnniversaries()" placeholder="🔍 Tìm tên cụ, bà, lễ hội, ngày..." class="px-3 py-2 rounded-xl bg-white border border-[#d6c3ad] text-xs sm:text-sm w-56" />
+              <select id="annFilterGen" onchange="renderAnniversaries()" class="px-3 py-2 rounded-xl bg-white border border-[#d6c3ad] text-xs sm:text-sm">
+                <option value="ALL">Tất cả các Đời</option>
+                <option value="0">Lễ hội Tộc Trà</option>
+                <option value="1">Đời 1</option>
+                <option value="2">Đời 2</option>
+                <option value="3">Đời 3</option>
+                <option value="4">Đời 4</option>
+                <option value="5">Đời 5</option>
+                <option value="6">Đời 6</option>
+              </select>
+              <select id="annFilterBranch" onchange="renderAnniversaries()" class="px-3 py-2 rounded-xl bg-white border border-[#d6c3ad] text-xs sm:text-sm">
+                <option value="ALL">Tất cả Chi - Nhánh</option>
+                <option value="Toàn Tộc TRÀ">Toàn Tộc TRÀ</option>
+                <option value="Tổ đình">Tổ đình</option>
+                <option value="Chi 1">Chi 1</option>
+                <option value="Chi 2">Chi 2</option>
+                <option value="Chi 3">Chi 3</option>
+                <option value="Chi 4">Chi 4</option>
+                <option value="Chi 5">Chi 5</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto rounded-2xl border border-[#decba8] bg-white shadow-sm">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-[#f3e7d5] text-[#5c1910] border-b border-[#decba8]">
+                  <th onclick="sortAnniversaryTable('lunar')" class="sortable-th py-3 px-3.5 whitespace-nowrap">
+                    Ngày Âm lịch <span id="sortIcon-lunar" class="text-[11px] opacity-70">↕</span>
+                  </th>
+                  <th onclick="sortAnniversaryTable('solar')" class="sortable-th py-3 px-3.5 whitespace-nowrap">
+                    Ngày Dương lịch (<span id="annCurrentYearLabel">2026</span>) <span id="sortIcon-solar" class="text-[11px] opacity-70">↕</span>
+                  </th>
+                  <th onclick="sortAnniversaryTable('name')" class="sortable-th py-3 px-3.5">
+                    Họ và tên / Ngày Lễ hội <span id="sortIcon-name" class="text-[11px] opacity-70">↕</span>
+                  </th>
+                  <th onclick="sortAnniversaryTable('gen')" class="sortable-th py-3 px-3.5 whitespace-nowrap">
+                    Đời <span id="sortIcon-gen" class="text-[11px] opacity-70">↕</span>
+                  </th>
+                  <th onclick="sortAnniversaryTable('branch')" class="sortable-th py-3 px-3.5 whitespace-nowrap">
+                    Chi - Nhánh <span id="sortIcon-branch" class="text-[11px] opacity-70">↕</span>
+                  </th>
+                  <th onclick="sortAnniversaryTable('order')" class="sortable-th py-3 px-3.5">
+                    Thứ bậc trong gia đình <span id="sortIcon-order" class="text-[11px] opacity-70">↕</span>
+                  </th>
+                  <th onclick="sortAnniversaryTable('parent')" class="sortable-th py-3 px-3.5">
+                    Con của cụ nào? <span id="sortIcon-parent" class="text-[11px] opacity-70">↕</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody id="anniversaryTableBody" class="divide-y divide-[#efe4d4]"></tbody>
+            </table>
+          </div>
+        </div>
       </div>
 
-      <!-- TAB 4: PRAYERS & LUNAR -->
+      <!-- ==================== TAB 4: PRAYERS & LUNAR CONVERTER ==================== -->
       <div id="tab-prayers" class="hidden p-5 sm:p-7 space-y-6">
-        <div class="p-4 rounded-xl bg-[#f5ebd9] border border-[#dec7a3] flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <span class="text-xs font-bold uppercase text-[#7a2317]">Hôm nay (Dương lịch):</span>
-            <span id="todaySolarText" class="text-sm font-semibold ml-1"></span>
+        <!-- CÔNG CỤ CHUYỂN ĐỔI DƯƠNG LỊCH <-> ÂM LỊCH -->
+        <div class="p-5 rounded-2xl bg-gradient-to-r from-[#f7ecd9] to-[#f3e3c8] border-2 border-[#d4af37] shadow-sm space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 border-b border-[#dec7a3] pb-3">
+            <div>
+              <h2 class="font-serif-title text-lg sm:text-xl font-bold text-[#7a2317]">
+                📅 Tra cứu &amp; Chuyển đổi Ngày Tháng Năm Dương lịch &rarr; Âm lịch
+              </h2>
+              <p class="text-xs text-[#6e4735]">Giúp các cụ và con cháu dễ dàng đổi ngày Dương lịch sang ngày Âm lịch (kèm Can Chi Năm, Tháng, Ngày).</p>
+            </div>
+            <div class="text-xs font-semibold text-[#5c1910] bg-white/80 px-3 py-1.5 rounded-xl border border-[#d6c3ad]">
+              Hôm nay: <span id="todaySolarText"></span>
+            </div>
           </div>
-          <div class="text-xs text-[#6e4735]">
-            Gợi ý: Nên sắm lễ hương hoa, trầu cau, xôi gà và đọc văn khấn thành tâm trước bàn thờ Gia tiên.
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+            <div class="md:col-span-5 flex flex-wrap items-center gap-2">
+              <div class="flex-1 min-w-[160px]">
+                <label class="block text-xs font-bold uppercase text-[#5c2c1d] mb-1">Chọn ngày Dương lịch cần đổi:</label>
+                <input type="date" id="solarToLunarInput" onchange="convertSolarInputToLunar()" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#cbb38f] text-sm font-semibold text-[#2c1810]" />
+              </div>
+              <button type="button" onclick="resetLunarConverterToday()" class="mt-5 px-3.5 py-2.5 rounded-xl bg-[#7a2317] hover:bg-[#5c1910] text-white text-xs font-semibold shadow">
+                Hôm nay
+              </button>
+            </div>
+
+            <div class="md:col-span-7 p-4 rounded-xl bg-white border border-[#d4af37] shadow-inner">
+              <div class="text-xs font-bold uppercase tracking-wider text-[#8c6854]">Kết quả Âm lịch tương ứng:</div>
+              <div id="lunarResultMain" class="font-serif-title text-lg sm:text-xl font-bold text-[#7a2317] mt-1">
+                --/--/---- (Âm lịch)
+              </div>
+              <div id="lunarResultCanChi" class="text-xs sm:text-sm font-medium text-[#4a2c1d] mt-1">
+                Năm ... &bull; Tháng ... &bull; Ngày ...
+              </div>
+            </div>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div class="p-5 rounded-2xl bg-white border border-[#decba8] shadow-sm">
-            <h3 class="font-serif-title text-lg font-bold text-[#7a2317] mb-3">1. Văn khấn Ngày Giỗ (Kỵ nhật)</h3>
-            <div class="text-sm leading-relaxed text-[#382117] whitespace-pre-line bg-[#fcf9f2] p-4 rounded-xl border border-[#efe2ce] max-h-96 overflow-y-auto">
-Nam mô A Di Đà Phật! (3 lần)
-
-Con lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương.
-Con kính lạy Đức Hoàng Thiên Hậu Thổ chư vị Tôn thần.
-Con kính lạy ngài Đông Trù Tư mệnh Táo phủ Thần quân.
-Con kính lạy các ngài Thần linh, Thổ địa cai quản trong xứ này.
-Con kính lạy Tổ tiên nội ngoại họ TRÀ...
-
-Hôm nay là ngày ... tháng ... năm ... (Âm lịch).
-Nhân ngày Giỗ (Kỵ nhật) của: ........................................
-Tín chủ (chúng) con là: ............................................
-Ngụ tại: ...........................................................
-
-Cùng toàn thể con cháu trong Tộc TRÀ thành tâm sửa biện hương hoa, lễ vật, trà quả, thắp nén tâm hương dâng lên trước án.
-Kính mời hương hồn ................................................
-cùng chư vị Tiên linh, Tổ khảo, Tổ tỷ họ TRÀ về hâm hưởng lễ vật, chứng giám lòng thành.
-
-Cúi xin Tiên tổ phù hộ độ trì cho con cháu nội ngoại Tộc TRÀ được bình an mạnh khỏe, gia đạo hưng long, con cháu hiếu thảo, học hành tấn tới, làm ăn phát đạt.
-
-Chúng con lễ bạc tâm thành, trước án kính lễ, cúi xin được phù hộ độ trì.
-Nam mô A Di Đà Phật! (3 lần)
+        <!-- BỘ SƯU TẬP 16 BÀI VĂN KHẤN TRUYỀN THỐNG -->
+        <div class="bg-white rounded-2xl border border-[#decba8] p-5 sm:p-6 shadow-sm space-y-4">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-[#efe4d4] pb-4">
+            <div>
+              <h3 class="font-serif-title text-xl font-bold text-[#7a2317]">📜 Kho Văn Khấn Cổ Truyền Việt Nam &amp; Tộc TRÀ</h3>
+              <p class="text-xs text-[#7c5846] mt-0.5">Chọn bài văn khấn theo từng dịp lễ, ngày Rằm/Mồng 1, Tết Nguyên Đán, Khai trương, Xây dựng...</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="copyCurrentPrayer()" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow">
+                📋 Sao chép bài khấn
+              </button>
+              <button type="button" onclick="printCurrentPrayer()" class="px-3.5 py-2 rounded-xl bg-[#f3e7d5] hover:bg-[#e5d4b7] text-[#5c1910] text-xs font-semibold border border-[#cbb38f]">
+                🖨️ In bài khấn
+              </button>
             </div>
           </div>
 
-          <div class="p-5 rounded-2xl bg-white border border-[#decba8] shadow-sm">
-            <h3 class="font-serif-title text-lg font-bold text-[#7a2317] mb-3">2. Văn khấn Lễ Chạp mã (Tảo mộ cuối năm)</h3>
-            <div class="text-sm leading-relaxed text-[#382117] whitespace-pre-line bg-[#fcf9f2] p-4 rounded-xl border border-[#efe2ce] max-h-96 overflow-y-auto">
-Nam mô A Di Đà Phật! (3 lần)
-
-Con lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương.
-Con kính lạy ngài Kim Niên Đương cai Thái Tuế chí đức Tôn thần.
-Con kính lạy ngài Bản cảnh Thành hoàng Chư vị Đại vương.
-Con kính lạy các ngài Thần linh, Thổ địa, Sơn thần, Long mạch cai quản tại khu mộ phần này.
-Con kính lạy hương linh các cụ Tổ tiên Tộc TRÀ...
-
-Hôm nay là ngày ... tháng Chạp năm ... (Âm lịch).
-Nhân tiết Chạp mã cuối năm, con cháu Tộc TRÀ chúng con gồm: ...................
-Thành tâm sắm sửa hương hoa, trầu cau, lễ vật đến tại phần mộ của Tiên tổ để sửa sang phần mộ, phát quang cỏ dại, dâng lễ tạ ơn chư vị Thần linh Thổ địa đã che chở cho phần mộ Tiên tổ được yên ổn quanh năm.
-
-Kính mời hương linh Tổ tiên Tộc TRÀ về chứng giám lòng thành, thụ hưởng lễ vật và phù hộ cho toàn thể con cháu dòng họ TRÀ bước sang năm mới vạn sự cát tường, đoàn kết, hưng thịnh.
-
-Nam mô A Di Đà Phật! (3 lần)
+          <!-- BỘ CHỌN DANH MỤC & TÌM KIẾM BÀI KHẤN -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-bold uppercase text-[#5c2c1d] mb-1">1. Nhóm dịp lễ:</label>
+              <select id="prayerCategorySelect" onchange="onPrayerCategoryChange()" class="w-full px-3.5 py-2.5 rounded-xl bg-[#fcf9f4] border border-[#d6c3ad] text-sm font-semibold">
+                <option value="ALL">Tất cả 16 mẫu Văn khấn</option>
+                <option value="gioto">Gia tiên &amp; Dòng họ (Giỗ, Chạp mã)</option>
+                <option value="ram_m1">Ngày Rằm &amp; Mồng 1 (Thổ Công, Thần Tài)</option>
+                <option value="tet">Tết Nguyên Đán &amp; Tất Niên (Giao thừa, Mồng 1-3, Hóa vàng)</option>
+                <option value="kinhdoanh">Khai trương, Mở hàng &amp; Xây dựng nhà cửa</option>
+              </select>
             </div>
+            <div class="md:col-span-2">
+              <label class="block text-xs font-bold uppercase text-[#5c2c1d] mb-1">2. Chọn bài Văn khấn chi tiết:</label>
+              <select id="prayerTemplateSelect" onchange="renderSelectedPrayer()" class="w-full px-3.5 py-2.5 rounded-xl bg-[#fff9ef] border-2 border-[#d4af37] text-sm font-bold text-[#7a2317]"></select>
+            </div>
+          </div>
+
+          <!-- NỘI DUNG BÀI KHẤN ĐANG CHỌN -->
+          <div class="p-5 sm:p-6 rounded-2xl bg-[#fcf9f2] border border-[#e3d2b8]">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2 border-b border-[#eadbc5]">
+              <h4 id="activePrayerTitle" class="font-serif-title text-lg sm:text-xl font-bold text-[#5c1910]"></h4>
+              <span id="activePrayerTag" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#7a2317] text-[#f6d379]"></span>
+            </div>
+            <p id="activePrayerNote" class="text-xs italic text-[#7c5846] mb-3"></p>
+            <div id="activePrayerBody" class="text-sm sm:text-base leading-relaxed text-[#2c1810] whitespace-pre-line font-normal"></div>
           </div>
         </div>
       </div>
 
-      <!-- TAB 5: APPROVALS (BRANCH HEADS & ADMIN) -->
+      <!-- ==================== TAB 5: APPROVALS ==================== -->
       <div id="tab-approvals" class="hidden p-5 sm:p-7 space-y-6">
         <div>
           <h2 class="font-serif-title text-xl font-bold text-[#5c1910]">Trung tâm Phê duyệt Đề xuất &amp; Yêu cầu</h2>
@@ -552,25 +646,21 @@ Nam mô A Di Đà Phật! (3 lần)
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <!-- 1. Đăng ký thành viên mới -->
           <div class="p-4 rounded-2xl bg-white border border-[#decba8]">
             <h3 class="font-bold text-sm text-[#7a2317] mb-3">1. Ghi danh Thành viên mới chờ duyệt</h3>
             <div id="pendingRegistrationsList" class="space-y-3"></div>
           </div>
 
-          <!-- 2. Đề xuất xóa thành viên -->
           <div class="p-4 rounded-2xl bg-white border border-[#decba8]">
             <h3 class="font-bold text-sm text-red-800 mb-3">2. Đề xuất Xóa (Deleted) chờ duyệt</h3>
             <div id="pendingDeletionsList" class="space-y-3"></div>
           </div>
 
-          <!-- 3. Đăng ký Trưởng chi mới (Admin only) -->
           <div id="adminBranchRegBox" class="hidden p-4 rounded-2xl bg-white border border-[#decba8]">
             <h3 class="font-bold text-sm text-emerald-800 mb-3">3. Tài khoản Trưởng chi đăng ký mới chờ Admin duyệt</h3>
             <div id="pendingBranchAccountsList" class="space-y-3"></div>
           </div>
 
-          <!-- 4. Yêu cầu cấp lại mật khẩu Trưởng chi (Admin only -> Zalo / Call) -->
           <div id="adminPassResetBox" class="hidden p-4 rounded-2xl bg-white border border-[#decba8]">
             <h3 class="font-bold text-sm text-amber-800 mb-3">4. Yêu cầu Cấp lại Mật khẩu (Gửi Zalo / Gọi trực tiếp)</h3>
             <div id="pendingPasswordResetsList" class="space-y-3"></div>
@@ -578,7 +668,7 @@ Nam mô A Di Đà Phật! (3 lần)
         </div>
       </div>
 
-      <!-- TAB 6: FILE PASSWORD & USER LOGIN LOGS (ADMIN ONLY) -->
+      <!-- ==================== TAB 6: FILE PASSWORD & LOGS ==================== -->
       <div id="tab-accounts" class="hidden p-5 sm:p-7 space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -590,7 +680,6 @@ Nam mô A Di Đà Phật! (3 lần)
           </button>
         </div>
 
-        <!-- Bảng 1: Danh sách Tài khoản Quản trị & Trưởng chi -->
         <div class="space-y-2">
           <h3 class="font-bold text-sm text-[#7a2317]">A. Bảng Tài khoản &amp; Mật khẩu (Admin &amp; Trưởng các Chi)</h3>
           <div class="overflow-x-auto rounded-xl border border-[#decba8] bg-white">
@@ -610,7 +699,6 @@ Nam mô A Di Đà Phật! (3 lần)
           </div>
         </div>
 
-        <!-- Bảng 2: Nhật ký toàn bộ User đăng nhập (Con cháu, Trưởng chi, Admin) -->
         <div class="space-y-2">
           <h3 class="font-bold text-sm text-[#7a2317]">B. File Nhật ký Lịch sử User Đăng nhập (Tự động ghi nhận mỗi lần vào web)</h3>
           <div class="overflow-x-auto rounded-xl border border-[#decba8] bg-white max-h-96 overflow-y-auto">
@@ -644,7 +732,6 @@ Nam mô A Di Đà Phật! (3 lần)
         <input type="hidden" id="editMemberId" />
         <input type="hidden" id="derivedMode" value="edit" />
 
-        <!-- Nếu là "Sinh thêm cháu" từ người đang chọn -> Chọn người Con làm Cha/Mẹ của Cháu -->
         <div id="grandchildParentSelectorWrap" class="hidden p-3 rounded-xl bg-teal-50 border border-teal-300">
           <label class="block text-xs font-bold text-teal-900 mb-1">Chọn người Con (Cha/Mẹ trực tiếp của Cháu) *</label>
           <select id="mGrandchildParentId" onchange="onGrandchildParentChange()" class="w-full px-3 py-2 rounded-xl bg-white border border-teal-400 text-sm"></select>
@@ -682,8 +769,8 @@ Nam mô A Di Đà Phật! (3 lần)
             </select>
           </div>
           <div id="deathDateWrap" class="hidden">
-            <label class="block text-xs font-bold text-[#5c2c1d] mb-1">Ngày Giỗ (Âm lịch)</label>
-            <input type="text" id="mDeathLunar" placeholder="Vd: 15/07 Âm lịch" class="w-full px-3 py-2 rounded-xl bg-white border border-[#d6c3ad]" />
+            <label class="block text-xs font-bold text-[#5c2c1d] mb-1">Ngày Giỗ (Ngày/Tháng Âm lịch)</label>
+            <input type="text" id="mDeathLunar" placeholder="Vd: 15/07" class="w-full px-3 py-2 rounded-xl bg-white border border-[#d6c3ad]" />
           </div>
           <div id="burialWrap" class="hidden">
             <label class="block text-xs font-bold text-[#5c2c1d] mb-1">Nơi an nghỉ (Mộ phần)</label>
@@ -706,7 +793,6 @@ Nam mô A Di Đà Phật! (3 lần)
             <textarea id="mNotes" rows="2" class="w-full px-3 py-2 rounded-xl bg-white border border-[#d6c3ad]"></textarea>
           </div>
 
-          <!-- CHI & ĐỜI TỰ ĐỘNG TÍNH TOÁN (ĐỂ SAU CÙNG) -->
           <div class="sm:col-span-2 p-3 rounded-xl bg-[#f3e7d5] border border-[#decba8] grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label class="block text-[11px] font-bold uppercase text-[#7a2317] mb-1">Nhánh (Cha/Mẹ)</label>
@@ -773,7 +859,6 @@ Nam mô A Di Đà Phật! (3 lần)
           </div>
         </div>
 
-        <!-- CASCADING PARENT DROPDOWNS -->
         <div class="p-4 rounded-xl bg-white border border-[#d6c3ad] space-y-3">
           <div class="text-xs font-bold uppercase tracking-wider text-[#7a2317]">
             Chọn Họ tên Cha / Mẹ theo từng đời (Dropdown phân cấp):
@@ -781,7 +866,6 @@ Nam mô A Di Đà Phật! (3 lần)
           <div id="cascadingDropdownsContainer" class="space-y-2.5"></div>
         </div>
 
-        <!-- MỤC CHI - ĐỜI ĐỂ SAU CÙNG (TỰ ĐỘNG CẬP NHẬT) -->
         <div class="p-4 rounded-xl bg-[#f3e7d5] border-2 border-[#d4af37] space-y-2">
           <div class="text-xs font-bold uppercase text-[#5c1910]">Kết quả Tự động Cập nhật Chi &amp; Đời (Theo Cha/Mẹ đã chọn):</div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -810,14 +894,666 @@ Nam mô A Di Đà Phật! (3 lần)
     </div>
   </div>
 
+  <!-- MODAL 3: ĐĂNG THÔNG BÁO SỰ KIỆN TỰ XÓA KHI QUA NGÀY -->
+  <div id="announcementModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-[#fbf7f0] border-2 border-[#d4af37] rounded-2xl max-w-lg w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-[#decba8] mb-4">
+        <h3 class="font-serif-title text-lg font-bold text-[#7a2317]">Đăng Thông báo Lịch Giỗ / Chạp mã (Tự xóa khi qua ngày)</h3>
+        <button onclick="closeAnnouncementModal()" class="text-gray-500 hover:text-black text-xl font-bold">&times;</button>
+      </div>
+      <form onsubmit="submitNewAnnouncement(event)" class="space-y-3.5 text-sm">
+        <div>
+          <label class="block text-xs font-bold text-[#5c2c1d] mb-1">Tiêu đề thông báo *</label>
+          <input type="text" id="annTitle" required placeholder="Vd: Thông báo Lễ Chạp mã Tộc TRÀ" class="w-full px-3 py-2 rounded-xl bg-white border border-[#d6c3ad]" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-[#5c2c1d] mb-1">Ngày Âm lịch (dd/mm) *</label>
+            <input type="text" id="annLunarStr" required placeholder="Vd: 02/11" oninput="autoFillAnnouncementSolar()" class="w-full px-3 py-2 rounded-xl bg-white border border-[#d6c3ad]" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#5c2c1d] mb-1">Ngày Dương lịch diễn ra (Tự động xóa sau ngày này) *</label>
+            <input type="date" id="annSolarDate" required class="w-full px-3 py-2 rounded-xl bg-white border border-[#d6c3ad]" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-[#5c2c1d] mb-1">Địa điểm tổ chức *</label>
+          <input type="text" id="annLocation" required value="Nhà thờ Tộc TRÀ & Khu lăng mộ Tổ" class="w-full px-3 py-2 rounded-xl bg-white border border-[#d6c3ad]" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-[#5c2c1d] mb-1">Nội dung dặn dò con cháu</label>
+          <textarea id="annNote" rows="2" placeholder="Vd: Tập trung lúc 7h00 sáng tại Nhà thờ Tộc..." class="w-full px-3 py-2 rounded-xl bg-white border border-[#d6c3ad]"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeAnnouncementModal()" class="px-4 py-2 rounded-xl bg-gray-200 text-gray-800 font-semibold">Hủy</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-[#7a2317] text-white font-semibold">Đăng thông báo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 4: THÊM NGÀY LỄ HỘI CỐ ĐỊNH VÀO BẢNG DANH SÁCH TỘC TRÀ -->
+  <div id="festivalModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-[#fbf7f0] border-2 border-[#d4af37] rounded-2xl max-w-lg w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-[#decba8] mb-4">
+        <h3 class="font-serif-title text-lg font-bold text-[#7a2317]">Thêm Ngày Lễ hội / Chạp mã cố định trong Tộc Trà</h3>
+        <button onclick="closeFestivalModal()" class="text-gray-500 hover:text-black text-xl font-bold">&times;</button>
+      </div>
+      <form onsubmit="submitNewFestival(event)" class="space-y-3.5 text-sm">
+        <div>
+          <label class="block text-xs font-bold text-[#5c2c1d] mb-1">Tên ngày Lễ hội / Chạp mã *</label>
+          <input type="text" id="festName" required placeholder="Vd: Lễ Chạp mã Tộc TRÀ" class="w-full px-3 py-2 rounded-xl bg-white border border-[#d6c3ad]" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-[#5c2c1d] mb-1">Ngày Âm lịch hằng năm (dd/mm) *</label>
+            <input type="text" id="festLunar" required placeholder="Vd: 20/12" class="w-full px-3 py-2 rounded-xl bg-white border border-[#d6c3ad]" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#5c2c1d] mb-1">Phạm vi Chi - Nhánh</label>
+            <select id="festBranch" class="w-full px-3 py-2 rounded-xl bg-white border border-[#d6c3ad]">
+              <option value="Toàn Tộc TRÀ">Toàn Tộc TRÀ</option>
+              <option value="Tổ đình">Tổ đình</option>
+              <option value="Chi 1">Chi 1</option>
+              <option value="Chi 2">Chi 2</option>
+              <option value="Chi 3">Chi 3</option>
+              <option value="Chi 4">Chi 4</option>
+              <option value="Chi 5">Chi 5</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-[#5c2c1d] mb-1">Ghi chú / Địa điểm</label>
+          <input type="text" id="festNote" placeholder="Vd: Tại Nhà thờ Tộc TRÀ" class="w-full px-3 py-2 rounded-xl bg-white border border-[#d6c3ad]" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeFestivalModal()" class="px-4 py-2 rounded-xl bg-gray-200 text-gray-800 font-semibold">Hủy</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-700 text-white font-semibold">Lưu vào Bảng cố định</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
+    // =========================================================================
+    // THUẬT TOÁN CHUYỂN ĐỔI DƯƠNG LỊCH <-> ÂM LỊCH VIỆT NAM (MÚI GIỜ +7)
+    // =========================================================================
+    const LUNAR_CALENDAR = (function () {
+      const PI = Math.PI;
+      function INT(d) {
+        return Math.floor(d);
+      }
+      function jdFromDate(dd, mm, yy) {
+        let a = INT((14 - mm) / 12);
+        let y = yy + 4800 - a;
+        let m = mm + 12 * a - 3;
+        let jd = dd + INT((153 * m + 2) / 5) + 365 * y + INT(y / 4) - INT(y / 100) + INT(y / 400) - 32045;
+        if (jd < 2299161) {
+          jd = dd + INT((153 * m + 2) / 5) + 365 * y + INT(y / 4) - 32083;
+        }
+        return jd;
+      }
+      function jdToDate(jd) {
+        let a, b, c, d, e, m, day, month, year;
+        if (jd > 2299160) {
+          a = jd + 32044;
+          b = INT((4 * a + 3) / 146097);
+          c = a - INT((b * 146097) / 4);
+        } else {
+          b = 0;
+          c = jd + 32082;
+        }
+        d = INT((4 * c + 3) / 1461);
+        e = c - INT((1461 * d) / 4);
+        m = INT((5 * e + 2) / 153);
+        day = e - INT((153 * m + 2) / 5) + 1;
+        month = m + 3 - 12 * INT(m / 10);
+        year = b * 100 + d - 4800 + INT(m / 10);
+        return [day, month, year];
+      }
+      function getNewMoonDay(k, timeZone) {
+        let T = k / 1236.85;
+        let T2 = T * T;
+        let T3 = T2 * T;
+        let dr = PI / 180;
+        let Jd1 = 2415020.75933 + 29.53058868 * k + 0.0001178 * T2 - 0.000000155 * T3;
+        Jd1 = Jd1 + 0.00033 * Math.sin((166.56 + 132.87 * T - 0.009173 * T2) * dr);
+        let M = 359.2242 + 29.10535608 * k - 0.0000333 * T2 - 0.00000347 * T3;
+        let Mpr = 306.0253 + 385.81691806 * k + 0.0107306 * T2 + 0.00001236 * T3;
+        let F = 21.2964 + 390.67050646 * k - 0.0016528 * T2 - 0.00000239 * T3;
+        let C1 = (0.1734 - 0.000393 * T) * Math.sin(M * dr) + 0.0021 * Math.sin(2 * dr * M);
+        C1 = C1 - 0.4068 * Math.sin(Mpr * dr) + 0.0161 * Math.sin(dr * 2 * Mpr);
+        C1 = C1 - 0.0004 * Math.sin(dr * 3 * Mpr);
+        C1 = C1 + 0.0104 * Math.sin(dr * 2 * F) - 0.0051 * Math.sin(dr * (M + Mpr));
+        C1 = C1 - 0.0074 * Math.sin(dr * (M - Mpr)) + 0.0004 * Math.sin(dr * (2 * F + M));
+        C1 = C1 - 0.0004 * Math.sin(dr * (2 * F - M)) - 0.0006 * Math.sin(dr * (2 * F + Mpr));
+        C1 = C1 + 0.001 * Math.sin(dr * (2 * F - Mpr)) + 0.0005 * Math.sin(dr * (2 * Mpr + M));
+        let deltat;
+        if (T < -11) {
+          deltat = 0.001 + 0.000839 * T + 0.0002261 * T2 - 0.00000845 * T3 - 0.000000081 * T * T3;
+        } else {
+          deltat = -0.000278 + 0.000265 * T + 0.000262 * T2;
+        }
+        let JdNew = Jd1 + C1 - deltat;
+        return INT(JdNew + 0.5 + timeZone / 24);
+      }
+      function getSunLongitude(jdn, timeZone) {
+        let T = (jdn - 2451545.5 - timeZone / 24) / 36525;
+        let T2 = T * T;
+        let dr = PI / 180;
+        let M = 357.5291 + 35999.0503 * T - 0.0001559 * T2 - 0.00000048 * T * T2;
+        let L0 = 280.46645 + 36000.76983 * T + 0.0003032 * T2;
+        let DL = (1.9146 - 0.004817 * T - 0.000014 * T2) * Math.sin(dr * M);
+        DL = DL + (0.019993 - 0.000101 * T) * Math.sin(dr * 2 * M) + 0.00029 * Math.sin(dr * 3 * M);
+        let L = L0 + DL;
+        L = L * dr;
+        L = L - PI * 2 * INT(L / (PI * 2));
+        return INT((L / PI) * 6);
+      }
+      function getLunarMonth11(yy, timeZone) {
+        let off = jdFromDate(31, 12, yy) - 2415021;
+        let k = INT(off / 29.530588853);
+        let nm = getNewMoonDay(k, timeZone);
+        let sunLong = getSunLongitude(nm, timeZone);
+        if (sunLong >= 9) {
+          nm = getNewMoonDay(k - 1, timeZone);
+        }
+        return nm;
+      }
+      function getLeapMonthOffset(a11, timeZone) {
+        let k = INT((a11 - 2415021.076998695) / 29.530588853 + 0.5);
+        let last = 0;
+        let i = 1;
+        let arc = getSunLongitude(getNewMoonDay(k + i, timeZone), timeZone);
+        do {
+          last = arc;
+          i++;
+          arc = getSunLongitude(getNewMoonDay(k + i, timeZone), timeZone);
+        } while (arc !== last && i < 14);
+        return i - 1;
+      }
+      function convertSolar2Lunar(dd, mm, yy, timeZone = 7) {
+        let dayNumber = jdFromDate(dd, mm, yy);
+        let k = INT((dayNumber - 2415021.076998695) / 29.530588853);
+        let monthStart = getNewMoonDay(k + 1, timeZone);
+        if (monthStart > dayNumber) {
+          monthStart = getNewMoonDay(k, timeZone);
+        }
+        let a11 = getLunarMonth11(yy, timeZone);
+        let b11 = a11;
+        let lunarYear;
+        if (a11 >= monthStart) {
+          lunarYear = yy;
+          a11 = getLunarMonth11(yy - 1, timeZone);
+        } else {
+          lunarYear = yy + 1;
+          b11 = getLunarMonth11(yy + 1, timeZone);
+        }
+        let lunarDay = dayNumber - monthStart + 1;
+        let diff = INT((monthStart - a11) / 29);
+        let lunarLeap = 0;
+        let lunarMonth = diff + 11;
+        if (b11 - a11 > 365) {
+          let leapMonthDiff = getLeapMonthOffset(a11, timeZone);
+          if (diff >= leapMonthDiff) {
+            lunarMonth = diff + 10;
+            if (diff === leapMonthDiff) {
+              lunarLeap = 1;
+            }
+          }
+        }
+        if (lunarMonth > 12) {
+          lunarMonth = lunarMonth - 12;
+        }
+        if (lunarMonth >= 11 && diff < 4) {
+          lunarYear -= 1;
+        }
+        return { day: lunarDay, month: lunarMonth, year: lunarYear, leap: lunarLeap, jd: dayNumber };
+      }
+      function convertLunar2Solar(lunarDay, lunarMonth, lunarYear, lunarLeap = 0, timeZone = 7) {
+        let a11, b11;
+        if (lunarMonth < 11) {
+          a11 = getLunarMonth11(lunarYear - 1, timeZone);
+          b11 = getLunarMonth11(lunarYear, timeZone);
+        } else {
+          a11 = getLunarMonth11(lunarYear, timeZone);
+          b11 = getLunarMonth11(lunarYear + 1, timeZone);
+        }
+        let k = INT(0.5 + (a11 - 2415021.076998695) / 29.530588853);
+        let off = lunarMonth - 11;
+        if (off < 0) {
+          off += 12;
+        }
+        if (b11 - a11 > 365) {
+          let leapOff = getLeapMonthOffset(a11, timeZone);
+          let leapMonth = leapOff - 2;
+          if (leapMonth < 0) {
+            leapMonth += 12;
+          }
+          if (lunarLeap !== 0 && lunarMonth !== leapMonth) {
+            return [0, 0, 0];
+          } else if (lunarLeap !== 0 || off >= leapOff) {
+            off += 1;
+          }
+        }
+        let monthStart = getNewMoonDay(k + off, timeZone);
+        return jdToDate(monthStart + lunarDay - 1);
+      }
+
+      const CAN = ['Giáp', 'Ất', 'Bính', 'Đinh', 'Mậu', 'Kỷ', 'Canh', 'Tân', 'Nhâm', 'Quý'];
+      const CHI = ['Tý', 'Sửu', 'Dần', 'Mão', 'Thìn', 'Tỵ', 'Ngọ', 'Mùi', 'Thân', 'Dậu', 'Tuất', 'Hợi'];
+
+      function getCanChiInfo(lunarObj) {
+        const yearCan = CAN[(lunarObj.year + 6) % 10];
+        const yearChi = CHI[(lunarObj.year + 8) % 12];
+        const monthCan = CAN[(lunarObj.year * 12 + lunarObj.month + 3) % 10];
+        const monthChi = CHI[(lunarObj.month + 1) % 12];
+        const dayCan = CAN[(lunarObj.jd + 9) % 10];
+        const dayChi = CHI[(lunarObj.jd + 1) % 12];
+        return {
+          yearName: `${yearCan} ${yearChi}`,
+          monthName: `${monthCan} ${monthChi}`,
+          dayName: `${dayCan} ${dayChi}`
+        };
+      }
+
+      return { convertSolar2Lunar, convertLunar2Solar, getCanChiInfo };
+    })();
+
+    // =========================================================================
+    // KHO 16 BÀI VĂN KHẤN CỔ TRUYỀN
+    // =========================================================================
+    const PRAYER_TEMPLATES = [
+      {
+        id: 'p-gio',
+        category: 'gioto',
+        tag: 'Gia tiên & Dòng họ',
+        title: '1. Văn khấn Ngày Giỗ (Kỵ nhật)',
+        note: 'Dùng trong ngày giỗ kỵ của Ông Bà, Cha Mẹ, Tổ tiên nội ngoại họ TRÀ.',
+        body: `Nam mô A Di Đà Phật! (3 lần, 3 lạy)
+
+Con lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương.
+Con kính lạy Đức Hoàng Thiên Hậu Thổ chư vị Tôn thần.
+Con kính lạy ngài Đông Trù Tư mệnh Táo phủ Thần quân.
+Con kính lạy các ngài Thần linh, Thổ địa cai quản trong xứ này.
+Con kính lạy Tổ tiên nội ngoại họ TRÀ...
+
+Hôm nay là ngày ... tháng ... năm ... (Âm lịch).
+Nhân ngày Giỗ (Kỵ nhật) của: ....................................................
+Tín chủ (chúng) con là: ........................................................
+Ngụ tại: .......................................................................
+
+Cùng toàn thể con cháu trong Tộc TRÀ thành tâm sửa biện hương hoa, lễ vật, trà quả, thắp nén tâm hương dâng lên trước án.
+Kính mời hương hồn ............................................................
+cùng chư vị Tiên linh, Tổ khảo, Tổ tỷ họ TRÀ về hâm hưởng lễ vật, chứng giám lòng thành.
+
+Cúi xin Tiên tổ phù hộ độ trì cho con cháu nội ngoại Tộc TRÀ được bình an mạnh khỏe, gia đạo hưng long, con cháu hiếu thảo, học hành tấn tới, làm ăn phát đạt.
+
+Chúng con lễ bạc tâm thành, trước án kính lễ, cúi xin được phù hộ độ trì.
+Nam mô A Di Đà Phật! (3 lần, 3 lạy)`
+      },
+      {
+        id: 'p-chapma',
+        category: 'gioto',
+        tag: 'Gia tiên & Dòng họ',
+        title: '2. Văn khấn Lễ Chạp mã (Tảo mộ cuối năm)',
+        note: 'Dùng khi con cháu Tộc TRÀ đi tảo mộ, dâng hương tại khu lăng mộ Tổ tiên dịp cuối năm.',
+        body: `Nam mô A Di Đà Phật! (3 lần, 3 lạy)
+
+Con lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương.
+Con kính lạy ngài Kim Niên Đương cai Thái Tuế chí đức Tôn thần.
+Con kính lạy ngài Bản cảnh Thành hoàng Chư vị Đại vương.
+Con kính lạy các ngài Thần linh, Thổ địa, Sơn thần, Long mạch cai quản tại khu mộ phần này.
+Con kính lạy hương linh các cụ Tổ tiên Tộc TRÀ...
+
+Hôm nay là ngày ... tháng ... năm ... (Âm lịch).
+Nhân tiết Chạp mã cuối năm, con cháu Tộc TRÀ chúng con gồm: ..............................
+Thành tâm sắm sửa hương hoa, trầu cau, lễ vật đến tại phần mộ của Tiên tổ để sửa sang phần mộ, phát quang cỏ dại, dâng lễ tạ ơn chư vị Thần linh Thổ địa đã che chở cho phần mộ Tiên tổ được yên ổn quanh năm.
+
+Kính mời hương linh Tổ tiên Tộc TRÀ về chứng giám lòng thành, thụ hưởng lễ vật và phù hộ cho toàn thể con cháu dòng họ TRÀ bước sang năm mới vạn sự cát tường, đoàn kết, hưng thịnh.
+
+Nam mô A Di Đà Phật! (3 lần, 3 lạy)`
+      },
+      {
+        id: 'p-thocong-r1',
+        category: 'ram_m1',
+        tag: 'Rằm & Mồng 1',
+        title: '3. Văn khấn Thổ Công các ngày Rằm, Mồng 1',
+        note: 'Khấn tại bàn thờ Thổ Công / Gia tiên vào ngày Mồng 1 đầu tháng và ngày Rằm (15 Âm lịch).',
+        body: `Nam mô A Di Đà Phật! (3 lần, 3 lạy)
+
+Con lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương.
+Con kính lạy Hoàng Thiên, Hậu Thổ chư vị Tôn thần.
+Con kính lạy ngài Đông Trù Tư mệnh Táo phủ Thần quân.
+Con kính lạy ngài Bản gia Thổ Địa Long Mạch Tôn thần.
+Con kính lạy các ngài Ngũ phương, Ngũ thổ, Phúc đức chính thần.
+Con kính lạy các ngài Tiền hậu Địa chủ Tài thần.
+
+Tín chủ (chúng) con là: ........................................................
+Ngụ tại: .......................................................................
+
+Hôm nay là ngày ... tháng ... năm ... (Âm lịch), gặp tiết ngày Mồng Một (hoặc ngày Rằm).
+Tín chủ con thành tâm sửa biện hương hoa, lễ vật, trà quả và các thứ cúng dâng, bày lên trước án.
+Chúng con thành tâm kính mời: Ngài Kim Niên Đương cai Thái Tuế chí đức Tôn thần, ngài Bản cảnh Thành hoàng Chư vị Đại vương, ngài Đông Trù Tư mệnh Táo phủ Thần quân, ngài Bản gia Thổ Địa Long Mạch Tôn thần, các ngài Ngũ Phương, Ngũ Thổ, Phúc đức chính thần, các vị Tôn thần cai quản trong khu vực này.
+
+Cúi xin các Ngài nghe thấu lời mời, giáng lâm trước án, chứng giám lòng thành, thụ hưởng lễ vật, phù hộ độ trì cho toàn gia chúng con luôn luôn mạnh khỏe, mọi sự bình an, vạn sự tốt lành, gia đạo hưng long thịnh vượng.
+
+Chúng con lễ bạc tâm thành, trước án kính lễ, cúi xin được phù hộ độ trì.
+Nam mô A Di Đà Phật! (3 lần, 3 lạy)`
+      },
+      {
+        id: 'p-thantai-r1',
+        category: 'ram_m1',
+        tag: 'Rằm & Mồng 1',
+        title: '4. Văn khấn Thần Tài - Thổ Địa ngày Rằm, Mồng 1',
+        note: 'Khấn tại bàn thờ Thần Tài - Ông Địa vào sáng Mồng 1, ngày Rằm hoặc ngày mồng 10 Âm lịch.',
+        body: `Nam mô A Di Đà Phật! (3 lần, 3 lạy)
+
+Con lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương.
+Kính lạy ngài Hoàng Thiên Hậu Thổ chư vị Tôn thần.
+Con kính lạy ngài Đông Trù Tư mệnh Táo phủ Thần quân.
+Con kính lạy Thần Tài vị tiền.
+Con kính lạy các ngài Thần linh, Thổ địa cai quản trong xứ này.
+
+Tín chủ con là: ................................................................
+Ngụ tại: .......................................................................
+
+Hôm nay là ngày ... tháng ... năm ... (Âm lịch).
+Tín chủ thành tâm sửa biện hương hoa, lễ vật, kim ngân, trà quả và các thứ cúng dâng, bày ra trước án kính mời ngài Thần Tài tiền vị.
+
+Cúi xin Thần Tài thương xót tín chủ, giáng lâm trước án, chứng giám lòng thành, thụ hưởng lễ vật, phù trì tín chủ chúng con an ninh khang thái, vạn sự tốt lành, gia đạo hưng long thịnh vượng, lộc tài tăng tiến, tâm đạo mở mang, sở cầu tất ứng, sở nguyện tòng tâm.
+
+Chúng con lễ bạc tâm thành, trước án kính lễ, cúi xin được phù hộ độ trì.
+Nam mô A Di Đà Phật! (3 lần, 3 lạy)`
+      },
+      {
+        id: 'p-khaitruong',
+        category: 'kinhdoanh',
+        tag: 'Khai trương & Xây dựng',
+        title: '5. Văn khấn Khai trương, Mở hàng Cửa hiệu / Công ty',
+        note: 'Dùng khi khai trương cửa hàng, văn phòng, công ty mới hoặc mở hàng kinh doanh.',
+        body: `Nam mô A Di Đà Phật! (3 lần, 3 lạy)
+
+Con lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương.
+Con kính lạy Quan Đương niên Hành khiển Thái Tuế đức Tôn thần.
+Con kính lạy các ngài Bản cảnh Thành hoàng chư vị Đại vương.
+Con kính lạy các ngài Ngũ phương, Ngũ thổ, Long mạch, Tài thần định phúc Táo quân, chư vị Tôn thần.
+Con kính lạy các Thần linh cai quản trong khu vực này.
+
+Tín chủ (chúng) con là: ........................................................
+Hiện ngụ tại: ..................................................................
+
+Hôm nay là ngày ... tháng ... năm ... (Âm lịch).
+Tín chủ con thành tâm sắm sửa lễ vật, hương hoa trà quả, thắp nén tâm hương dâng lên trước án, lòng thành tấu rằng: Nay tín chủ con khởi tạo việc kinh doanh (tên cửa hàng/công ty): .................................... tại địa chỉ: ....................................................
+
+Con kính mời các vị Tôn thần, Thành hoàng, Thổ địa, Tài thần giáng lâm trước án, chứng giám lòng thành, thụ hưởng lễ vật. Cúi xin các Ngài phù hộ độ trì cho việc kinh doanh của chúng con được khai trương hồng phát, buôn may bán đắt, khách hàng tấp nập, hanh thông thuận lợi, tài lộc dồi dào, vạn sự cát tường.
+
+Chúng con lễ bạc tâm thành, trước án kính lễ, cúi xin được phù hộ độ trì.
+Nam mô A Di Đà Phật! (3 lần, 3 lạy)`
+      },
+      {
+        id: 'p-xaynha',
+        category: 'kinhdoanh',
+        tag: 'Khai trương & Xây dựng',
+        title: '6. Văn khấn Động thổ, Xây dựng Nhà cửa',
+        note: 'Dùng khi làm lễ động thổ khởi công xây dựng nhà ở, công trình mới.',
+        body: `Nam mô A Di Đà Phật! (3 lần, 3 lạy)
+
+Con lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương.
+Con kính lạy Hoàng Thiên Hậu Thổ chư vị Tôn thần.
+Con kính lạy Quan Đương niên hành khiển Thái Tuế chí đức Tôn thần.
+Con kính lạy các Tôn thần bản xứ cai quản trong khu vực này.
+
+Tín chủ (chúng) con là: ........................................................
+Ngụ tại: .......................................................................
+
+Hôm nay là ngày ... tháng ... năm ... (Âm lịch).
+Tín chủ con thành tâm sắm lễ, quả cau lá trầu, hương hoa trà quả, thắp nén tâm hương dâng lên trước án, có lời thưa rằng: Hôm nay tín chủ con khởi tạo xây dựng ngôi nhà (công trình) tại địa chỉ: .................................................... để làm nơi cư ngụ cho gia đình con cháu.
+
+Nay chọn được ngày lành tháng tốt, kính cáo chư vị Linh thần, cúi mong soi xét và cho phép được động thổ. Tín chủ con lòng thành lễ vật dâng lên, kính mời các ngài Thổ Công, Thành Hoàng, Long Mạch, Địa Chủ cai quản nơi đây giáng lâm trước án, chứng giám lòng thành, thụ hưởng lễ vật, độ cho chúng con mọi sự bình an, thợ thuyền khỏe mạnh, thi công thuận lợi, sớm hoàn thành viên mãn.
+
+Nam mô A Di Đà Phật! (3 lần, 3 lạy)`
+      },
+      {
+        id: 'p-nhamoi',
+        category: 'kinhdoanh',
+        tag: 'Khai trương & Xây dựng',
+        title: '7. Văn khấn Lễ Nhập trạch (Về nhà mới)',
+        note: 'Dùng khi dọn về ở nhà mới, căn hộ mới.',
+        body: `Nam mô A Di Đà Phật! (3 lần, 3 lạy)
+
+Con lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương.
+Con kính lạy Hoàng Thiên Hậu Thổ chư vị Tôn thần.
+Con kính lạy các ngài Thần linh Thổ địa, Long mạch, Táo quân bản gia cai quản trong xứ này.
+Con kính lạy Tổ tiên nội ngoại họ TRÀ...
+
+Tín chủ (chúng) con là: ........................................................
+Hôm nay là ngày ... tháng ... năm ... (Âm lịch).
+Gia đình chúng con vừa hoàn thành ngôi nhà mới tại địa chỉ: .........................
+Chọn được ngày lành tháng tốt, chúng con thành tâm sắm sửa hương hoa, trầu cau, lễ vật dâng lên trước án, kính cáo chư vị Tôn thần và rước vong linh Tổ tiên về ngự tại nơi ở mới.
+
+Cúi xin chư vị Tôn thần cùng Gia tiên tiền tổ chứng giám lòng thành, thụ hưởng lễ vật, phù hộ độ trì cho gia đình chúng con từ nay cư ngụ tại ngôi nhà mới luôn được bình an mạnh khỏe, gia đạo êm ấm, hòa thuận, làm ăn tấn tới, phúc lộc dồi dào.
+
+Nam mô A Di Đà Phật! (3 lần, 3 lạy)`
+      },
+      {
+        id: 'p-mohang-daunam',
+        category: 'kinhdoanh',
+        tag: 'Khai trương & Xây dựng',
+        title: '8. Văn khấn Đầu năm Mở hàng Kinh doanh',
+        note: 'Dùng vào ngày tốt đầu xuân năm mới để mở cửa hàng, khai xuân công việc.',
+        body: `Nam mô A Di Đà Phật! (3 lần, 3 lạy)
+
+Con lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương.
+Con kính lạy Quan Đương niên Hành khiển Thái Tuế đức Tôn thần.
+Con kính lạy các ngài Bản cảnh Thành hoàng, Thổ địa, Long mạch, Tài thần.
+
+Tín chủ con là: ................................................................
+Ngụ tại: .......................................................................
+
+Hôm nay là ngày ... tháng Giêng năm ... (Âm lịch).
+Nhân tiết đầu xuân năm mới, tín chủ con thành tâm sửa biện hương hoa, lễ vật, trà quả dâng lên trước án, kính xin phép chư vị Tôn thần, Thần Tài, Thổ Địa cho chúng con được mở hàng đầu năm mới.
+
+Cúi xin các Ngài chứng giám lòng thành, phù hộ cho chúng con suốt cả năm mới mua may bán đắt, gặp nhiều quý nhân phù trợ, công việc hanh thông, bách sự như ý, tài lộc vượng tiến.
+
+Nam mô A Di Đà Phật! (3 lần, 3 lạy)`
+      },
+      {
+        id: 'p-doanngo',
+        category: 'tet',
+        tag: 'Tết & Lễ Tiết',
+        title: '9. Văn khấn Tết Đoan Ngọ (Mồng 5/5 Âm lịch)',
+        note: 'Dùng vào buổi sáng hoặc giờ Ngọ ngày mồng 5 tháng 5 Âm lịch.',
+        body: `Nam mô A Di Đà Phật! (3 lần, 3 lạy)
+
+Con lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương.
+Con kính lạy Hoàng Thiên Hậu Thổ chư vị Tôn thần.
+Con kính lạy ngài Bản cảnh Thành hoàng, ngài Bản xứ Thổ địa, ngài Bản gia Táo quân cùng chư vị Tôn thần.
+Con kính lạy Tổ tiên nội ngoại họ TRÀ...
+
+Tín chủ (chúng) con là: ........................................................
+Ngụ tại: .......................................................................
+
+Hôm nay là ngày mồng 5 tháng 5 năm ... (Âm lịch), gặp tiết Đoan Ngọ.
+Chúng con thành tâm sửa biện hương hoa, lễ vật, bánh tro, cơm rượu, hoa quả mùa hè dâng lên trước án, kính mời chư vị Tôn thần cùng Gia tiên nội ngoại về chứng giám lòng thành, thụ hưởng lễ vật.
+
+Cúi xin các Ngài phù hộ độ trì cho toàn gia chúng con tiêu trừ bệnh tật, tai qua nạn khỏi, bốn mùa bình an, mạnh khỏe, làm ăn hanh thông thuận lợi.
+
+Nam mô A Di Đà Phật! (3 lần, 3 lạy)`
+      },
+      {
+        id: 'p-tatnien',
+        category: 'tet',
+        tag: 'Tết & Lễ Tiết',
+        title: '10. Văn khấn Lễ Tất Niên (Chiều 30 Tết)',
+        note: 'Cúng vào chiều ngày cuối cùng của năm Âm lịch (29 hoặc 30 tháng Chạp) để tiễn năm cũ, mời Tổ tiên về ăn Tết.',
+        body: `Nam mô A Di Đà Phật! (3 lần, 3 lạy)
+
+Con lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương.
+Con kính lạy Hoàng Thiên Hậu Thổ, chư vị Tôn thần.
+Con kính lạy ngài Kim Niên Đương cai Thái Tuế chí đức Tôn thần.
+Con kính lạy các ngài Bản cảnh Thành hoàng Chư vị Đại vương, ngài Bản xứ Thần linh Thổ địa, ngài Định phúc Táo quân, các ngài Địa chủ Long mạch Tôn thần.
+Con kính lạy các cụ Tổ khảo, Tổ tỷ, bá thúc huynh đệ, cô di tỷ muội và các hương linh nội ngoại họ TRÀ...
+
+Hôm nay là ngày 30 tháng Chạp năm ... (Âm lịch).
+Tín chủ (chúng) con là: ........................................................
+Ngụ tại: .......................................................................
+
+Trước án kính cẩn thưa trình: Đông tàn sắp hết, năm cũ sắp qua, ngày xuân tới gần, một năm vất vả đã hoàn thành. Hôm nay gia đình chúng con sắm sửa hương hoa, cơm canh lễ vật Tất niên, thắp nén tâm hương dâng lên trước án.
+Kính mời chư vị Tôn thần cùng Gia tiên nội ngoại họ TRÀ giáng lâm trước án, chứng giám lòng thành, thụ hưởng lễ vật và phù hộ cho toàn gia chúng con năm mới sức khỏe dồi dào, an khang thịnh vượng, vạn sự tốt lành.
+
+Nam mô A Di Đà Phật! (3 lần, 3 lạy)`
+      },
+      {
+        id: 'p-giaothua-trongnha',
+        category: 'tet',
+        tag: 'Tết & Lễ Tiết',
+        title: '11. Văn khấn Đêm Giao Thừa Trong Nhà',
+        note: 'Cúng tại bàn thờ Gia tiên và Thổ Công trong nhà vào thời khắc Giao thừa (0h00 Mồng 1 Tết).',
+        body: `Nam mô A Di Đà Phật! (3 lần, 3 lạy)
+
+Con lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương.
+Con kính lạy Hoàng Thiên Hậu Thổ, chư vị Tôn thần.
+Con kính lạy ngài Bản cảnh Thành hoàng, ngài Bản xứ Thổ địa, ngài Bản gia Táo quân cùng chư vị Tôn thần.
+Con kính lạy Tổ tiên nội ngoại họ TRÀ...
+
+Hôm nay là phút Giao thừa chuyển giao giữa năm cũ ... và năm mới ... (Âm lịch).
+Tín chủ (chúng) con là: ........................................................
+Ngụ tại: .......................................................................
+
+Nhân giờ phút thiêng liêng đón mừng năm mới, toàn gia chúng con thành tâm sửa biện hương hoa, lễ vật, trà quả, thắp nén tâm hương dâng lên trước án.
+Kính mời chư vị Tôn thần bản gia cùng Tổ tiên nội ngoại họ TRÀ giáng lâm trước án, chứng giám lòng thành, thụ hưởng lễ vật.
+Cúi xin Tiên tổ và chư vị Tôn thần phù hộ độ trì cho gia đình chúng con bước sang năm mới bình an vô sự, sức khỏe dồi dào, con cháu hiếu thảo, học hành đỗ đạt, công danh sự nghiệp hanh thông, gia đạo hưng thịnh.
+
+Nam mô A Di Đà Phật! (3 lần, 3 lạy)`
+      },
+      {
+        id: 'p-giaothua-ngoaitroi',
+        category: 'tet',
+        tag: 'Tết & Lễ Tiết',
+        title: '12. Văn khấn Đêm Giao Thừa Ngoài Trời (Lễ Trừ Tịch)',
+        note: 'Cúng ngoài sân vào thời khắc Giao thừa để tiễn vị Hành Khiển năm cũ và đón vị Hành Khiển năm mới.',
+        body: `Nam mô A Di Đà Phật! (3 lần, 3 lạy)
+
+Con lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương.
+Con kính lạy Đức Đương lai hạ sinh Di Lặc Tôn Phật.
+Con kính lạy Hoàng Thiên Hậu Thổ chư vị Tôn thần.
+Con kính lạy ngài Cựu niên Đương cai Hành khiển Thái Tuế chí đức Tôn thần.
+Con kính lạy ngài Đương niên Thiên quan Hành khiển Thái Tuế chí đức Tôn thần, cùng các ngài Ngũ phương, Ngũ thổ, Long mạch, Táo quân, chư vị Tôn thần.
+
+Nay là phút Giao thừa năm ... (Âm lịch).
+Tín chủ (chúng) con là: ........................................................
+Ngụ tại: .......................................................................
+
+Nhân phút thiêng liêng Giao thừa vừa tới, năm cũ qua đi, đón mừng năm mới, tam dương khai thái, vạn tượng canh tân. Ngài Thái Tuế tôn thần vâng lệnh Ngọc Hoàng giáng hạ, bảo vệ dân lành, trừ tà tiếp phúc.
+Tín chủ chúng con thành tâm sắm sửa hương hoa, lễ vật, trà quả dâng lên trước án, tiễn đưa ngài Cựu niên Hành khiển và nghênh đón ngài Tân niên Hành khiển.
+Cúi xin các Ngài chứng giám lòng thành, ban phúc lành cho toàn gia chúng con năm mới bình an, vạn sự cát tường, tài lộc dồi dào.
+
+Nam mô A Di Đà Phật! (3 lần, 3 lạy)`
+      },
+      {
+        id: 'p-mong1-tet',
+        category: 'tet',
+        tag: 'Tết & Lễ Tiết',
+        title: '13. Văn khấn Ngày Mồng 1 Tết Nguyên Đán',
+        note: 'Cúng vào buổi sáng ngày Mồng 1 Tết đầu năm mới.',
+        body: `Nam mô A Di Đà Phật! (3 lần, 3 lạy)
+
+Con lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương.
+Con kính lạy Hoàng Thiên Hậu Thổ chư vị Tôn thần.
+Con kính lạy ngài Kim Niên Đương cai Thái Tuế chí đức Tôn thần.
+Con kính lạy ngài Bản cảnh Thành hoàng, ngài Bản xứ Thổ địa, ngài Đông Trù Tư mệnh Táo phủ Thần quân.
+Con kính lạy Cao Tằng Tổ khảo, Cao Tằng Tổ tỷ, bá thúc huynh đệ, cô di tỷ muội, nội ngoại họ TRÀ...
+
+Hôm nay là ngày Mồng 1 tháng Giêng năm ... (Âm lịch), ngày đầu xuân năm mới.
+Tín chủ (chúng) con là: ........................................................
+Ngụ tại: .......................................................................
+
+Nhân tiết Nguyên Đán đầu xuân, chúng con thành tâm sửa biện hương hoa, lễ vật, mâm cỗ đầu năm dâng lên trước án.
+Kính mời chư vị Tôn thần và Gia tiên tiền tổ họ TRÀ về chứng giám lòng thành, thụ hưởng lễ vật.
+Cúi xin Tổ tiên và Thần linh phù hộ cho toàn thể gia đình chúng con trong năm mới được dồi dào sức khỏe, vạn sự bình an, gia đạo hòa thuận, làm ăn phát đạt, sở cầu như ý.
+
+Nam mô A Di Đà Phật! (3 lần, 3 lạy)`
+      },
+      {
+        id: 'p-mong3-tet',
+        category: 'tet',
+        tag: 'Tết & Lễ Tiết',
+        title: '14. Văn khấn Ngày Mồng 3 Tết',
+        note: 'Cúng sáng hoặc trưa ngày Mồng 3 Tết Nguyên Đán.',
+        body: `Nam mô A Di Đà Phật! (3 lần, 3 lạy)
+
+Con lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương.
+Con kính lạy Hoàng Thiên Hậu Thổ chư vị Tôn thần.
+Con kính lạy các ngài Bản cảnh Thành hoàng, Thổ địa, Long mạch, Táo quân, chư vị Tôn thần.
+Con kính lạy Tổ tiên nội ngoại họ TRÀ...
+
+Hôm nay là ngày Mồng 3 tháng Giêng năm ... (Âm lịch).
+Tín chủ (chúng) con là: ........................................................
+Ngụ tại: .......................................................................
+
+Thành tâm sửa biện hương hoa, lễ vật, trà quả, mâm cơm ngày Tết dâng lên trước án, kính mời chư vị Tôn thần và Gia tiên nội ngoại về thụ hưởng lễ vật, chứng giám lòng thành.
+Cúi xin Tiên tổ tiếp tục che chở, ban phúc độ trì cho con cháu họ TRÀ một năm mới an khang, mạnh khỏe, thuận buồm xuôi gió.
+
+Nam mô A Di Đà Phật! (3 lần, 3 lạy)`
+      },
+      {
+        id: 'p-cungcom-123',
+        category: 'tet',
+        tag: 'Tết & Lễ Tiết',
+        title: '15. Văn khấn Cúng Cơm Hằng Ngày (Mồng 1 - Mồng 2 - Mồng 3 Tết)',
+        note: 'Dùng khi dâng mâm cơm cúng Gia tiên vào các bữa sáng/trưa trong 3 ngày Tết.',
+        body: `Nam mô A Di Đà Phật! (3 lần, 3 lạy)
+
+Con kính lạy Hoàng Thiên Hậu Thổ chư vị Tôn thần.
+Con kính lạy ngài Bản gia Thổ Công, Táo Quân, Long Mạch Tôn thần.
+Con kính lạy Cao Tằng Tổ khảo, Cao Tằng Tổ tỷ, Ông Bà, Cha Mẹ và chư vị Hương linh nội ngoại họ TRÀ...
+
+Hôm nay là ngày Mồng ... tháng Giêng năm ... (Âm lịch).
+Tín chủ con là: ................................................................
+Ngụ tại: .......................................................................
+
+Nhân ngày xuân đầu năm, con cháu thành tâm sửa biện mâm cơm canh tinh khiết, hương hoa trà quả dâng lên trước bàn thờ Gia tiên.
+Kính mời các cụ Tổ tiên, Ông Bà, Cha Mẹ và các hương linh họ TRÀ về dùng bữa cơm xuân cùng con cháu, chứng giám lòng hiếu thảo của toàn gia.
+
+Cúi xin Tổ tiên phù hộ độ trì cho con cháu được bình an, mạnh khỏe, gia đạo êm ấm, vạn sự tốt lành.
+
+Nam mô A Di Đà Phật! (3 lần, 3 lạy)`
+      },
+      {
+        id: 'p-duaongba',
+        category: 'tet',
+        tag: 'Tết & Lễ Tiết',
+        title: '16. Văn khấn Lễ Hóa Vàng / Đưa Ông Bà (Chiều Mồng 3 Tết)',
+        note: 'Dùng vào chiều Mồng 3 (hoặc Mồng 4, Mồng 7) Tết để làm lễ tạ và tiễn đưa Tổ tiên sau kỳ nghỉ Tết.',
+        body: `Nam mô A Di Đà Phật! (3 lần, 3 lạy)
+
+Con lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương.
+Con kính lạy Hoàng Thiên Hậu Thổ, chư vị Tôn thần.
+Con kính lạy ngài Kim Niên Đương cai Thái Tuế chí đức Tôn thần.
+Con kính lạy ngài Bản cảnh Thành hoàng Chư vị Đại vương, ngài Bản xứ Thần linh Thổ địa, ngài Định phúc Táo quân cùng chư vị Tôn thần.
+Con kính lạy Tổ tiên nội ngoại họ TRÀ...
+
+Hôm nay là ngày Mồng 3 tháng Giêng năm ... (Âm lịch).
+Tín chủ (chúng) con là: ........................................................
+Ngụ tại: .......................................................................
+
+Nhân ngày lành tháng tốt, lễ Tết Nguyên Đán đã viên mãn, con cháu chúng con thành tâm sửa biện hương hoa, lễ vật, kim ngân vàng mã, mâm cỗ cúng tạ, thắp nén tâm hương dâng lên trước án.
+Kính mời chư vị Tôn thần và Gia tiên tiền tổ nội ngoại họ TRÀ giáng lâm trước án, chứng giám lòng thành, thụ hưởng lễ vật và nhận lễ hóa vàng tiễn đưa Tiên tổ.
+
+Cúi xin Tổ tiên phù hộ độ trì cho con cháu trong suốt cả năm mới được bình an mạnh khỏe, gia đạo hưng long, vạn sự cát tường, làm ăn tấn tới.
+
+Nam mô A Di Đà Phật! (3 lần, 3 lạy)`
+      }
+    ];
+
     // =========================================================================
     // CẤU HÌNH KẾT NỐI SUPABASE DỰ ÁN GIA PHẢ TỘC TRÀ
     // =========================================================================
     const SUPABASE_URL = 'https://ztghijhmgeyfhpguczqp.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_TmNK-H-8w3iAkuwrsDkAlQ_xEcESRiQ';
     const CLOUD_ROW_ID = 'toc_tra_main';
-    const LOCAL_CACHE_KEY = 'giapha_toc_tra_v6';
+    const LOCAL_CACHE_KEY = 'giapha_toc_tra_v7';
 
     let supabaseClient = null;
     try {
@@ -833,8 +1569,41 @@ Nam mô A Di Đà Phật! (3 lần)
       return d.toLocaleDateString('vi-VN') + ' ' + d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
     }
 
+    function getTodaySolarISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    // Parse "dd/mm" or "dd/mm Âm lịch" -> { day, month }
+    function parseLunarDayMonth(str) {
+      if (!str) return null;
+      const m = String(str).match(/(\d{1,2})\s*[\/\-]\s*(\d{1,2})/);
+      if (!m) return null;
+      const day = parseInt(m[1], 10);
+      const month = parseInt(m[2], 10);
+      if (day < 1 || day > 30 || month < 1 || month > 12) return null;
+      return { day, month };
+    }
+
+    function lunarToSolarInYear(lunarStr, solarYear) {
+      const lm = parseLunarDayMonth(lunarStr);
+      if (!lm) return null;
+      const [sd, sm, sy] = LUNAR_CALENDAR.convertLunar2Solar(lm.day, lm.month, solarYear, 0, 7);
+      if (!sd) return null;
+      return {
+        day: sd,
+        month: sm,
+        year: sy,
+        formatted: `${String(sd).padStart(2, '0')}/${String(sm).padStart(2, '0')}/${sy}`,
+        iso: `${sy}-${String(sm).padStart(2, '0')}-${String(sd).padStart(2, '0')}`
+      };
+    }
+
     // =========================================================================
-    // DỮ LIỆU MẶC ĐỊNH BAN ĐẦU (ADMIN CỐ ĐỊNH + CÂY PHẢ HỆ MẪU)
+    // DỮ LIỆU MẶC ĐỊNH BAN ĐẦU
     // =========================================================================
     function getDefaultAppState() {
       return {
@@ -877,7 +1646,7 @@ Nam mô A Di Đà Phật! (3 lần)
             spouse: 'Cụ Bà Tiền Hiền',
             birth: 'Thế kỷ XIX',
             status: 'Đã mất',
-            deathLunar: '12/03 Âm lịch',
+            deathLunar: '12/03',
             burial: 'Lăng mộ Tổ Tộc TRÀ',
             phone: '',
             address: 'Quê gốc Tộc TRÀ',
@@ -895,7 +1664,7 @@ Nam mô A Di Đà Phật! (3 lần)
             spouse: 'Cụ Lê Thị Hoa',
             birth: '1920',
             status: 'Đã mất',
-            deathLunar: '18/08 Âm lịch',
+            deathLunar: '18/08',
             burial: 'Nghĩa trang Gia tộc',
             phone: '',
             address: '',
@@ -913,7 +1682,7 @@ Nam mô A Di Đà Phật! (3 lần)
             spouse: 'Cụ Trần Thị Mai',
             birth: '1925',
             status: 'Đã mất',
-            deathLunar: '24/10 Âm lịch',
+            deathLunar: '24/10',
             burial: 'Nghĩa trang Gia tộc',
             phone: '',
             address: '',
@@ -939,20 +1708,34 @@ Nam mô A Di Đà Phật! (3 lần)
             avatar: ''
           }
         ],
+        // Thông báo sự kiện tạm thời (tự động xóa khi qua ngày solarExpireDate)
         chapMaEvents: [
           {
-            id: 'ev-1',
-            title: 'Lễ Chạp mã Cuối năm Tộc TRÀ',
-            lunarDate: '20/12 Âm lịch hằng năm',
+            id: 'ev-sample-1',
+            title: 'Thông báo Lễ Chạp mã Cuối năm Tộc TRÀ',
+            lunarDate: '20/12',
+            solarExpireDate: '2027-01-27',
             location: 'Nhà thờ Tộc TRÀ & Khu lăng mộ Tổ',
             note: 'Tập trung lúc 7h00 sáng tại Nhà thờ Tộc để dâng hương và đi tảo mộ.'
+          }
+        ],
+        // Danh sách lễ hội cố định trong tộc Trà (lưu vĩnh viễn trong bảng biểu)
+        fixedFestivals: [
+          {
+            id: 'fest-1',
+            lunarDate: '12/03',
+            name: 'Lễ Giỗ Tổ & Họp mặt Khuyến học Tộc TRÀ',
+            branch: 'Toàn Tộc TRÀ',
+            orderLabel: 'Lễ hội truyền thống',
+            parentLabel: 'Nhà thờ Tộc TRÀ'
           },
           {
-            id: 'ev-2',
-            title: 'Lễ Giỗ Tổ & Họp mặt Khuyến học',
-            lunarDate: '12/03 Âm lịch hằng năm',
-            location: 'Nhà thờ Tộc TRÀ',
-            note: 'Trao thưởng khuyến học cho con cháu đạt thành tích tốt.'
+            id: 'fest-2',
+            lunarDate: '20/12',
+            name: 'Lễ Chạp mã Cuối năm Tộc TRÀ',
+            branch: 'Toàn Tộc TRÀ',
+            orderLabel: 'Tảo mộ cuối năm',
+            parentLabel: 'Khu lăng mộ Tổ Tộc TRÀ'
           }
         ],
         pendingRegistrations: [],
@@ -961,9 +1744,34 @@ Nam mô A Di Đà Phật! (3 lần)
     }
 
     let appState = getDefaultAppState();
-    let currentUser = null; // { role: 'conchau' | 'truongchi' | 'admin', name, phone, branch }
+    let currentUser = null;
     let selectedMemberId = null;
-    let cascadingChain = []; // Array of selected parent IDs by level [level1Id, level2Id, ...]
+    let cascadingChain = [];
+    let annSortState = { key: 'lunar', asc: true };
+
+    // =========================================================================
+    // TỰ ĐỘNG XÓA THÔNG BÁO KHI QUA NGÀY DIỄN RA SỰ KIỆN
+    // =========================================================================
+    function purgeExpiredAnnouncements() {
+      if (!Array.isArray(appState.chapMaEvents)) return false;
+      const todayISO = getTodaySolarISO();
+      const beforeCount = appState.chapMaEvents.length;
+
+      appState.chapMaEvents = appState.chapMaEvents.filter((ev) => {
+        if (ev.solarExpireDate) {
+          // Giữ lại nếu hôm nay <= ngày diễn ra; nếu qua ngày (todayISO > solarExpireDate) thì tự động xóa
+          return todayISO <= ev.solarExpireDate;
+        }
+        // Fallback nếu dữ liệu cũ chưa có solarExpireDate: quy đổi từ lunarDate trong năm hiện tại
+        const sol = lunarToSolarInYear(ev.lunarDate, new Date().getFullYear());
+        if (sol) {
+          return todayISO <= sol.iso;
+        }
+        return true;
+      });
+
+      return appState.chapMaEvents.length !== beforeCount;
+    }
 
     // =========================================================================
     // ĐỒNG BỘ SUPABASE & BỘ NHỚ CỤC BỘ
@@ -999,9 +1807,11 @@ Nam mô A Di Đà Phật! (3 lần)
           }
         }
       } catch (e) {}
+      purgeExpiredAnnouncements();
     }
 
     async function saveCloudData() {
+      purgeExpiredAnnouncements();
       saveLocalCache();
       if (!supabaseClient) return false;
       try {
@@ -1045,7 +1855,9 @@ Nam mô A Di Đà Phật! (3 lần)
 
         if (data && data.data) {
           appState = Object.assign(getDefaultAppState(), data.data);
+          const hadExpired = purgeExpiredAnnouncements();
           saveLocalCache();
+          if (hadExpired) await saveCloudData();
           updateSyncBadge('connected', 'Đã đồng bộ đám mây (Realtime)');
           if (currentUser) refreshAllViews();
         } else {
@@ -1054,13 +1866,14 @@ Nam mô A Di Đà Phật! (3 lần)
         }
 
         supabaseClient
-          .channel('giapha_realtime_v6')
+          .channel('giapha_realtime_v7')
           .on(
             'postgres_changes',
             { event: '*', schema: 'public', table: 'giapha_store', filter: 'id=eq.' + CLOUD_ROW_ID },
             (payload) => {
               if (payload.new && payload.new.data) {
                 appState = Object.assign(getDefaultAppState(), payload.new.data);
+                purgeExpiredAnnouncements();
                 saveLocalCache();
                 if (currentUser) refreshAllViews();
               }
@@ -1180,13 +1993,12 @@ Nam mô A Di Đà Phật! (3 lần)
         id: 'log-' + Date.now(),
         date: nowFormatted(),
         name: name,
-        role: role, // 'conchau' | 'truongchi' | 'admin'
+        role: role,
         phone: phone,
         password: pass
       });
     }
 
-    // 1. Con cháu đăng nhập: Chỉ cần SĐT + Họ tên -> Lưu vào file nhật ký user & vào thẳng web
     async function handleConChauLogin(e) {
       e.preventDefault();
       const phone = normalizePhone(document.getElementById('ccPhone').value);
@@ -1206,7 +2018,6 @@ Nam mô A Di Đà Phật! (3 lần)
       await saveCloudData();
     }
 
-    // 2A. Trưởng chi đăng nhập
     async function handleTruongChiLogin(e) {
       e.preventDefault();
       const phone = normalizePhone(document.getElementById('tcLoginPhone').value);
@@ -1237,7 +2048,6 @@ Nam mô A Di Đà Phật! (3 lần)
       await saveCloudData();
     }
 
-    // 2B. Trưởng chi đăng ký mới -> Lưu vào danh sách chờ Admin duyệt
     async function handleTruongChiRegister(e) {
       e.preventDefault();
       const name = document.getElementById('tcRegName').value.trim();
@@ -1266,7 +2076,6 @@ Nam mô A Di Đà Phật! (3 lần)
       showAuthAlert('✅ Đã gửi đăng ký tài khoản Trưởng ' + branch + '! Vui lòng chờ Admin Trà Quang Kiên phê duyệt kích hoạt.', false);
     }
 
-    // 2C. Trưởng chi đổi mật khẩu
     async function handleTruongChiChangePass(e) {
       e.preventDefault();
       const phone = normalizePhone(document.getElementById('tcChgPhone').value);
@@ -1288,7 +2097,6 @@ Nam mô A Di Đà Phật! (3 lần)
       showAuthAlert('✅ Đã đổi mật khẩu Trưởng chi thành công! Bạn có thể đăng nhập bằng mật khẩu mới ngay.', false);
     }
 
-    // 2D. Trưởng chi quên mật khẩu -> Chờ Admin Approval -> Zalo / Call
     async function handleTruongChiForgotPass(e) {
       e.preventDefault();
       const name = document.getElementById('tcForgotName').value.trim();
@@ -1315,7 +2123,6 @@ Nam mô A Di Đà Phật! (3 lần)
       showAuthAlert('✅ Đã gửi yêu cầu cấp lại mật khẩu tới Admin Trà Quang Kiên. Admin sẽ duyệt và gửi mật khẩu mới qua Zalo hoặc gọi trực tiếp tới số ' + phone + '.', false);
     }
 
-    // 3A. Admin đăng nhập
     async function handleAdminLogin(e) {
       e.preventDefault();
       const phone = normalizePhone(document.getElementById('admPhone').value);
@@ -1340,7 +2147,6 @@ Nam mô A Di Đà Phật! (3 lần)
       await saveCloudData();
     }
 
-    // 3B. Admin Change Pass
     async function handleAdminChangePass(e) {
       e.preventDefault();
       const phone = normalizePhone(document.getElementById('admChgPhone').value);
@@ -1362,7 +2168,6 @@ Nam mô A Di Đà Phật! (3 lần)
       showAuthAlert('✅ Đã cập nhật mật khẩu Admin mới thành công!', false);
     }
 
-    // 3C. Admin Recover Pass
     async function handleAdminRecoverPass(e) {
       e.preventDefault();
       const phone = normalizePhone(document.getElementById('admRecPhone').value);
@@ -1427,6 +2232,7 @@ Nam mô A Di Đà Phật! (3 lần)
 
       selectedMemberId = null;
       document.getElementById('selectedObjectPanel').classList.add('hidden');
+      initPrayerAndLunarTools();
       switchMainTab('tree');
       refreshAllViews();
     }
@@ -1458,6 +2264,7 @@ Nam mô A Di Đà Phật! (3 lần)
     }
 
     function refreshAllViews() {
+      purgeExpiredAnnouncements();
       renderFamilyTree();
       renderDirectory();
       renderAnniversaries();
@@ -1475,7 +2282,7 @@ Nam mô A Di Đà Phật! (3 lần)
     }
 
     // =========================================================================
-    // RENDER CÂY PHẢ HỆ & CHỌN ĐỐI TƯỢNG (MỤC A)
+    // CÂY PHẢ HỆ & CHỌN ĐỐI TƯỢNG (MỤC A)
     // =========================================================================
     function getMemberNameById(id) {
       if (!id) return '';
@@ -1579,7 +2386,7 @@ Nam mô A Di Đà Phật! (3 lần)
                     <div class="mt-3 pt-2.5 border-t border-[#f0e4d2] text-xs text-[#5c3a28] space-y-1">
                       ${parentName ? `<p>↳ Con của: <strong>${parentName}</strong></p>` : ''}
                       ${m.birth ? `<p>• Sinh: ${m.birth}</p>` : ''}
-                      ${isDeceased && m.deathLunar ? `<p>• Ngày Giỗ: <strong class="text-[#7a2317]">${m.deathLunar}</strong></p>` : ''}
+                      ${isDeceased && m.deathLunar ? `<p>• Ngày Giỗ: <strong class="text-[#7a2317]">${m.deathLunar} Âm lịch</strong></p>` : ''}
                       ${isDeceased && m.burial ? `<p>• Mộ phần: ${m.burial}</p>` : ''}
                       ${!isDeceased && m.phone ? `<p>• SĐT: <span class="font-semibold text-[#7a2317]">${m.phone}</span></p>` : ''}
                       ${m.notes ? `<p class="italic text-[#7c5846] pt-1">${m.notes}</p>` : ''}
@@ -1826,7 +2633,6 @@ Nam mô A Di Đà Phật! (3 lần)
         notes: document.getElementById('mNotes').value.trim()
       };
 
-      // Nếu là Con cháu gửi yêu cầu -> Đưa vào hàng chờ duyệt để bảo vệ dữ liệu gốc
       if (currentUser && currentUser.role === 'conchau') {
         appState.pendingRegistrations.push({
           id: 'reg-obj-' + Date.now(),
@@ -1891,7 +2697,7 @@ Nam mô A Di Đà Phật! (3 lần)
     }
 
     // =========================================================================
-    // MỤC B: ĐĂNG KÝ MỚI BỎ QUA CHỌN OBJECT -> DROPDOWN PHÂN CẤP THEO ĐỜI
+    // MỤC B: ĐĂNG KÝ MỚI VỚI CASCADING DROPDOWN THEO TỪNG ĐỜI
     // =========================================================================
     function openCascadingRegisterModal() {
       document.getElementById('casName').value = '';
@@ -1917,7 +2723,6 @@ Nam mô A Di Đà Phật! (3 lần)
     }
 
     function onCascadingSelectChange(levelIndex, selectedId) {
-      // Cắt bỏ các cấp con phía sau khi cấp trên thay đổi
       cascadingChain = cascadingChain.slice(0, levelIndex);
       if (selectedId) {
         cascadingChain.push(selectedId);
@@ -1929,7 +2734,6 @@ Nam mô A Di Đà Phật! (3 lần)
       const container = document.getElementById('cascadingDropdownsContainer');
       let html = '';
 
-      // Cấp 1: Những vị ở Đời 1 (hoặc không có parentId)
       const level1Options = appState.members.filter((m) => Number(m.gen) === 1 || !m.parentId);
       const sel1 = cascadingChain[0] || '';
 
@@ -1943,7 +2747,6 @@ Nam mô A Di Đà Phật! (3 lần)
         </div>
       `;
 
-      // Duyệt tiếp các sub-dropdown dựa trên người đã chọn ở cấp trước
       let currentParentId = sel1;
       let levelIdx = 1;
       while (currentParentId) {
@@ -1970,7 +2773,6 @@ Nam mô A Di Đà Phật! (3 lần)
 
       container.innerHTML = html;
 
-      // Tự động tính Chi, Đời và Thứ bậc ở phần cuối cùng
       const finalParentId = cascadingChain.length > 0 ? cascadingChain[cascadingChain.length - 1] : '';
       const finalParent = appState.members.find((x) => x.id === finalParentId);
 
@@ -2051,7 +2853,7 @@ Nam mô A Di Đà Phật! (3 lần)
     }
 
     // =========================================================================
-    // DANH BẠ, LỊCH GIỖ, PHÊ DUYỆT & FILE PASSWORD / NHẬT KÝ USER
+    // DANH BẠ CON CHÁU
     // =========================================================================
     function renderDirectory() {
       const tbody = document.getElementById('directoryTableBody');
@@ -2085,65 +2887,376 @@ Nam mô A Di Đà Phật! (3 lần)
         .join('');
     }
 
-    function renderAnniversaries() {
-      const chapMaEl = document.getElementById('chapMaList');
-      const annEl = document.getElementById('anniversaryList');
-      const btnAddEv = document.getElementById('btnAddEvent');
-      if (btnAddEv) {
-        if (currentUser && currentUser.role === 'admin') btnAddEv.classList.remove('hidden');
-        else btnAddEv.classList.add('hidden');
-      }
-
-      chapMaEl.innerHTML = (appState.chapMaEvents || [])
-        .map(
-          (ev) => `
-          <div class="p-4 rounded-2xl bg-[#f5ebd9] border border-[#d4af37]/70">
-            <span class="text-xs font-bold uppercase px-2.5 py-0.5 rounded bg-[#7a2317] text-[#f6d379]">${ev.lunarDate}</span>
-            <h4 class="font-bold text-base text-[#5c1910] mt-2">${ev.title}</h4>
-            <p class="text-xs text-[#4a2c1d] mt-1">📍 Địa điểm: <strong>${ev.location}</strong></p>
-            <p class="text-xs text-[#6e4735] mt-1">${ev.note}</p>
-          </div>
-        `
-        )
-        .join('');
-
-      const deceased = appState.members.filter((m) => m.status === 'Đã mất');
-      if (deceased.length === 0) {
-        annEl.innerHTML = `<p class="text-xs text-gray-500 col-span-full">Chưa có dữ liệu ngày giỗ.</p>`;
-        return;
-      }
-
-      annEl.innerHTML = deceased
-        .map(
-          (m) => `
-          <div class="p-4 rounded-2xl bg-white border border-[#decba8] shadow-sm">
-            <div class="text-xs font-bold text-[#7a2317]">🕯️ ${m.deathLunar || 'Chưa rõ ngày giỗ'}</div>
-            <h4 class="font-bold text-sm text-[#2c1810] mt-1">${m.name}</h4>
-            <p class="text-xs text-gray-600 mt-0.5">Đời ${m.gen} &bull; ${m.branch}</p>
-            ${m.burial ? `<p class="text-xs text-gray-500 mt-1">Mộ phần: ${m.burial}</p>` : ''}
-          </div>
-        `
-        )
-        .join('');
+    // =========================================================================
+    // MỤC 3: LỊCH GIỖ & CHẠP MÃ (THÔNG BÁO TỰ XÓA + BẢNG SORT ĐA TIÊU CHÍ)
+    // =========================================================================
+    function openAddAnnouncementModal() {
+      document.getElementById('annTitle').value = '';
+      document.getElementById('annLunarStr').value = '';
+      document.getElementById('annSolarDate').value = '';
+      document.getElementById('annLocation').value = 'Nhà thờ Tộc TRÀ & Khu lăng mộ Tổ';
+      document.getElementById('annNote').value = '';
+      const modal = document.getElementById('announcementModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
     }
 
-    async function addChapMaEvent() {
-      const title = prompt('Tên sự kiện (Vd: Lễ Chạp mã Chi 1):');
-      if (!title) return;
-      const lunarDate = prompt('Ngày Âm lịch (Vd: 15/12 Âm lịch):') || 'Chưa rõ ngày';
-      const location = prompt('Địa điểm tổ chức:') || 'Nhà thờ Tộc TRÀ';
-      const note = prompt('Ghi chú dặn dò con cháu:') || '';
-      appState.chapMaEvents.push({
+    function closeAnnouncementModal() {
+      const modal = document.getElementById('announcementModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function autoFillAnnouncementSolar() {
+      const val = document.getElementById('annLunarStr').value;
+      const now = new Date();
+      let sol = lunarToSolarInYear(val, now.getFullYear());
+      if (sol && sol.iso < getTodaySolarISO()) {
+        sol = lunarToSolarInYear(val, now.getFullYear() + 1);
+      }
+      if (sol) {
+        document.getElementById('annSolarDate').value = sol.iso;
+      }
+    }
+
+    async function submitNewAnnouncement(e) {
+      e.preventDefault();
+      const title = document.getElementById('annTitle').value.trim();
+      const lunarDate = document.getElementById('annLunarStr').value.trim();
+      const solarExpireDate = document.getElementById('annSolarDate').value;
+      const location = document.getElementById('annLocation').value.trim();
+      const note = document.getElementById('annNote').value.trim();
+
+      if (!Array.isArray(appState.chapMaEvents)) appState.chapMaEvents = [];
+      appState.chapMaEvents.unshift({
         id: 'ev-' + Date.now(),
-        title: title.trim(),
-        lunarDate: lunarDate.trim(),
-        location: location.trim(),
-        note: note.trim()
+        title,
+        lunarDate,
+        solarExpireDate,
+        location,
+        note
       });
+
+      closeAnnouncementModal();
+      refreshAllViews();
+      await saveCloudData();
+      alert(`✅ Đã đăng thông báo! Hệ thống sẽ tự động xóa thông báo này sau ngày ${solarExpireDate.split('-').reverse().join('/')}.`);
+    }
+
+    async function deleteAnnouncementManual(evId) {
+      if (!confirm('Xóa thông báo sự kiện này?')) return;
+      appState.chapMaEvents = (appState.chapMaEvents || []).filter((x) => x.id !== evId);
       refreshAllViews();
       await saveCloudData();
     }
 
+    function openAddFestivalModal() {
+      document.getElementById('festName').value = '';
+      document.getElementById('festLunar').value = '';
+      document.getElementById('festBranch').value = 'Toàn Tộc TRÀ';
+      document.getElementById('festNote').value = '';
+      const modal = document.getElementById('festivalModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeFestivalModal() {
+      const modal = document.getElementById('festivalModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function submitNewFestival(e) {
+      e.preventDefault();
+      const name = document.getElementById('festName').value.trim();
+      const lunarDate = document.getElementById('festLunar').value.trim();
+      const branch = document.getElementById('festBranch').value;
+      const note = document.getElementById('festNote').value.trim();
+
+      if (!Array.isArray(appState.fixedFestivals)) appState.fixedFestivals = [];
+      appState.fixedFestivals.push({
+        id: 'fest-' + Date.now(),
+        lunarDate,
+        name,
+        branch,
+        orderLabel: 'Lễ hội Tộc Trà',
+        parentLabel: note || 'Nhà thờ Tộc TRÀ'
+      });
+
+      closeFestivalModal();
+      refreshAllViews();
+      await saveCloudData();
+    }
+
+    function sortAnniversaryTable(colKey) {
+      if (annSortState.key === colKey) {
+        annSortState.asc = !annSortState.asc;
+      } else {
+        annSortState.key = colKey;
+        annSortState.asc = true;
+      }
+      renderAnniversaries();
+    }
+
+    function renderAnniversaries() {
+      purgeExpiredAnnouncements();
+      const currentYear = new Date().getFullYear();
+      const yearLabel = document.getElementById('annCurrentYearLabel');
+      if (yearLabel) yearLabel.textContent = currentYear;
+
+      // Show/Hide Admin buttons
+      const isAdminOrTc = currentUser && (currentUser.role === 'admin' || currentUser.role === 'truongchi');
+      const btnAddEv = document.getElementById('btnAddEvent');
+      const btnAddFest = document.getElementById('btnAddFixedFestival');
+      if (btnAddEv) btnAddEv.classList.toggle('hidden', !isAdminOrTc);
+      if (btnAddFest) btnAddFest.classList.toggle('hidden', !isAdminOrTc);
+
+      // 1. Render Thông báo sự kiện tạm thời (tự xóa khi qua ngày)
+      const chapMaEl = document.getElementById('chapMaList');
+      const activeEvents = appState.chapMaEvents || [];
+      if (activeEvents.length === 0) {
+        chapMaEl.innerHTML = `
+          <div class="col-span-full p-4 rounded-xl bg-white border border-[#decba8] text-xs text-gray-500">
+            Hiện không có thông báo sự kiện sắp diễn ra nào (các thông báo đã qua ngày đều đã được hệ thống tự động xóa).
+          </div>
+        `;
+      } else {
+        chapMaEl.innerHTML = activeEvents
+          .map((ev) => {
+            const expFormatted = ev.solarExpireDate
+              ? ev.solarExpireDate.split('-').reverse().join('/')
+              : '';
+            return `
+              <div class="p-4 rounded-2xl bg-[#f5ebd9] border-2 border-[#d4af37] relative shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-bold uppercase px-2.5 py-0.5 rounded bg-[#7a2317] text-[#f6d379]">
+                    Âm lịch: ${ev.lunarDate} ${expFormatted ? `(Dương lịch: ${expFormatted})` : ''}
+                  </span>
+                  ${
+                    isAdminOrTc
+                      ? `<button onclick="deleteAnnouncementManual('${ev.id}')" class="text-xs text-red-700 hover:underline font-semibold">Xóa ngay</button>`
+                      : ''
+                  }
+                </div>
+                <h4 class="font-bold text-base text-[#5c1910] mt-2">${ev.title}</h4>
+                <p class="text-xs text-[#4a2c1d] mt-1">📍 Địa điểm: <strong>${ev.location}</strong></p>
+                ${ev.note ? `<p class="text-xs text-[#6e4735] mt-1">${ev.note}</p>` : ''}
+                <p class="text-[11px] italic text-amber-900 mt-2">⏳ Tự động xóa sau ngày ${expFormatted || ev.lunarDate}.</p>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      // 2. Tổng hợp dữ liệu cố định cho Bảng "Danh sách ngày giỗ tổ tiên, ông bà & các ngày lễ hội trong tộc Trà"
+      const rows = [];
+
+      // (a) Các bậc Tổ tiên, Ông bà đã mất từ cây Phả hệ
+      (appState.members || [])
+        .filter((m) => m.status === 'Đã mất')
+        .forEach((m) => {
+          const lm = parseLunarDayMonth(m.deathLunar);
+          const lunarSortVal = lm ? lm.month * 100 + lm.day : 9999;
+          const solObj = lunarToSolarInYear(m.deathLunar, currentYear);
+          const parentName = getMemberNameById(m.parentId) || (Number(m.gen) === 1 ? 'Thủy tổ khai cơ' : '-');
+
+          rows.push({
+            isFestival: false,
+            lunarText: m.deathLunar ? `${m.deathLunar} ÂL` : 'Chưa rõ ngày',
+            lunarSort: lunarSortVal,
+            solarText: solObj ? solObj.formatted : '-',
+            solarSort: solObj ? solObj.iso : '9999-12-31',
+            name: m.name,
+            gen: Number(m.gen) || 1,
+            genText: `Đời ${m.gen || 1}`,
+            branch: m.branch || 'Tổ đình',
+            order: m.birthOrder || '-',
+            parent: parentName
+          });
+        });
+
+      // (b) Các ngày Lễ hội & Chạp mã cố định trong Tộc Trà
+      (appState.fixedFestivals || []).forEach((f) => {
+        const lm = parseLunarDayMonth(f.lunarDate);
+        const lunarSortVal = lm ? lm.month * 100 + lm.day : 9999;
+        const solObj = lunarToSolarInYear(f.lunarDate, currentYear);
+
+        rows.push({
+          isFestival: true,
+          lunarText: f.lunarDate ? `${f.lunarDate} ÂL` : '-',
+          lunarSort: lunarSortVal,
+          solarText: solObj ? solObj.formatted : '-',
+          solarSort: solObj ? solObj.iso : '9999-12-31',
+          name: f.name,
+          gen: 0,
+          genText: 'Lễ hội Tộc',
+          branch: f.branch || 'Toàn Tộc TRÀ',
+          order: f.orderLabel || 'Lễ hội chung',
+          parent: f.parentLabel || 'Nhà thờ Tộc TRÀ'
+        });
+      });
+
+      // Lọc theo từ khóa, Đời, Chi - Nhánh
+      const kw = (document.getElementById('annSearchInput')?.value || '').trim().toLowerCase();
+      const filterGen = document.getElementById('annFilterGen')?.value || 'ALL';
+      const filterBranch = document.getElementById('annFilterBranch')?.value || 'ALL';
+
+      let filteredRows = rows.filter((r) => {
+        const matchGen = filterGen === 'ALL' || String(r.gen) === filterGen;
+        const matchBranch = filterBranch === 'ALL' || r.branch === filterBranch;
+        const matchKw =
+          !kw ||
+          r.name.toLowerCase().includes(kw) ||
+          r.lunarText.toLowerCase().includes(kw) ||
+          r.solarText.toLowerCase().includes(kw) ||
+          r.branch.toLowerCase().includes(kw) ||
+          r.order.toLowerCase().includes(kw) ||
+          r.parent.toLowerCase().includes(kw);
+        return matchGen && matchBranch && matchKw;
+      });
+
+      // Sắp xếp (Sort) theo cột đang chọn
+      const { key, asc } = annSortState;
+      const dir = asc ? 1 : -1;
+      filteredRows.sort((a, b) => {
+        if (key === 'lunar') return (a.lunarSort - b.lunarSort) * dir;
+        if (key === 'solar') return a.solarSort.localeCompare(b.solarSort) * dir;
+        if (key === 'gen') return (a.gen - b.gen) * dir;
+        if (key === 'name') return a.name.localeCompare(b.name, 'vi') * dir;
+        if (key === 'branch') return a.branch.localeCompare(b.branch, 'vi') * dir;
+        if (key === 'order') return a.order.localeCompare(b.order, 'vi') * dir;
+        if (key === 'parent') return a.parent.localeCompare(b.parent, 'vi') * dir;
+        return 0;
+      });
+
+      // Cập nhật icon mũi tên trên tiêu đề cột
+      ['lunar', 'solar', 'name', 'gen', 'branch', 'order', 'parent'].forEach((k) => {
+        const icon = document.getElementById('sortIcon-' + k);
+        if (!icon) return;
+        if (k === key) {
+          icon.textContent = asc ? '▲' : '▼';
+          icon.className = 'text-[11px] font-bold text-[#7a2317]';
+        } else {
+          icon.textContent = '↕';
+          icon.className = 'text-[11px] opacity-50';
+        }
+      });
+
+      const tbody = document.getElementById('anniversaryTableBody');
+      if (!tbody) return;
+
+      if (filteredRows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-xs text-gray-500">Không tìm thấy ngày giỗ hoặc lễ hội nào phù hợp bộ lọc.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filteredRows
+        .map(
+          (r) => `
+          <tr class="${r.isFestival ? 'bg-amber-50/60 hover:bg-amber-100/70' : 'hover:bg-[#fcf8f2]'}">
+            <td class="py-3 px-3.5 font-bold text-[#7a2317] whitespace-nowrap">🕯️ ${r.lunarText}</td>
+            <td class="py-3 px-3.5 font-semibold text-emerald-800 whitespace-nowrap">${r.solarText}</td>
+            <td class="py-3 px-3.5 font-bold text-[#2c1810]">
+              ${r.name}
+              ${r.isFestival ? '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-[#7a2317] text-[#f6d379] uppercase">Lễ hội</span>' : ''}
+            </td>
+            <td class="py-3 px-3.5 whitespace-nowrap font-semibold text-[#5c1910]">${r.genText}</td>
+            <td class="py-3 px-3.5 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded bg-[#f3e7d5] text-[#7a2317] text-xs font-semibold">${r.branch}</span>
+            </td>
+            <td class="py-3 px-3.5 text-xs text-[#4a2c1d]">${r.order}</td>
+            <td class="py-3 px-3.5 text-xs font-medium text-[#3d1c10]">${r.parent}</td>
+          </tr>
+        `
+        )
+        .join('');
+    }
+
+    // =========================================================================
+    // MỤC 1 & 2: VĂN KHẤN & TRA CỨU DƯƠNG LỊCH -> ÂM LỊCH
+    // =========================================================================
+    function initPrayerAndLunarTools() {
+      resetLunarConverterToday();
+      onPrayerCategoryChange();
+    }
+
+    function resetLunarConverterToday() {
+      const inp = document.getElementById('solarToLunarInput');
+      if (inp) {
+        inp.value = getTodaySolarISO();
+        convertSolarInputToLunar();
+      }
+    }
+
+    function convertSolarInputToLunar() {
+      const inp = document.getElementById('solarToLunarInput');
+      if (!inp || !inp.value) return;
+      const [yy, mm, dd] = inp.value.split('-').map(Number);
+      if (!yy || !mm || !dd) return;
+
+      const lunar = LUNAR_CALENDAR.convertSolar2Lunar(dd, mm, yy, 7);
+      const canChi = LUNAR_CALENDAR.getCanChiInfo(lunar);
+
+      const mainEl = document.getElementById('lunarResultMain');
+      const ccEl = document.getElementById('lunarResultCanChi');
+
+      if (mainEl) {
+        mainEl.textContent = `Ngày ${String(lunar.day).padStart(2, '0')} tháng ${String(lunar.month).padStart(2, '0')}${lunar.leap ? ' (Nhuận)' : ''} năm ${lunar.year} (Âm lịch)`;
+      }
+      if (ccEl) {
+        ccEl.textContent = `Năm ${canChi.yearName} • Tháng ${canChi.monthName} • Ngày ${canChi.dayName}`;
+      }
+    }
+
+    function onPrayerCategoryChange() {
+      const cat = document.getElementById('prayerCategorySelect')?.value || 'ALL';
+      const sel = document.getElementById('prayerTemplateSelect');
+      if (!sel) return;
+
+      const list = cat === 'ALL' ? PRAYER_TEMPLATES : PRAYER_TEMPLATES.filter((p) => p.category === cat);
+      sel.innerHTML = list.map((p) => `<option value="${p.id}">${p.title}</option>`).join('');
+      renderSelectedPrayer();
+    }
+
+    function renderSelectedPrayer() {
+      const id = document.getElementById('prayerTemplateSelect')?.value;
+      const p = PRAYER_TEMPLATES.find((x) => x.id === id) || PRAYER_TEMPLATES[0];
+      if (!p) return;
+
+      document.getElementById('activePrayerTitle').textContent = p.title;
+      document.getElementById('activePrayerTag').textContent = p.tag;
+      document.getElementById('activePrayerNote').textContent = '💡 Hướng dẫn: ' + p.note;
+      document.getElementById('activePrayerBody').textContent = p.body;
+    }
+
+    async function copyCurrentPrayer() {
+      const title = document.getElementById('activePrayerTitle')?.textContent || '';
+      const body = document.getElementById('activePrayerBody')?.textContent || '';
+      try {
+        await navigator.clipboard.writeText(title + '\n\n' + body);
+        alert('✅ Đã sao chép bài văn khấn vào bộ nhớ tạm!');
+      } catch (e) {
+        alert('Không thể tự động sao chép, vui lòng bôi đen văn bản để copy.');
+      }
+    }
+
+    function printCurrentPrayer() {
+      const title = document.getElementById('activePrayerTitle')?.textContent || '';
+      const body = document.getElementById('activePrayerBody')?.textContent || '';
+      const w = window.open('', '_blank');
+      if (!w) return;
+      w.document.write(`
+        <html><head><title>${title}</title>
+        <style>body{font-family:Georgia,serif;padding:40px;line-height:1.8;max-width:720px;margin:auto;}h2{color:#7a2317;border-bottom:1px solid #ccc;padding-bottom:10px;}pre{white-space:pre-wrap;font-family:inherit;font-size:16px;}</style>
+        </head><body><h2>${title}</h2><pre>${body}</pre></body></html>
+      `);
+      w.document.close();
+      w.print();
+    }
+
+    // =========================================================================
+    // TRUNG TÂM PHÊ DUYỆT & QUẢN LÝ FILE PASSWORD / NHẬT KÝ USER
+    // =========================================================================
     function renderApprovals() {
       const totalPending =
         (appState.pendingRegistrations?.length || 0) +
@@ -2153,7 +3266,6 @@ Nam mô A Di Đà Phật! (3 lần)
       const badge = document.getElementById('badgePendingCount');
       if (badge) badge.textContent = totalPending;
 
-      // 1. Thành viên đăng ký / đề xuất cập nhật
       const regList = document.getElementById('pendingRegistrationsList');
       if (!appState.pendingRegistrations || appState.pendingRegistrations.length === 0) {
         regList.innerHTML = `<p class="text-xs text-gray-500">Không có yêu cầu ghi danh mới nào đang chờ.</p>`;
@@ -2175,7 +3287,6 @@ Nam mô A Di Đà Phật! (3 lần)
           .join('');
       }
 
-      // 2. Đề xuất xóa
       const delList = document.getElementById('pendingDeletionsList');
       if (!appState.pendingDeletions || appState.pendingDeletions.length === 0) {
         delList.innerHTML = `<p class="text-xs text-gray-500">Không có đề xuất xóa nào đang chờ.</p>`;
@@ -2201,7 +3312,6 @@ Nam mô A Di Đà Phật! (3 lần)
           .join('');
       }
 
-      // 3. Tài khoản Trưởng chi đăng ký mới (Admin only)
       const brList = document.getElementById('pendingBranchAccountsList');
       if (brList) {
         if (!appState.pendingBranchAccounts || appState.pendingBranchAccounts.length === 0) {
@@ -2224,7 +3334,6 @@ Nam mô A Di Đà Phật! (3 lần)
         }
       }
 
-      // 4. Yêu cầu cấp lại mật khẩu Trưởng chi (Admin Approval -> Zalo / Call)
       const pwdList = document.getElementById('pendingPasswordResetsList');
       if (pwdList) {
         if (!appState.pendingPasswordResets || appState.pendingPasswordResets.length === 0) {
@@ -2371,9 +3480,6 @@ Nam mô A Di Đà Phật! (3 lần)
       }
     }
 
-    // =========================================================================
-    // QUẢN LÝ FILE PASSWORD & NHẬT KÝ USER (ADMIN ONLY)
-    // =========================================================================
     function renderAccountsAndLogs() {
       const accBody = document.getElementById('accountsTableBody');
       if (accBody) {
@@ -2432,10 +3538,7 @@ Nam mô A Di Đà Phật! (3 lần)
     }
 
     function exportPasswordLogCsv() {
-      // Xuất file CSV chuẩn UTF-8 BOM (mở bằng Excel hiển thị tiếng Việt sắc nét)
-      // Cột: Date, Họ tên, Role, Số điện thoại, Password
       const rows = [['Date', 'Ho ten', 'Role', 'So dien thoai', 'Password']];
-
       appState.accounts.forEach((a) => {
         rows.push([a.date || '', a.name, a.role, a.phone, a.pass]);
       });
@@ -2458,9 +3561,6 @@ Nam mô A Di Đà Phật! (3 lần)
       URL.revokeObjectURL(url);
     }
 
-    // =========================================================================
-    // KHỞI TẠO TRẮNG & SAO LƯU JSON
-    // =========================================================================
     async function resetToBlankData() {
       if (!confirm('⚠️ Xóa toàn bộ thành viên mẫu để nhập dữ liệu thật của Tộc TRÀ từ đầu (giữ lại tài khoản Admin & Trưởng chi)?')) return;
       appState.members = [
