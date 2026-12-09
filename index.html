@@ -3679,6 +3679,7 @@
         renderTree(membersData);
         renderDirectory();
         if (clanMapInstance) renderClanMapMarkers();
+        purgeExpiredClanEvents(true);
         if (typeof renderClanEventsBoard === "function") renderClanEventsBoard();
         if (typeof renderAnniversaryTable === "function") renderAnniversaryTable();
         showToast("☁️ Đã tải dữ liệu mới nhất từ Supabase!");
@@ -5577,7 +5578,52 @@ Nam mô A Di Đà Phật! (3 lần)`
       return false;
     }
 
+    function getEventExpirationDateObj(ev) {
+      if (ev && ev.eventEndDate && /^\d{4}-\d{2}-\d{2}$/.test(ev.eventEndDate)) {
+        const [y, m, d] = ev.eventEndDate.split("-").map(Number);
+        return new Date(y, m - 1, d);
+      }
+      const text = (ev && ev.eventDate) ? ev.eventDate : "";
+      const matches = [...text.matchAll(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/g)];
+      if (matches.length > 0) {
+        const last = matches[matches.length - 1];
+        const d = parseInt(last[1], 10);
+        const m = parseInt(last[2], 10);
+        const y = parseInt(last[3], 10);
+        if (y >= 2000 && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+          return new Date(y, m - 1, d);
+        }
+      }
+      return null;
+    }
+
+    function purgeExpiredClanEvents(shouldSyncCloud = true) {
+      if (!Array.isArray(clanEvents) || clanEvents.length === 0) return false;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      const beforeLen = clanEvents.length;
+      const kept = clanEvents.filter(ev => {
+        const evDate = getEventExpirationDateObj(ev);
+        if (!evDate) return true;
+        evDate.setHours(0, 0, 0, 0);
+        // Sau ngày diễn ra sự kiện (today > evDate) thì tự động xóa
+        return today.getTime() <= evDate.getTime();
+      });
+
+      if (kept.length !== beforeLen) {
+        clanEvents = kept;
+        persistLocalState();
+        if (shouldSyncCloud && supabaseClient) {
+          syncToSupabaseIfConfigured(false);
+        }
+        return true;
+      }
+      return false;
+    }
+
     function renderClanEventsBoard() {
+      purgeExpiredClanEvents(true);
       const evBranchSel = document.getElementById("eventBranchFilter");
       const evCatSel = document.getElementById("eventCategoryFilter");
       const pendingBox = document.getElementById("pendingEventsContainer");
@@ -5680,8 +5726,8 @@ Nam mô A Di Đà Phật! (3 lần)`
                 </div>
                 <div class="event-card-desc">${escapeHtmlSafe(ev.content)}</div>
                 <div class="event-card-footer">
-                  <span>👤 Đăng bởi: <strong>${escapeHtmlSafe(ev.authorName)}</strong>${ev.approvedBy ? ` • Duyệt: ${escapeHtmlSafe(ev.approvedBy)}` : ""}</span>
-                  ${canDel ? `<button type="button" class="btn-danger" style="padding:3px 8px; font-size:11px;" onclick="deleteClanEvent(${ev.id}, false)">🗑️ Xóa</button>` : ""}
+                  <span>👤 Đăng bởi: <strong>${escapeHtmlSafe(ev.authorName)}</strong>${ev.approvedBy ? ` • Duyệt: ${escapeHtmlSafe(ev.approvedBy)}` : ""}${ev.eventEndDate ? ` • Tự xóa sau ${ev.eventEndDate.split("-").reverse().join("/")}` : ""}</span>
+                  ${canDel ? `<button type="button" class="btn-danger" style="padding:3px 8px; font-size:11px;" onclick="deleteClanEvent(${ev.id}, false)" title="Xóa thông báo này ngay lập tức">🗑️ Xóa tin</button>` : ""}
                 </div>
               </div>
             `;
@@ -5706,7 +5752,7 @@ Nam mô A Di Đà Phật! (3 lần)`
       document.getElementById("modalBody").innerHTML = `
         <form onsubmit="submitClanEvent(event)">
           <div style="background:#fdf8e8; border:1px solid #e6d29c; border-radius:8px; padding:8px 11px; margin-bottom:12px; font-size:12px; color:#6b4408;">
-            ℹ️ Mọi thành viên đều có thể gửi thông báo. Tin gửi lên sẽ được <strong>Trưởng Chi hoặc Admin duyệt</strong> trước khi hiển thị công khai trên website.
+            ℹ️ Mọi thành viên đều có thể gửi thông báo. Tin sẽ được <strong>Trưởng Chi hoặc Admin duyệt</strong> trước khi đăng và <strong>tự động xóa sau ngày diễn ra sự kiện</strong> (Admin/Trưởng Chi có thể xóa chủ động bất cứ lúc nào).
           </div>
           <div class="form-grid">
             <div class="form-group">
@@ -5729,9 +5775,13 @@ Nam mô A Di Đà Phật! (3 lần)`
               <label>Tiêu đề thông báo *</label>
               <input type="text" class="form-control" id="evTitleInput" placeholder="VD: Lễ thành hôn cháu Trà Quang... / Tin buồn: Cụ... tạ thế" required />
             </div>
-            <div class="form-group full">
-              <label>Thời gian diễn ra (Dương lịch / Âm lịch / Giờ) *</label>
-              <input type="text" class="form-control" id="evDateInput" placeholder="VD: 09h00 Chủ Nhật, ngày 20/12/2026 (tức 12/11 Âm lịch)" required />
+            <div class="form-group">
+              <label>Ngày diễn ra sự kiện (Dương lịch) *</label>
+              <input type="date" class="form-control" id="evEndDateInput" required />
+            </div>
+            <div class="form-group">
+              <label>Giờ & Ngày Âm lịch hiển thị *</label>
+              <input type="text" class="form-control" id="evDateInput" placeholder="VD: 09h00 Chủ Nhật (tức 12/11 ÂL)" required />
             </div>
             <div class="form-group full">
               <label>Địa điểm tổ chức</label>
@@ -5764,7 +5814,16 @@ Nam mô A Di Đà Phật! (3 lần)`
       const category = document.getElementById("evCatInput").value;
       const branch = document.getElementById("evBranchInput").value;
       const title = document.getElementById("evTitleInput").value.trim();
-      const eventDate = document.getElementById("evDateInput").value.trim();
+      const eventEndDate = document.getElementById("evEndDateInput").value; // YYYY-MM-DD
+      const rawTimeText = document.getElementById("evDateInput").value.trim();
+      let formattedSolar = "";
+      if (eventEndDate) {
+        const [yy, mm, dd] = eventEndDate.split("-");
+        formattedSolar = `${dd}/${mm}/${yy}`;
+      }
+      const eventDate = formattedSolar
+        ? (rawTimeText.includes(formattedSolar) ? rawTimeText : `${rawTimeText} — Ngày ${formattedSolar}`)
+        : rawTimeText;
       const location = document.getElementById("evLocationInput").value.trim();
       const content = document.getElementById("evContentInput").value.trim();
       const authorName = document.getElementById("evAuthorInput").value.trim();
@@ -5778,6 +5837,7 @@ Nam mô A Di Đà Phật! (3 lần)`
         category,
         branch,
         title,
+        eventEndDate,
         eventDate,
         location,
         content,
@@ -6085,6 +6145,7 @@ Nam mô A Di Đà Phật! (3 lần)`
     } else {
       document.getElementById("loginOverlay").style.display = "flex";
     }
+    purgeExpiredClanEvents(true);
     renderTree(membersData);
     renderDirectory();
     window.addEventListener("load", () => {
