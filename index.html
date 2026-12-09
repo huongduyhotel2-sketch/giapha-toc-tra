@@ -3,6 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#8b1e1e" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Gia Phả Tộc TRÀ" />
+  <link rel="apple-touch-icon" id="appleTouchIcon" />
+  <link rel="manifest" id="dynamicManifest" />
   <title>Gia Phả Tộc TRÀ — Sơ Đồ Phả Hệ & Danh Bạ Dòng Tộc</title>
   <!-- Thư viện Panzoom hỗ trợ kéo thả & thu phóng mượt trên cả Mobile và PC -->
   <script src="https://unpkg.com/@panzoom/panzoom@4.5.1/dist/panzoom.min.js"></script>
@@ -1456,6 +1463,54 @@
     }
 
 
+
+    .btn-install-app {
+      background: linear-gradient(135deg, #ffe89e 0%, #f3c64f 100%);
+      color: #5c1010;
+      border: 1px solid #fff3c4;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.22);
+      transition: transform 0.15s, background 0.15s;
+    }
+
+    .btn-install-app:hover {
+      transform: translateY(-1px);
+      background: #fff2be;
+    }
+
+    .install-step-box {
+      background: #faf6ee;
+      border: 1px solid #e2d4bc;
+      border-radius: 10px;
+      padding: 11px 13px;
+      margin-bottom: 10px;
+    }
+
+    .install-step-title {
+      font-weight: 700;
+      color: var(--primary-red);
+      font-size: 13px;
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .install-step-list {
+      margin-left: 18px;
+      font-size: 12.5px;
+      color: var(--text-dark);
+      line-height: 1.55;
+    }
+
     /* --- HUY HIỆU TÀI KHOẢN & QUẢN TRỊ TRÊN TOPBAR --- */
     .auth-status-box {
       display: flex;
@@ -1978,6 +2033,7 @@
     </div>
 
     <div class="auth-status-box">
+      <button class="btn-install-app" id="btnInstallApp" onclick="triggerInstallApp()" title="Thêm biểu tượng ra màn hình chính điện thoại như App">📲 Cài App</button>
       <button class="btn-admin-panel" id="btnOpenAdmin" style="display:none;" onclick="openAdminModal()">⚙️ Quản trị</button>
       <div class="user-role-badge" id="userRoleBadge" onclick="openLoginModal()" title="Bấm để chuyển tài khoản hoặc đăng xuất">
         👤 <span id="currentUserLabel">Khách xem</span>
@@ -2301,6 +2357,56 @@
     </div>
   </div>
 
+  <!-- MODAL HƯỚNG DẪN ĐƯA BIỂU TƯỢNG RA MÀN HÌNH CHÍNH ĐIỆN THOẠI (APP ICON) -->
+  <div class="modal-backdrop" id="installAppModal" onclick="if(event.target===this) closeInstallModal()">
+    <div class="modal-card" style="max-width:460px;" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h3>📲 Đưa Gia Phả Ra Màn Hình Chính</h3>
+        <button class="close-modal" onclick="closeInstallModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex; align-items:center; gap:12px; background:linear-gradient(135deg,#fffdf7,#fdf3d7); border:1.5px solid var(--primary-gold); border-radius:12px; padding:11px 13px; margin-bottom:12px;">
+          <div style="width:52px; height:52px; border-radius:13px; background:linear-gradient(135deg,#8b1e1e,#5c1010); border:2px solid #c59b27; color:#ffe89e; font-weight:800; font-size:13px; display:flex; flex-direction:column; align-items:center; justify-content:center; flex-shrink:0; box-shadow:0 3px 8px rgba(0,0,0,0.2);">
+            <span style="font-size:9px; opacity:0.85;">GIA PHẢ</span>
+            <span>TỘC TRÀ</span>
+          </div>
+          <div style="font-size:12.5px; line-height:1.45;">
+            <strong>Mở nhanh 1 chạm như Ứng dụng!</strong><br/>
+            <span style="color:var(--text-muted);">Tạo biểu tượng ngay trên màn hình chính điện thoại để lần sau không cần mở trình duyệt hay tìm lại đường link.</span>
+          </div>
+        </div>
+
+        <div id="nativeInstallPromptWrap" style="display:none; margin-bottom:12px;">
+          <button type="button" class="btn-save" style="width:100%; padding:11px; font-size:13.5px;" onclick="runNativeInstallPrompt()">
+            ✨ Cài Đặt Ngay Biểu Tượng Lên Màn Hình Chính
+          </button>
+        </div>
+
+        <div class="install-step-box">
+          <div class="install-step-title">🍎 Đối với iPhone / iPad (Trình duyệt Safari)</div>
+          <ol class="install-step-list">
+            <li>Bấm vào nút <strong>Chia sẻ</strong> (biểu tượng ô vuông có mũi tên chỉ lên <span style="font-weight:700;">⬆️</span>) ở thanh dưới cùng màn hình.</li>
+            <li>Kéo xuống dưới và chọn mục <strong>"Thêm vào MH chính"</strong> (<em>Add to Home Screen</em>).</li>
+            <li>Bấm chữ <strong>"Thêm"</strong> (<em>Add</em>) ở góc trên bên phải là xong.</li>
+          </ol>
+        </div>
+
+        <div class="install-step-box">
+          <div class="install-step-title">🤖 Đối với Điện thoại Android (Chrome / Samsung)</div>
+          <ol class="install-step-list">
+            <li>Bấm vào biểu tượng <strong>dấu 3 chấm (⋮)</strong> ở góc trên bên phải trình duyệt.</li>
+            <li>Chọn <strong>"Thêm vào màn hình chính"</strong> hoặc <strong>"Cài đặt ứng dụng"</strong> (<em>Install app</em>).</li>
+            <li>Bấm <strong>"Cài đặt / Thêm"</strong> để đưa biểu tượng ra màn hình điện thoại.</li>
+          </ol>
+        </div>
+
+        <div class="form-actions" style="margin-top:10px;">
+          <button type="button" class="btn-save" onclick="closeInstallModal()">Đã hiểu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     /**
      * Tạo ảnh minh họa SVG Data URL
@@ -2427,7 +2533,7 @@
 
     let accountsConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.ACCOUNTS) || "null") || defaultAccounts;
     let systemLogs = JSON.parse(localStorage.getItem(STORAGE_KEYS.LOGS) || "[]");
-    let supabaseConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.SUPABASE) || '{"url":"","anonKey":""}');
+    let supabaseConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.SUPABASE) || '{"url":"https://ztghijhmgeyfhpugczqp.supabase.co","anonKey":""}');
     let currentSession = JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION) || "null");
     let supabaseClient = null;
 
@@ -4764,8 +4870,135 @@ Nam mô A Di Đà Phật! (3 lần)`
       document.getElementById("memberModal").style.display = "none";
     }
 
-    // Khởi chạy ban đầu
+
+    /**
+     * =================================================================
+     * TẠO BIỂU TƯỢNG ỨNG DỤNG (PWA APP ICON) & NÚT ĐƯA RA MÀN HÌNH CHÍNH
+     * =================================================================
+     */
+    let deferredInstallPrompt = null;
+
+    function generateClanAppIconDataUrl(size) {
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext("2d");
+
+      // Nền đỏ son hoàng gia
+      const grad = ctx.createLinearGradient(0, 0, size, size);
+      grad.addColorStop(0, "#8b1e1e");
+      grad.addColorStop(1, "#520d0d");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, size, size);
+
+      // Viền vàng kim đôi
+      const pad = size * 0.06;
+      ctx.strokeStyle = "#c59b27";
+      ctx.lineWidth = Math.max(2, size * 0.025);
+      ctx.strokeRect(pad, pad, size - pad * 2, size - pad * 2);
+
+      // Vòng tròn trung tâm
+      ctx.beginPath();
+      ctx.arc(size / 2, size / 2, size * 0.36, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255, 248, 231, 0.1)";
+      ctx.fill();
+      ctx.strokeStyle = "#ffe89e";
+      ctx.lineWidth = Math.max(1.5, size * 0.015);
+      ctx.stroke();
+
+      // Chữ GIA PHẢ
+      ctx.fillStyle = "#f7d774";
+      ctx.font = `700 ${Math.round(size * 0.11)}px sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("GIA PHẢ", size / 2, size * 0.40);
+
+      // Chữ TỘC TRÀ
+      ctx.fillStyle = "#ffffff";
+      ctx.font = `800 ${Math.round(size * 0.16)}px sans-serif`;
+      ctx.fillText("TỘC TRÀ", size / 2, size * 0.58);
+
+      return canvas.toDataURL("image/png");
+    }
+
+    function setupPwaManifestAndIcons() {
+      try {
+        const icon192 = generateClanAppIconDataUrl(192);
+        const icon512 = generateClanAppIconDataUrl(512);
+
+        const appleIcon = document.getElementById("appleTouchIcon");
+        if (appleIcon) appleIcon.href = icon192;
+
+        const manifestObj = {
+          name: "Gia Phả Tộc TRÀ",
+          short_name: "Gia Phả TRÀ",
+          description: "Sơ đồ phả hệ, danh bạ và lịch giỗ kỵ Tộc TRÀ",
+          start_url: window.location.href,
+          display: "standalone",
+          background_color: "#faf6ee",
+          theme_color: "#8b1e1e",
+          icons: [
+            { src: icon192, sizes: "192x192", type: "image/png" },
+            { src: icon512, sizes: "512x512", type: "image/png" }
+          ]
+        };
+
+        const blob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+        const manifestUrl = URL.createObjectURL(blob);
+        const manifestLink = document.getElementById("dynamicManifest");
+        if (manifestLink) manifestLink.href = manifestUrl;
+      } catch (e) {}
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const wrap = document.getElementById("nativeInstallPromptWrap");
+      if (wrap) wrap.style.display = "block";
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      closeInstallModal();
+      showToast("✅ Đã thêm biểu tượng Gia Phả Tộc TRÀ ra màn hình chính!");
+    });
+
+    async function runNativeInstallPrompt() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      if (outcome === "accepted") {
+        deferredInstallPrompt = null;
+        closeInstallModal();
+      }
+    }
+
+    function triggerInstallApp() {
+      // Nếu chạy trong chế độ App độc lập rồi thì báo cho người dùng biết
+      if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true) {
+        showToast("📱 Bạn đang mở Gia Phả ở chế độ Ứng dụng màn hình chính rồi!");
+        return;
+      }
+      // Nếu trình duyệt Android/Chrome hỗ trợ cài 1 chạm trực tiếp thì gọi ngay
+      if (deferredInstallPrompt) {
+        runNativeInstallPrompt();
+        return;
+      }
+      // Ngược lại (iPhone Safari hoặc trình duyệt khác) mở hướng dẫn trực quan 2 bước
+      document.getElementById("installAppModal").style.display = "flex";
+    }
+
+    function closeInstallModal() {
+      document.getElementById("installAppModal").style.display = "none";
+    }
+
+    setupPwaManifestAndIcons();
+
+    // Khởi chạy ban đầu & tự động đồng bộ từ Supabase nếu đã cấu hình
     initSupabaseClient();
+    if (supabaseClient) {
+      pullFromSupabase().catch(() => {});
+    }
     switchLoginRole("member");
     if (currentSession) {
       applySessionUI();
