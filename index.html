@@ -2009,6 +2009,185 @@
       }
     }
 
+    
+    /* =================================================================
+       BẢNG TIN HIẾU HỈ, TANG GIA & SỰ KIỆN TỘC TRÀ
+       ================================================================= */
+    .board-main-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: linear-gradient(135deg, #6e1414 0%, #8b1e1e 100%);
+      color: #ffe89e;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: 1.5px solid var(--primary-gold);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .board-main-header h2 {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      margin: 0;
+    }
+
+    .btn-post-event {
+      background: linear-gradient(135deg, #ffe89e 0%, #f3c64f 100%);
+      color: #4a0d0d;
+      border: 1.5px solid #fff3c4;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.22);
+      transition: transform 0.15s, background 0.15s;
+    }
+
+    .btn-post-event:hover {
+      transform: translateY(-1px);
+      background: #fff2be;
+    }
+
+    .pending-box {
+      background: #fffbeb;
+      border: 1.5px dashed #d97706;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .pending-box-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #92400e;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .event-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 12px;
+    }
+
+    .event-card {
+      background: #fffdf9;
+      border: 1px solid #e4d5bc;
+      border-left: 4px solid var(--primary-red);
+      border-radius: 10px;
+      padding: 12px 14px;
+      box-shadow: 0 2px 6px rgba(44, 34, 30, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .event-card.cat-hieu_hi {
+      border-left-color: #d97706;
+      background: linear-gradient(180deg, #fffdf7 0%, #fef7e6 100%);
+    }
+
+    .event-card.cat-tang_gia {
+      border-left-color: #374151;
+      background: linear-gradient(180deg, #f9fafb 0%, #f3f4f6 100%);
+    }
+
+    .event-card.cat-hop_toc {
+      border-left-color: #8b1e1e;
+      background: linear-gradient(180deg, #fffafa 0%, #fdf2f2 100%);
+    }
+
+    .event-card.cat-khac {
+      border-left-color: #1f6feb;
+      background: linear-gradient(180deg, #f8fbff 0%, #eef5ff 100%);
+    }
+
+    .event-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .ev-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .ev-badge.hieu_hi { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .ev-badge.tang_gia { background: #e5e7eb; color: #1f2937; border: 1px solid #9ca3af; }
+    .ev-badge.hop_toc { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .ev-badge.khac { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+
+    .event-card-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text-dark);
+      line-height: 1.35;
+    }
+
+    .event-card-meta {
+      font-size: 12px;
+      color: #5c4b41;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .event-card-desc {
+      font-size: 12.5px;
+      color: var(--text-dark);
+      line-height: 1.5;
+      background: rgba(255, 255, 255, 0.75);
+      padding: 8px 10px;
+      border-radius: 7px;
+      border: 1px solid rgba(212, 194, 163, 0.5);
+      white-space: pre-line;
+    }
+
+    .event-card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+      padding-top: 6px;
+      border-top: 1px dashed #e2d5bf;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .btn-approve-ev {
+      background: #166534;
+      color: #fff;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-approve-ev:hover {
+      background: #14532d;
+    }
+
     /* --- MENU RÚT GỌN & THANH ĐIỀU HƯỚNG ĐIỆN THOẠI (MOBILE RESPONSIVE) --- */
     .mobile-menu-btn {
       display: none;
@@ -2542,7 +2721,7 @@
         <div class="ritual-subtabs">
           <button class="ritual-sub-btn active" id="rSubPrayers" onclick="switchRitualSubTab('prayers')">📜 16 Mẫu Văn Khấn Tộc Họ</button>
           <button class="ritual-sub-btn" id="rSubCalendar" onclick="switchRitualSubTab('calendar')">📅 Chuyển Đổi Lịch Âm Dương & Can Chi</button>
-          <button class="ritual-sub-btn" id="rSubAnniv" onclick="switchRitualSubTab('anniv')">🕯️ Lịch Giỗ Kỵ & Lễ Tộc TRÀ</button>
+          <button class="ritual-sub-btn" id="rSubAnniv" onclick="switchRitualSubTab('anniv')">📢 Bảng Tin Hiếu Hỉ & Lịch Giỗ</button>
         </div>
 
         <!-- SUB-TAB A: 16 MẪU VĂN KHẤN -->
@@ -2638,38 +2817,74 @@
           </div>
         </div>
 
-        <!-- SUB-TAB C: LỊCH GIỖ KỴ & LỄ TỘC TRÀ -->
+        <!-- SUB-TAB C: BẢNG TIN SỰ KIỆN, HIẾU HỈ & LỊCH GIỖ KỴ TỘC TRÀ -->
         <div id="ritualPaneAnniv" style="display:none;">
-          <div class="ritual-card">
-            <div class="ritual-card-title">
-              <span>🕯️ Lịch Giỗ Kỵ & Ngày Lễ Tộc TRÀ (Tự động quy đổi ra Dương lịch năm nay)</span>
-              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-                <select id="annivBranchFilter" class="filter-select" style="padding:5px 9px; font-size:12px;" onchange="renderAnniversaryTable()">
-                  <option value="all">Tất cả các Chi</option>
-                </select>
-                <select id="annivSortBy" class="filter-select" style="padding:5px 9px; font-size:12px;" onchange="renderAnniversaryTable()">
-                  <option value="lunarDate">Sắp xếp: Ngày Âm lịch (Tháng 1 → 12)</option>
-                  <option value="upcoming">Sắp xếp: Sắp tới gần nhất</option>
-                  <option value="generation">Sắp xếp: Theo Đời (1 → 5)</option>
-                  <option value="branch">Sắp xếp: Theo Chi phái</option>
-                </select>
-              </div>
+          <div style="display:flex; flex-direction:column; gap:16px;">
+            <!-- Tiêu đề thống nhất toàn mục -->
+            <div class="board-main-header">
+              <h2>📢 Bảng Tin Sự Kiện, Hiếu Hỉ & Lịch Giỗ Kỵ Tộc TRÀ</h2>
+              <button type="button" class="btn-post-event" onclick="openSubmitEventModal()">
+                ➕ Gửi thông báo Hiếu hỉ / Sự kiện
+              </button>
             </div>
 
-            <div class="table-wrapper">
-              <table class="dir-table" style="min-width:780px;">
-                <thead>
-                  <tr>
-                    <th>Ngày Kỵ / Lễ (Âm lịch)</th>
-                    <th>Ngày Dương lịch năm nay</th>
-                    <th>Đếm ngược</th>
-                    <th>Người được cúng / Sự kiện</th>
-                    <th>Đời / Chi</th>
-                    <th>Thao tác nhanh</th>
-                  </tr>
-                </thead>
-                <tbody id="anniversaryTableBody"></tbody>
-              </table>
+            <!-- KHU VỰC 1 (NỔI BẬT TRÊN CÙNG): TIN HIẾU HỈ & SỰ KIỆN MỚI -->
+            <div class="ritual-card" style="border: 1.5px solid var(--primary-gold); background: #fffdf9;">
+              <div class="ritual-card-title">
+                <span>🎊 Tin Hiếu Hỉ & Sự Kiện Mới</span>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                  <select id="eventCategoryFilter" class="filter-select" style="padding:5px 9px; font-size:12px;" onchange="renderClanEventsBoard()">
+                    <option value="all">Tất cả loại thông báo</option>
+                    <option value="hieu_hi">🎊 Hiếu hỉ / Cưới hỏi</option>
+                    <option value="tang_gia">🕯️ Tang gia / Báo hiếu</option>
+                    <option value="hop_toc">🏮 Họp tộc / Sự kiện họ</option>
+                    <option value="khac">📢 Thông báo quan trọng khác</option>
+                  </select>
+                  <select id="eventBranchFilter" class="filter-select" style="padding:5px 9px; font-size:12px;" onchange="renderClanEventsBoard()">
+                    <option value="all">Tất cả các Chi</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Khu vực duyệt bài dành riêng cho Admin & Trưởng Chi -->
+              <div id="pendingEventsContainer"></div>
+
+              <!-- Danh sách tin Hiếu hỉ / Tang gia / Sự kiện đã duyệt -->
+              <div id="approvedEventsContainer"></div>
+            </div>
+
+            <!-- KHU VỰC 2 (BÊN DƯỚI): LỊCH GIỖ KỴ HẰNG NĂM -->
+            <div class="ritual-card">
+              <div class="ritual-card-title">
+                <span>🕯️ Lịch Giỗ Kỵ Hằng Năm (Tự động quy đổi ra Dương lịch năm nay)</span>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                  <select id="annivBranchFilter" class="filter-select" style="padding:5px 9px; font-size:12px;" onchange="renderAnniversaryTable()">
+                    <option value="all">Tất cả các Chi</option>
+                  </select>
+                  <select id="annivSortBy" class="filter-select" style="padding:5px 9px; font-size:12px;" onchange="renderAnniversaryTable()">
+                    <option value="lunarDate">Sắp xếp: Ngày Âm lịch (Tháng 1 → 12)</option>
+                    <option value="upcoming">Sắp xếp: Sắp tới gần nhất</option>
+                    <option value="generation">Sắp xếp: Theo Đời (1 → 5)</option>
+                    <option value="branch">Sắp xếp: Theo Chi phái</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="table-wrapper">
+                <table class="dir-table" style="min-width:780px;">
+                  <thead>
+                    <tr>
+                      <th>Ngày Kỵ (Âm lịch)</th>
+                      <th>Ngày Dương lịch năm nay</th>
+                      <th>Đếm ngược</th>
+                      <th>Người được cúng</th>
+                      <th>Đời / Chi</th>
+                      <th>Thao tác nhanh</th>
+                    </tr>
+                  </thead>
+                  <tbody id="anniversaryTableBody"></tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>
@@ -2906,6 +3121,7 @@
       MEMBERS: "giapha_toctra_members_v10",
       ACCOUNTS: "giapha_toctra_accounts_v10",
       LOGS: "giapha_toctra_logs_v10",
+      EVENTS: "giapha_toctra_events_v10",
       SUPABASE: "giapha_toctra_supabase_v10",
       SESSION: "giapha_toctra_session_v10"
     };
@@ -2924,8 +3140,13 @@
       }
     };
 
-    let accountsConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.ACCOUNTS) || "null") || defaultAccounts;
+    let rawStoredAccounts = JSON.parse(localStorage.getItem(STORAGE_KEYS.ACCOUNTS) || "null") || defaultAccounts;
+    if (rawStoredAccounts && rawStoredAccounts._clanEvents) {
+      delete rawStoredAccounts._clanEvents;
+    }
+    let accountsConfig = rawStoredAccounts;
     let systemLogs = JSON.parse(localStorage.getItem(STORAGE_KEYS.LOGS) || "[]");
+    let clanEvents = JSON.parse(localStorage.getItem(STORAGE_KEYS.EVENTS) || "[]");
     const DEFAULT_SUPABASE_URL = "https://ztghijhmgeyfhpugczqp.supabase.co";
     const DEFAULT_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_TmNK-H-8w3iAkuwrsDkAlQ_xEcESRiQ";
     const DEFAULT_SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp0Z2hpamhtZ2V5ZmhwdWdjenFwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NzM3MDQsImV4cCI6MjExMjI0OTcwNH0.UgDALzsWRGsmrpqRNlBdx7LTUTELy25TFWHmuCporac";
@@ -2954,6 +3175,7 @@
       localStorage.setItem(STORAGE_KEYS.MEMBERS, JSON.stringify(membersData));
       localStorage.setItem(STORAGE_KEYS.ACCOUNTS, JSON.stringify(accountsConfig));
       localStorage.setItem(STORAGE_KEYS.LOGS, JSON.stringify(systemLogs.slice(0, 200)));
+      localStorage.setItem(STORAGE_KEYS.EVENTS, JSON.stringify(clanEvents));
       localStorage.setItem(STORAGE_KEYS.SUPABASE, JSON.stringify(supabaseConfig));
       if (currentSession) {
         localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(currentSession));
@@ -3380,12 +3602,16 @@
         return { ok: false, message: "Chưa cấu hình Supabase" };
       }
       try {
+        const accountsPayload = {
+          ...accountsConfig,
+          _clanEvents: clanEvents
+        };
         const { error } = await supabaseClient
           .from("giapha_state")
           .upsert({
             id: 1,
             members_json: membersData,
-            accounts_json: accountsConfig,
+            accounts_json: accountsPayload,
             logs_json: systemLogs.slice(0, 200),
             updated_at: new Date().toISOString()
           }, { onConflict: "id" });
@@ -3436,7 +3662,15 @@
           membersData = data.members_json;
         }
         if (data.accounts_json && Object.keys(data.accounts_json).length > 0) {
-          accountsConfig = data.accounts_json;
+          const clonedAcc = { ...data.accounts_json };
+          if (Array.isArray(clonedAcc._clanEvents)) {
+            clanEvents = clonedAcc._clanEvents;
+          }
+          delete clonedAcc._clanEvents;
+          accountsConfig = clonedAcc;
+        }
+        if (Array.isArray(data.events_json)) {
+          clanEvents = data.events_json;
         }
         if (Array.isArray(data.logs_json)) {
           systemLogs = data.logs_json;
@@ -3445,6 +3679,8 @@
         renderTree(membersData);
         renderDirectory();
         if (clanMapInstance) renderClanMapMarkers();
+        if (typeof renderClanEventsBoard === "function") renderClanEventsBoard();
+        if (typeof renderAnniversaryTable === "function") renderAnniversaryTable();
         showToast("☁️ Đã tải dữ liệu mới nhất từ Supabase!");
       } catch (e) {
         if (!isAutoOnLoad) showToast("⚠️ Lỗi kết nối Supabase: " + (e.message || ""));
@@ -5117,8 +5353,10 @@ Nam mô A Di Đà Phật! (3 lần)`
         setConverterToday();
         renderPrayerList();
         renderActivePrayerText();
+        renderClanEventsBoard();
         renderAnniversaryTable();
       } else {
+        renderClanEventsBoard();
         renderAnniversaryTable();
       }
     }
@@ -5132,7 +5370,10 @@ Nam mô A Di Đà Phật! (3 lần)`
       document.getElementById("ritualPaneCalendar").style.display = sub === "calendar" ? "block" : "none";
       document.getElementById("ritualPaneAnniv").style.display = sub === "anniv" ? "block" : "none";
 
-      if (sub === "anniv") renderAnniversaryTable();
+      if (sub === "anniv") {
+        renderClanEventsBoard();
+        renderAnniversaryTable();
+      }
     }
 
     function renderPrayerList() {
@@ -5307,6 +5548,303 @@ Nam mô A Di Đà Phật! (3 lần)`
      * 10. LỊCH GIỖ KỴ & NGÀY LỄ DÒNG TỘC (TỰ ĐỘNG QUY ĐỔI & ĐẾM NGƯỢC)
      * =================================================================
      */
+    /**
+     * =================================================================
+     * 10A. QUẢN LÝ BẢNG TIN HIẾU HỈ, TANG GIA & SỰ KIỆN TỘC TRÀ (CÓ DUYỆT BÀI)
+     * =================================================================
+     */
+    const EVENT_CATEGORIES = {
+      hieu_hi: { label: "🎊 Hiếu hỉ / Cưới hỏi", short: "Hiếu hỉ" },
+      tang_gia: { label: "🕯️ Tang gia / Báo hiếu", short: "Tang gia" },
+      hop_toc: { label: "🏮 Họp tộc / Sự kiện họ", short: "Họp tộc" },
+      khac: { label: "📢 Thông báo quan trọng", short: "Sự kiện" }
+    };
+
+    function escapeHtmlSafe(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function canModerateEvent(ev) {
+      if (!currentSession) return false;
+      if (currentSession.role === "admin") return true;
+      if (currentSession.role === "branch") {
+        return !ev.branch || ev.branch === "Toàn tộc" || ev.branch === "Gốc" || ev.branch === currentSession.branch;
+      }
+      return false;
+    }
+
+    function renderClanEventsBoard() {
+      const evBranchSel = document.getElementById("eventBranchFilter");
+      const evCatSel = document.getElementById("eventCategoryFilter");
+      const pendingBox = document.getElementById("pendingEventsContainer");
+      const approvedBox = document.getElementById("approvedEventsContainer");
+      if (!evBranchSel || !pendingBox || !approvedBox) return;
+
+      const curBranch = evBranchSel.value;
+      const branches = Array.from(new Set(membersData.map(m => m.branch).filter(b => b && b !== "Gốc")));
+      evBranchSel.innerHTML = `<option value="all">Tất cả các Chi</option><option value="Toàn tộc">Toàn tộc</option>` +
+        branches.map(b => `<option value="${escapeHtmlSafe(b)}">${escapeHtmlSafe(b)}</option>`).join("");
+      if (["all", "Toàn tộc", ...branches].includes(curBranch)) {
+        evBranchSel.value = curBranch;
+      }
+
+      const catFilter = evCatSel ? evCatSel.value : "all";
+      const branchFilter = evBranchSel.value;
+
+      // 1. Khu vực Tin chờ duyệt (Chỉ hiển thị cho Admin hoặc Trưởng Chi)
+      const isModerator = currentSession && (currentSession.role === "admin" || currentSession.role === "branch");
+      const pendingList = isModerator
+        ? clanEvents.filter(ev => ev.status === "pending" && canModerateEvent(ev))
+        : [];
+
+      if (isModerator && pendingList.length > 0) {
+        pendingBox.innerHTML = `
+          <div class="pending-box">
+            <div class="pending-box-title">
+              <span>⏳ Thông báo đang chờ duyệt (${pendingList.length} tin mới)</span>
+              <span style="font-size:11px; font-weight:500;">Chỉ Admin & Trưởng Chi nhìn thấy mục này</span>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              ${pendingList.map(ev => {
+                const catInfo = EVENT_CATEGORIES[ev.category] || EVENT_CATEGORIES.khac;
+                return `
+                  <div style="background:#fff; border:1px solid #f59e0b; border-radius:8px; padding:10px 12px; display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
+                    <div style="flex:1; min-width:220px;">
+                      <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:4px;">
+                        <span class="ev-badge ${escapeHtmlSafe(ev.category)}">${catInfo.label}</span>
+                        <span class="anniv-badge-normal">${escapeHtmlSafe(ev.branch || "Toàn tộc")}</span>
+                        <span style="font-size:11px; color:#92400e;">• Gửi lúc ${escapeHtmlSafe(ev.createdAt || "")}</span>
+                      </div>
+                      <div style="font-weight:700; font-size:13.5px; color:var(--text-dark);">${escapeHtmlSafe(ev.title)}</div>
+                      <div style="font-size:12px; color:#5c4b41; margin-top:2px;">
+                        📅 <strong>Thời gian:</strong> ${escapeHtmlSafe(ev.eventDate || "Chưa rõ")}
+                        ${ev.location ? ` • 📍 <strong>Địa điểm:</strong> ${escapeHtmlSafe(ev.location)}` : ""}
+                      </div>
+                      <div style="font-size:12px; color:var(--text-dark); margin-top:4px; white-space:pre-line;">${escapeHtmlSafe(ev.content)}</div>
+                      <div style="font-size:11px; color:var(--text-muted); margin-top:4px;">
+                        👤 Người gửi: <strong>${escapeHtmlSafe(ev.authorName)}</strong> ${ev.authorPhone ? `(SĐT: ${escapeHtmlSafe(ev.authorPhone)})` : ""}
+                      </div>
+                    </div>
+                    <div style="display:flex; gap:6px; flex-shrink:0;">
+                      <button type="button" class="btn-approve-ev" onclick="approveClanEvent(${ev.id})">✅ Duyệt đăng</button>
+                      <button type="button" class="btn-danger" style="padding:5px 9px; font-size:11.5px;" onclick="deleteClanEvent(${ev.id}, true)">❌ Từ chối</button>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      } else {
+        pendingBox.innerHTML = "";
+      }
+
+      // 2. Khu vực Tin Hiếu hỉ & Sự kiện đã được duyệt đăng công khai
+      let approvedList = clanEvents.filter(ev => ev.status === "approved");
+      if (catFilter !== "all") {
+        approvedList = approvedList.filter(ev => ev.category === catFilter);
+      }
+      if (branchFilter !== "all") {
+        approvedList = approvedList.filter(ev => (ev.branch || "Toàn tộc") === branchFilter);
+      }
+
+      if (approvedList.length === 0) {
+        approvedBox.innerHTML = `
+          <div style="text-align:center; padding:22px 14px; background:#faf6ee; border:1px dashed #d8c7ab; border-radius:10px; color:var(--text-muted); font-size:13px;">
+            Hiện chưa có thông báo Hiếu hỉ, Tang gia hoặc Sự kiện nào được đăng tải.<br/>
+            <span style="font-size:12px;">Bấm nút <strong>"➕ Gửi thông báo Hiếu hỉ / Sự kiện"</strong> ở góc trên để gửi tin mới (Trưởng Chi hoặc Admin sẽ duyệt hiển thị).</span>
+          </div>
+        `;
+        return;
+      }
+
+      approvedBox.innerHTML = `
+        <div class="event-cards-grid">
+          ${approvedList.map(ev => {
+            const catInfo = EVENT_CATEGORIES[ev.category] || EVENT_CATEGORIES.khac;
+            const canDel = canModerateEvent(ev);
+            return `
+              <div class="event-card cat-${escapeHtmlSafe(ev.category || 'khac')}">
+                <div class="event-card-top">
+                  <span class="ev-badge ${escapeHtmlSafe(ev.category || 'khac')}">${catInfo.label}</span>
+                  <span class="anniv-badge-normal">${escapeHtmlSafe(ev.branch || "Toàn tộc")}</span>
+                </div>
+                <div class="event-card-title">${escapeHtmlSafe(ev.title)}</div>
+                <div class="event-card-meta">
+                  <div>📅 <strong>Thời gian:</strong> ${escapeHtmlSafe(ev.eventDate || "Đang cập nhật")}</div>
+                  ${ev.location ? `<div>📍 <strong>Địa điểm:</strong> ${escapeHtmlSafe(ev.location)}</div>` : ""}
+                </div>
+                <div class="event-card-desc">${escapeHtmlSafe(ev.content)}</div>
+                <div class="event-card-footer">
+                  <span>👤 Đăng bởi: <strong>${escapeHtmlSafe(ev.authorName)}</strong>${ev.approvedBy ? ` • Duyệt: ${escapeHtmlSafe(ev.approvedBy)}` : ""}</span>
+                  ${canDel ? `<button type="button" class="btn-danger" style="padding:3px 8px; font-size:11px;" onclick="deleteClanEvent(${ev.id}, false)">🗑️ Xóa</button>` : ""}
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    function openSubmitEventModal() {
+      const branches = Array.from(new Set(membersData.map(m => m.branch).filter(b => b && b !== "Gốc")));
+      const defaultAuthor = (currentSession && currentSession.role !== "guest" && currentSession.displayName)
+        ? currentSession.displayName
+        : "";
+      let defaultPhone = "";
+      if (currentSession && currentSession.memberId) {
+        const me = membersData.find(m => m.id === currentSession.memberId);
+        if (me && me.phone) defaultPhone = me.phone;
+      }
+      const defaultBranch = (currentSession && currentSession.branch) ? currentSession.branch : "Toàn tộc";
+
+      document.getElementById("modalName").textContent = "📢 Gửi Thông Báo Hiếu Hỉ / Tang Gia / Sự Kiện";
+      document.getElementById("modalBody").innerHTML = `
+        <form onsubmit="submitClanEvent(event)">
+          <div style="background:#fdf8e8; border:1px solid #e6d29c; border-radius:8px; padding:8px 11px; margin-bottom:12px; font-size:12px; color:#6b4408;">
+            ℹ️ Mọi thành viên đều có thể gửi thông báo. Tin gửi lên sẽ được <strong>Trưởng Chi hoặc Admin duyệt</strong> trước khi hiển thị công khai trên website.
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Loại thông báo *</label>
+              <select class="form-control" id="evCatInput" required>
+                <option value="hieu_hi">🎊 Hiếu hỉ (Cưới hỏi, Tân gia, Mừng thọ)</option>
+                <option value="tang_gia">🕯️ Tang gia / Báo hiếu</option>
+                <option value="hop_toc">🏮 Họp tộc / Lễ từ đường</option>
+                <option value="khac">📢 Sự kiện quan trọng khác</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Phạm vi / Chi phái *</label>
+              <select class="form-control" id="evBranchInput">
+                <option value="Toàn tộc" ${defaultBranch === "Toàn tộc" ? "selected" : ""}>Toàn tộc TRÀ</option>
+                ${branches.map(b => `<option value="${escapeHtmlSafe(b)}" ${defaultBranch === b ? "selected" : ""}>${escapeHtmlSafe(b)}</option>`).join("")}
+              </select>
+            </div>
+            <div class="form-group full">
+              <label>Tiêu đề thông báo *</label>
+              <input type="text" class="form-control" id="evTitleInput" placeholder="VD: Lễ thành hôn cháu Trà Quang... / Tin buồn: Cụ... tạ thế" required />
+            </div>
+            <div class="form-group full">
+              <label>Thời gian diễn ra (Dương lịch / Âm lịch / Giờ) *</label>
+              <input type="text" class="form-control" id="evDateInput" placeholder="VD: 09h00 Chủ Nhật, ngày 20/12/2026 (tức 12/11 Âm lịch)" required />
+            </div>
+            <div class="form-group full">
+              <label>Địa điểm tổ chức</label>
+              <input type="text" class="form-control" id="evLocationInput" placeholder="VD: Từ đường Tộc TRÀ hoặc Tư gia tại..." />
+            </div>
+            <div class="form-group full">
+              <label>Nội dung chi tiết *</label>
+              <textarea class="form-control" id="evContentInput" rows="3" placeholder="Ghi rõ thông tin gia đình, chương trình buổi lễ, lời mời bà con cô bác trong họ..." required></textarea>
+            </div>
+            <div class="form-group">
+              <label>Họ tên người gửi *</label>
+              <input type="text" class="form-control" id="evAuthorInput" value="${escapeHtmlSafe(defaultAuthor)}" placeholder="Nhập họ tên của bạn" required />
+            </div>
+            <div class="form-group">
+              <label>Số điện thoại liên hệ</label>
+              <input type="tel" class="form-control" id="evPhoneInput" value="${escapeHtmlSafe(defaultPhone)}" placeholder="VD: 0905..." />
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn-cancel" onclick="closeModal()">Hủy</button>
+            <button type="submit" class="btn-save">📨 Gửi thông báo</button>
+          </div>
+        </form>
+      `;
+      document.getElementById("memberModal").style.display = "flex";
+    }
+
+    function submitClanEvent(e) {
+      e.preventDefault();
+      const category = document.getElementById("evCatInput").value;
+      const branch = document.getElementById("evBranchInput").value;
+      const title = document.getElementById("evTitleInput").value.trim();
+      const eventDate = document.getElementById("evDateInput").value.trim();
+      const location = document.getElementById("evLocationInput").value.trim();
+      const content = document.getElementById("evContentInput").value.trim();
+      const authorName = document.getElementById("evAuthorInput").value.trim();
+      const authorPhone = document.getElementById("evPhoneInput").value.trim();
+
+      const now = new Date();
+      const createdAt = now.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) + " " + now.toLocaleDateString("vi-VN");
+
+      const newEv = {
+        id: Date.now(),
+        category,
+        branch,
+        title,
+        eventDate,
+        location,
+        content,
+        authorName,
+        authorPhone,
+        createdAt,
+        status: "pending",
+        approvedBy: ""
+      };
+
+      // Nếu người gửi đang đăng nhập là Admin hoặc Trưởng Chi phụ trách thì tự động duyệt đăng luôn
+      if (canModerateEvent(newEv)) {
+        newEv.status = "approved";
+        newEv.approvedBy = currentSession.displayName;
+      }
+
+      clanEvents.unshift(newEv);
+      persistLocalState();
+      syncToSupabaseIfConfigured();
+      renderClanEventsBoard();
+      closeModal();
+
+      if (newEv.status === "approved") {
+        addSystemLog("edit", currentSession.displayName, `Đăng thông báo sự kiện: ${title}`);
+        showToast("✅ Đã đăng thông báo lên Bảng tin Tộc TRÀ!");
+      } else {
+        addSystemLog("edit", authorName, `Gửi thông báo chờ duyệt: ${title}`);
+        alert("📩 Đã gửi thông báo thành công!
+
+Tin của bạn đang ở trạng thái CHỜ DUYỆT và sẽ hiển thị công khai ngay sau khi Trưởng Chi hoặc Admin xác nhận.");
+      }
+    }
+
+    function approveClanEvent(id) {
+      const ev = clanEvents.find(item => item.id === id);
+      if (!ev || !canModerateEvent(ev)) {
+        showToast("🔒 Bạn không có quyền duyệt thông báo này.");
+        return;
+      }
+      ev.status = "approved";
+      ev.approvedBy = currentSession.displayName;
+      persistLocalState();
+      syncToSupabaseIfConfigured();
+      renderClanEventsBoard();
+      addSystemLog("edit", currentSession.displayName, `Duyệt đăng thông báo: ${ev.title}`);
+      showToast("✅ Đã duyệt đăng thông báo lên website!");
+    }
+
+    function deleteClanEvent(id, isReject = false) {
+      const ev = clanEvents.find(item => item.id === id);
+      if (!ev || !canModerateEvent(ev)) {
+        showToast("🔒 Bạn không có quyền xóa thông báo này.");
+        return;
+      }
+      const msg = isReject
+        ? `Từ chối và xóa thông báo chờ duyệt "${ev.title}"?`
+        : `Xóa thông báo "${ev.title}" khỏi Bảng tin?`;
+      if (!confirm(msg)) return;
+
+      clanEvents = clanEvents.filter(item => item.id !== id);
+      persistLocalState();
+      syncToSupabaseIfConfigured();
+      renderClanEventsBoard();
+      addSystemLog("edit", currentSession.displayName, `${isReject ? "Từ chối" : "Xóa"} thông báo: ${ev.title}`);
+      showToast(isReject ? "🗑️ Đã từ chối thông báo." : "🗑️ Đã xóa thông báo.");
+    }
+
     function parseLunarDayMonth(lunarStr) {
       if (!lunarStr) return null;
       const m = lunarStr.match(/(\d{1,2})\s*\/\s*(\d{1,2})/);
@@ -5346,11 +5884,7 @@ Nam mô A Di Đà Phật! (3 lần)`
           };
         });
 
-      // Bổ sung 2 sự kiện lễ tộc thường niên cố định
-      events.push(
-        { id: "clan-chapma", isMember: false, title: "Lễ Chạp Mã / Tảo Mộ Tộc TRÀ", subtitle: "Toàn tộc sum họp", branch: "Gốc", generation: 0, lunarDay: 25, lunarMonth: 12, lunarText: "25/12 ÂL", prayerId: 5 },
-        { id: "clan-gioto", isMember: false, title: "Lễ Hiệp Kỵ / Giỗ Tổ đầu năm", subtitle: "Từ đường Tộc TRÀ", branch: "Gốc", generation: 0, lunarDay: 15, lunarMonth: 1, lunarText: "15/01 ÂL", prayerId: 4 }
-      );
+      // Đã xóa 2 ngày lễ mẫu cố định; lịch giỗ tự động tổng hợp từ dữ liệu thành viên trong phả hệ
 
       if (branchSel.value !== "all") {
         events = events.filter(ev => ev.branch === branchSel.value);
@@ -5378,7 +5912,12 @@ Nam mô A Di Đà Phật! (3 lần)`
         return (a.lunarMonth * 40 + a.lunarDay) - (b.lunarMonth * 40 + b.lunarDay);
       });
 
-      document.getElementById("anniversaryTableBody").innerHTML = events.map(ev => {
+      const annivTbody = document.getElementById("anniversaryTableBody");
+      if (events.length === 0) {
+        annivTbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:22px; color:var(--text-muted);">Chưa có dữ liệu ngày kỵ âm lịch nào trong phả hệ.</td></tr>`;
+        return;
+      }
+      annivTbody.innerHTML = events.map(ev => {
         const solarStr = ev.solarDate
           ? `${WEEKDAYS_VI[ev.solarDate.getDay()]}, ${String(ev.solar.day).padStart(2, "0")}/${String(ev.solar.month).padStart(2, "0")}/${ev.solar.year}`
           : "—";
