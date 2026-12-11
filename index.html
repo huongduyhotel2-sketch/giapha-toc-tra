@@ -609,16 +609,74 @@
       flex-shrink: 0;
     }
 
+    .nested-drag-handle {
+      display: none;
+    }
+
     @media (max-width: 760px) {
+      .nested-nav-panel {
+        left: 8px;
+        right: 8px;
+        width: auto;
+        max-width: calc(100vw - 16px);
+        padding: 0 2px 84px 2px;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
+        touch-action: pan-y;
+      }
       .nested-nav-panel.open {
-        flex-wrap: wrap;
-        max-height: calc(100dvh - 125px);
+        flex-direction: column;
+        flex-wrap: nowrap;
+        max-height: calc(100dvh - 118px);
         overflow-y: auto;
+        overflow-x: hidden;
+      }
+      .nested-drag-handle {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        background: linear-gradient(135deg, #6e1414, #8b1e1e);
+        color: #ffe89e;
+        border: 1.5px solid var(--primary-gold);
+        border-radius: 10px;
+        padding: 8px 12px;
+        font-size: 12px;
+        font-weight: 700;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        touch-action: none;
+        cursor: ns-resize;
+        user-select: none;
       }
       .nested-col {
-        min-width: 165px;
+        width: 100%;
+        min-width: 100%;
         max-width: 100%;
-        max-height: 42vh;
+        max-height: none;
+        overflow-y: visible;
+      }
+      .nested-item {
+        padding: 9px 10px;
+        font-size: 13px;
+      }
+      .nested-item-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+      .nested-jump-chip {
+        background: var(--primary-red);
+        color: #ffe89e;
+        border: 1px solid var(--primary-gold);
+        border-radius: 6px;
+        padding: 3px 8px;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
       }
     }
 
@@ -4972,23 +5030,30 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
       openQuickTreeLocator();
     }
 
+    let quickLocatorCustomTop = null;
+
     function openQuickTreeLocator() {
       clearTimeout(quickLocatorState.closeTimer);
       quickLocatorState.open = true;
+      quickLocatorCustomTop = null;
       const branches = getOrderedBranchHeads();
       if (branches.length > 0 && (!quickLocatorState.activeBranch || !branches.some(b => b.branch === quickLocatorState.activeBranch))) {
         quickLocatorState.activeBranch = branches[0].branch;
         quickLocatorState.hoveredChain = [];
       }
-      renderQuickTreeLocatorPanel();
+      renderQuickTreeLocatorPanel(false);
       syncTreeOverviewControlsUI();
     }
 
     function closeQuickTreeLocator() {
       clearTimeout(quickLocatorState.closeTimer);
       quickLocatorState.open = false;
+      quickLocatorCustomTop = null;
       const panel = document.getElementById("nestedNavPanel");
-      if (panel) panel.classList.remove("open");
+      if (panel) {
+        panel.classList.remove("open");
+        panel.style.maxHeight = "";
+      }
       syncTreeOverviewControlsUI();
     }
 
@@ -4999,38 +5064,58 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
       }
     });
 
-    function onHoverQuickBranch(branchName) {
-      if (quickLocatorState.activeBranch === branchName) return;
+    function onHoverQuickBranch(branchName, fromTouch = false) {
+      if (quickLocatorState.activeBranch === branchName && !fromTouch) return;
       quickLocatorState.activeBranch = branchName;
       quickLocatorState.hoveredChain = [];
-      renderQuickTreeLocatorPanel();
+      renderQuickTreeLocatorPanel(fromTouch);
     }
 
-    function onHoverQuickPerson(levelIdx, memberId) {
-      if (quickLocatorState.hoveredChain[levelIdx] === memberId && quickLocatorState.hoveredChain.length === levelIdx + 1) {
+    function onHoverQuickPerson(levelIdx, memberId, fromTouch = false) {
+      if (quickLocatorState.hoveredChain[levelIdx] === memberId && quickLocatorState.hoveredChain.length === levelIdx + 1 && !fromTouch) {
         return;
       }
       const nextChain = quickLocatorState.hoveredChain.slice(0, levelIdx);
       nextChain[levelIdx] = memberId;
       quickLocatorState.hoveredChain = nextChain;
-      renderQuickTreeLocatorPanel();
+      renderQuickTreeLocatorPanel(fromTouch);
     }
+
+    let lastTouchTapInfo = { id: null, time: 0 };
 
     function handleQuickPersonClick(event, levelIdx, memberId) {
       if (event) event.stopPropagation();
-      const isTouchOnly = window.matchMedia && !window.matchMedia("(hover: hover)").matches;
-      const alreadyActive = quickLocatorState.hoveredChain[levelIdx] === memberId;
-      const children = getSortedChildrenOf(memberId);
+      const isTouchOnly = (window.matchMedia && !window.matchMedia("(hover: hover)").matches) || window.innerWidth <= 760;
+      const now = Date.now();
+      const isDoubleTap = (lastTouchTapInfo.id === memberId && (now - lastTouchTapInfo.time) < 420);
+      lastTouchTapInfo = { id: memberId, time: now };
 
-      if (isTouchOnly && !alreadyActive && children.length > 0) {
-        onHoverQuickPerson(levelIdx, memberId);
-      } else if (isTouchOnly && alreadyActive && children.length === 0) {
-        selectAndJumpToMemberOnTree(memberId);
-      } else if (!isTouchOnly) {
-        onHoverQuickPerson(levelIdx, memberId);
+      if (isTouchOnly) {
+        if (isDoubleTap) {
+          selectAndJumpToMemberOnTree(memberId);
+          return;
+        }
+        const children = getSortedChildrenOf(memberId);
+        if (children.length > 0) {
+          onHoverQuickPerson(levelIdx, memberId, true);
+        } else {
+          onHoverQuickPerson(levelIdx, memberId, false);
+          showToast("👆 Chạm thêm lần nữa (hoặc bấm nút 'Tới vị trí') để chọn");
+        }
       } else {
-        selectAndJumpToMemberOnTree(memberId);
+        onHoverQuickPerson(levelIdx, memberId, false);
       }
+    }
+
+    function moveQuickLocatorToTop() {
+      const panel = document.getElementById("nestedNavPanel");
+      if (!panel) return;
+      const topBar = document.querySelector(".topbar");
+      const minTop = topBar ? Math.round(topBar.getBoundingClientRect().bottom + 4) : 54;
+      quickLocatorCustomTop = minTop;
+      panel.style.top = minTop + "px";
+      panel.style.maxHeight = `calc(100dvh - ${minTop + 56}px)`;
+      panel.scrollTo({ top: panel.scrollHeight, behavior: "smooth" });
     }
 
     function selectAndJumpToMemberOnTree(memberId) {
@@ -5058,7 +5143,7 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
       showToast(`🎯 Đã định vị ${target.full_name} (${target.branch} • Đời ${target.generation})`);
     }
 
-    function renderQuickTreeLocatorPanel() {
+    function renderQuickTreeLocatorPanel(scrollToNewestCol = false) {
       const panel = document.getElementById("nestedNavPanel");
       if (!panel) return;
 
@@ -5073,33 +5158,48 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
         quickLocatorState.activeBranch = branchItems[0].branch;
       }
 
+      const isMobile = window.innerWidth <= 760;
+
+      const dragHeaderHTML = `
+        <div class="nested-drag-handle" id="nestedDragHandle" title="Chạm kéo lên/xuống để xem danh sách bên dưới">
+          <span>☰ Kéo lên/xuống để xem hết các đời</span>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button type="button" onclick="event.stopPropagation(); moveQuickLocatorToTop();" style="background:rgba(255,232,158,0.22); color:#ffe89e; border:1px solid #ffe89e; border-radius:6px; padding:2px 7px; font-size:11px; font-weight:700;">⬆️ Đẩy lên</button>
+            <button type="button" onclick="event.stopPropagation(); closeQuickTreeLocator();" style="background:#ffe89e; color:#5c1010; border:none; border-radius:6px; padding:2px 8px; font-size:11px; font-weight:800;">✕ Đóng</button>
+          </div>
+        </div>
+      `;
+
       const col1HTML = `
-        <div class="nested-col">
+        <div class="nested-col" id="nestedColBranch">
           <div class="nested-col-header">1. Chọn Chi (Đời 2)</div>
           ${branchItems.map(b => {
             const isSel = quickLocatorState.activeBranch === b.branch;
             return `
               <div class="nested-item ${isSel ? 'active' : ''}"
-                   onmouseenter="onHoverQuickBranch('${b.branch}')"
-                   onclick="onHoverQuickBranch('${b.branch}')"
+                   onmouseenter="onHoverQuickBranch('${b.branch}', false)"
+                   onclick="onHoverQuickBranch('${b.branch}', true)"
                    ondblclick="${b.headId ? `selectAndJumpToMemberOnTree(${b.headId})` : ''}"
                    title="Di chuột/chạm để xem Đời 3 • Kích đôi để tới Trưởng Chi">
                 <span>🏮 ${escapeHtmlSafe(b.label)}</span>
-                <span>▸</span>
+                <span class="nested-item-actions">
+                  ${(isMobile && b.headId) ? `<button type="button" class="nested-jump-chip" onclick="event.stopPropagation(); selectAndJumpToMemberOnTree(${b.headId});">Tới vị trí</button>` : ""}
+                  <span>▸</span>
+                </span>
               </div>
             `;
           }).join("")}
-          <div class="nested-hint-bar">👆 Di chuột/chạm Chi để mở Đời 3 • Kích đôi để định vị</div>
+          <div class="nested-hint-bar">👆 Chạm Chi để mở Đời 3 • Chạm đôi (hoặc bấm Tới vị trí) để định vị</div>
         </div>
       `;
 
       const gen3List = getBranchGen3Members(quickLocatorState.activeBranch);
-      let columnsHTML = col1HTML;
+      let columnsHTML = dragHeaderHTML + col1HTML;
 
-      const renderPersonColumn = (headerTitle, peopleList, levelIdx) => {
+      const renderPersonColumn = (headerTitle, peopleList, levelIdx, colDomId) => {
         if (!peopleList || peopleList.length === 0) return "";
         return `
-          <div class="nested-col">
+          <div class="nested-col" id="${colDomId}">
             <div class="nested-col-header">${headerTitle}</div>
             ${peopleList.map((person, idx) => {
               const colorClass = person.gender === "female" ? "nested-person-female" : "nested-person-male";
@@ -5108,24 +5208,29 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
               const orderLabel = idx === 0 ? "Trưởng" : `Thứ ${idx + 1}`;
               return `
                 <div class="nested-item ${isHovered ? 'active' : ''}"
-                     onmouseenter="onHoverQuickPerson(${levelIdx}, ${person.id})"
+                     onmouseenter="onHoverQuickPerson(${levelIdx}, ${person.id}, false)"
                      onclick="handleQuickPersonClick(event, ${levelIdx}, ${person.id})"
                      ondblclick="selectAndJumpToMemberOnTree(${person.id})"
                      title="Di chuột/chạm để xem đời con • Kích đôi chuột để di chuyển tới ${escapeHtmlSafe(person.full_name)} trên bản đồ">
                   <span class="${colorClass}">${idx + 1}. ${escapeHtmlSafe(person.full_name)}</span>
-                  <span class="nested-item-sub">${orderLabel}${kids.length > 0 ? ` (${kids.length} con) ▸` : ""}</span>
+                  <span class="nested-item-actions">
+                    <span class="nested-item-sub">${orderLabel}${kids.length > 0 ? ` (${kids.length} con) ▸` : ""}</span>
+                    ${isMobile ? `<button type="button" class="nested-jump-chip" onclick="event.stopPropagation(); selectAndJumpToMemberOnTree(${person.id});">Tới vị trí</button>` : ""}
+                  </span>
                 </div>
               `;
             }).join("")}
-            <div class="nested-hint-bar">🔴 Nam (Đỏ) • 🔵 Nữ (Xanh) • Kích đôi chuột để chọn & tới vị trí</div>
+            <div class="nested-hint-bar">🔴 Nam (Đỏ) • 🔵 Nữ (Xanh) • Kích đôi (hoặc bấm Tới vị trí) để chọn</div>
           </div>
         `;
       };
 
+      let newestColId = "nestedColGen3";
       columnsHTML += renderPersonColumn(
         `2. ${escapeHtmlSafe(quickLocatorState.activeBranch)} • Đời 3 (Trưởng → Thứ)`,
         gen3List,
-        0
+        0,
+        "nestedColGen3"
       );
 
       for (let lvl = 0; lvl < quickLocatorState.hoveredChain.length; lvl++) {
@@ -5136,22 +5241,70 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
         if (nextGenKids.length === 0) break;
 
         const nextGenNum = hoveredPerson.generation + 1;
+        const colId = `nestedColLevel_${lvl + 1}`;
+        newestColId = colId;
         columnsHTML += renderPersonColumn(
           `${lvl + 3}. Đời ${nextGenNum} (Con của ${escapeHtmlSafe(getShortDisplayName(hoveredPerson.full_name))})`,
           nextGenKids,
-          lvl + 1
+          lvl + 1,
+          colId
         );
       }
 
+      const prevScrollTop = panel.scrollTop;
       panel.innerHTML = columnsHTML;
+
+      const topBar = document.querySelector(".topbar");
+      const minTop = topBar ? Math.round(topBar.getBoundingClientRect().bottom + 4) : 54;
       const barEl = document.getElementById("treeOverviewBar");
-      if (barEl) {
-        const barRect = barEl.getBoundingClientRect();
-        panel.style.top = Math.round(barRect.bottom + 4) + "px";
+      const defaultTop = barEl ? Math.round(barEl.getBoundingClientRect().bottom + 4) : 104;
+
+      if (isMobile) {
+        const appliedTop = quickLocatorCustomTop !== null ? quickLocatorCustomTop : defaultTop;
+        panel.style.top = appliedTop + "px";
+        panel.style.maxHeight = `calc(100dvh - ${appliedTop + 56}px)`;
+      } else {
+        panel.style.top = defaultTop + "px";
+        panel.style.maxHeight = "";
       }
+
       panel.classList.add("open");
+
+      // Gắn sự kiện chạm tay kéo lên/xuống thanh tiêu đề bảng trên điện thoại
+      const dragHandle = document.getElementById("nestedDragHandle");
+      if (dragHandle && isMobile) {
+        let startY = 0;
+        let startTop = 0;
+        dragHandle.addEventListener("touchstart", (ev) => {
+          if (ev.touches.length !== 1) return;
+          startY = ev.touches[0].clientY;
+          startTop = panel.getBoundingClientRect().top;
+        }, { passive: true });
+        dragHandle.addEventListener("touchmove", (ev) => {
+          if (ev.touches.length !== 1) return;
+          ev.preventDefault();
+          const dy = ev.touches[0].clientY - startY;
+          const maxTop = Math.round(window.innerHeight * 0.55);
+          const nextTop = Math.max(minTop, Math.min(maxTop, Math.round(startTop + dy)));
+          quickLocatorCustomTop = nextTop;
+          panel.style.top = nextTop + "px";
+          panel.style.maxHeight = `calc(100dvh - ${nextTop + 56}px)`;
+        }, { passive: false });
+      }
+
       requestAnimationFrame(() => {
-        panel.scrollLeft = panel.scrollWidth;
+        if (isMobile) {
+          if (scrollToNewestCol) {
+            const targetCol = document.getElementById(newestColId);
+            if (targetCol) {
+              targetCol.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            }
+          } else {
+            panel.scrollTop = prevScrollTop;
+          }
+        } else {
+          panel.scrollLeft = panel.scrollWidth;
+        }
       });
     }
 
