@@ -2914,6 +2914,76 @@
       border-radius: 4px;
     }
 
+    /* Khung thông báo chờ Admin Trà Quang Kiên phê duyệt (In đậm, chữ to, nổi bật trên Mobile & PC) */
+    .branch-pending-notice-box {
+      background: linear-gradient(135deg, #fff5f5 0%, #ffe4e6 100%);
+      border: 2.5px solid #b91c1c;
+      border-radius: 12px;
+      padding: 14px 15px;
+      margin-top: 10px;
+      margin-bottom: 6px;
+      color: #7f1d1d;
+      box-shadow: 0 6px 18px rgba(185, 28, 28, 0.22);
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    .branch-pending-notice-box .notice-big-title {
+      font-size: 16.5px;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: #991b1b;
+      letter-spacing: 0.3px;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .branch-pending-notice-box .notice-big-body {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #450a0a;
+      display: block;
+    }
+
+    .branch-submode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #f5ede0;
+      padding: 4px;
+      border-radius: 9px;
+      border: 1px solid #e0d1b8;
+    }
+
+    .branch-submode-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 8px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .branch-submode-btn.active {
+      background: var(--primary-red);
+      color: #ffe89e;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.16);
+    }
+
+    .rep-role-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #fdf3d7;
+      color: #7c2d12;
+      border: 1px solid #e6c67c;
+    }
+
     .toast-undo-btn {
       margin-left: 8px;
       background: var(--primary-gold);
@@ -3566,6 +3636,13 @@
       SESSION: "giapha_toctra_session_v10"
     };
 
+    const MAX_REPS_PER_BRANCH = 3;
+    const BRANCH_REP_ROLES = [
+      "Trưởng chi",
+      "Phó chi",
+      "Ban tổ chức (Hỗ trợ điều hành)"
+    ];
+
     const defaultAccounts = {
       admin: {
         username: "Trà Quang Kiên",
@@ -3573,12 +3650,40 @@
         password: "admin123",
         roleLabel: "Admin Tổng"
       },
-      branches: {
-        "Chi 1": { leaderName: "Ông Trà Quang Minh", password: "chi1@123" },
-        "Chi 2": { leaderName: "Ông Trà Văn Thái", password: "chi2@123" },
-        "Chi 3": { leaderName: "Ông Trà Đình Khoa", password: "chi3@123" }
-      }
+      // Danh sách đại diện từng Chi mở động (tối đa 3 người/Chi: Trưởng chi, Phó chi, Ban tổ chức), không set cứng tên cố định
+      branchReps: []
     };
+
+    function getAvailableBranchesList() {
+      const fromMembers = membersData.map(m => m.branch).filter(b => b && b !== "Gốc");
+      const fromReps = (accountsConfig && Array.isArray(accountsConfig.branchReps))
+        ? accountsConfig.branchReps.map(r => r.branch).filter(b => b && b !== "Gốc")
+        : [];
+      const combined = Array.from(new Set(["Chi 1", "Chi 2", "Chi 3", ...fromMembers, ...fromReps]));
+      return combined;
+    }
+
+    function normalizeAccountsStructure(rawAcc) {
+      const cfg = (rawAcc && typeof rawAcc === "object") ? { ...rawAcc } : { ...defaultAccounts };
+      if (!cfg.admin || typeof cfg.admin !== "object") {
+        cfg.admin = { ...defaultAccounts.admin };
+      }
+      if (!Array.isArray(cfg.branchReps)) {
+        cfg.branchReps = [];
+      }
+      // Loại bỏ các tên set cứng cũ (như Trà Quang Ân hoặc tài khoản mặc định chưa đăng ký SĐT)
+      cfg.branchReps = cfg.branchReps.filter(rep => {
+        if (!rep || !rep.fullName || !rep.phone) return false;
+        const cleanName = rep.fullName.replace(/^(Ông|Bà|Cụ)\s+/i, "").trim().toLowerCase();
+        if (cleanName === "trà quang ân") return false;
+        return true;
+      });
+      // Xóa cấu trúc branches set cứng cũ nếu còn sót lại
+      if (cfg.branches) {
+        delete cfg.branches;
+      }
+      return cfg;
+    }
 
     let rawStoredAccounts = JSON.parse(localStorage.getItem(STORAGE_KEYS.ACCOUNTS) || "null") || defaultAccounts;
     if (rawStoredAccounts && rawStoredAccounts._clanEvents) {
@@ -3587,7 +3692,7 @@
     if (rawStoredAccounts && rawStoredAccounts._pendingTreeEdits) {
       delete rawStoredAccounts._pendingTreeEdits;
     }
-    let accountsConfig = rawStoredAccounts;
+    let accountsConfig = normalizeAccountsStructure(rawStoredAccounts);
     let systemLogs = JSON.parse(localStorage.getItem(STORAGE_KEYS.LOGS) || "[]");
     let clanEvents = JSON.parse(localStorage.getItem(STORAGE_KEYS.EVENTS) || "[]");
     let pendingTreeEdits = JSON.parse(localStorage.getItem(STORAGE_KEYS.PENDING_TREE) || "[]");
@@ -3755,6 +3860,40 @@
       }
     }
 
+    let branchAuthSubMode = "login"; // 'login' | 'register'
+
+    function switchBranchAuthSubMode(mode) {
+      branchAuthSubMode = mode;
+      switchLoginRole("branch");
+    }
+
+    function getApprovedRepsByBranch(branchName) {
+      return (accountsConfig.branchReps || []).filter(
+        r => r.branch === branchName && r.status === "approved"
+      );
+    }
+
+    function getPendingBranchReps() {
+      return (accountsConfig.branchReps || []).filter(r => r.status === "pending");
+    }
+
+    function showBigPendingApprovalPopup(fullName, branchName, roleTitle) {
+      document.getElementById("modalName").textContent = "⏳ ĐANG ĐỢI ADMIN TRÀ QUANG KIÊN PHÊ DUYỆT";
+      document.getElementById("modalBody").innerHTML = `
+        <div class="branch-pending-notice-box" style="margin-top:0; padding:18px 16px;">
+          <span class="notice-big-title">⏳ ĐĂNG KÝ TÀI KHOẢN ĐẠI DIỆN CHI THÀNH CÔNG!</span>
+          <span class="notice-big-body">
+            MỤC NÀY ĐANG ĐỢI ADMIN TRÀ QUANG KIÊN PHÊ DUYỆT.<br/><br/>
+            Tài khoản của <u>${escapeHtmlSafe(fullName)}</u> (${escapeHtmlSafe(roleTitle)} — ${escapeHtmlSafe(branchName)}) sẽ có đầy đủ quyền xác nhận, phê duyệt và điều hành ngay sau khi Admin Trà Quang Kiên phê duyệt.
+          </span>
+        </div>
+        <div class="form-actions" style="justify-content:center; margin-top:14px;">
+          <button type="button" class="btn-save" style="padding:10px 22px; font-size:14px;" onclick="closeModal()">Đã hiểu</button>
+        </div>
+      `;
+      document.getElementById("memberModal").style.display = "flex";
+    }
+
     function switchLoginRole(role) {
       selectedLoginRole = role;
       document.getElementById("lTabMember").classList.toggle("active", role === "member");
@@ -3763,8 +3902,10 @@
 
       const container = document.getElementById("loginFieldsContainer");
       const hint = document.getElementById("loginHintText");
+      const submitBtn = document.querySelector("#loginForm button[type='submit']");
 
       if (role === "member") {
+        if (submitBtn) submitBtn.innerHTML = "🔐 Truy cập Gia Phả";
         hint.textContent = "Con cháu đăng nhập bằng Họ tên & SĐT trong danh bạ";
         container.innerHTML = `
           <div class="form-group">
@@ -3777,25 +3918,87 @@
           </div>
         `;
       } else if (role === "branch") {
-        hint.textContent = "Trưởng Chi toàn quyền cập nhật nhánh thuộc Chi mình";
-        const branchOpts = Object.keys(accountsConfig.branches)
-          .map(b => `<option value="${b}">${b} (${accountsConfig.branches[b].leaderName})</option>`)
-          .join("");
-        container.innerHTML = `
-          <div class="form-group">
-            <label>Chọn Chi quản lý *</label>
-            <select class="form-control" id="loginBranchSelect">${branchOpts}</select>
-          </div>
-          <div class="form-group">
-            <label>Mật khẩu Trưởng Chi *</label>
-            <div class="pw-input-wrap">
-              <input type="password" class="form-control" id="loginBranchPw" placeholder="Nhập mật khẩu Chi..." required />
-              <button type="button" class="pw-eye-btn" onclick="togglePasswordVisibility('loginBranchPw', this)">👁️</button>
-            </div>
+        const allBranches = getAvailableBranchesList();
+        const branchOpts = allBranches.map(b => {
+          const approvedCount = getApprovedRepsByBranch(b).length;
+          return `<option value="${escapeHtmlSafe(b)}">${escapeHtmlSafe(b)} (${approvedCount}/${MAX_REPS_PER_BRANCH} đại diện đang hoạt động)</option>`;
+        }).join("");
+
+        const subTabsHTML = `
+          <div class="branch-submode-tabs">
+            <button type="button" class="branch-submode-btn ${branchAuthSubMode === 'login' ? 'active' : ''}" onclick="switchBranchAuthSubMode('login')">
+              🔐 Đăng nhập Điều hành Chi
+            </button>
+            <button type="button" class="branch-submode-btn ${branchAuthSubMode === 'register' ? 'active' : ''}" onclick="switchBranchAuthSubMode('register')">
+              📝 Đăng ký Đại diện Chi
+            </button>
           </div>
         `;
+
+        if (branchAuthSubMode === "login") {
+          if (submitBtn) submitBtn.innerHTML = "🔐 Đăng nhập Trưởng Chi / Ban điều hành";
+          hint.textContent = "Mỗi Chi có tối đa 3 đại diện (Trưởng chi, Phó chi, Ban tổ chức) cùng quyền hạn";
+          container.innerHTML = `
+            ${subTabsHTML}
+            <div class="form-group">
+              <label>Chọn Chi quản lý *</label>
+              <select class="form-control" id="loginBranchSelect">${branchOpts}</select>
+            </div>
+            <div class="form-group">
+              <label>Số điện thoại đã đăng ký *</label>
+              <input type="tel" class="form-control" id="loginBranchPhone" placeholder="Nhập SĐT đã đăng ký đại diện Chi..." required />
+            </div>
+            <div class="form-group">
+              <label>Mật khẩu *</label>
+              <div class="pw-input-wrap">
+                <input type="password" class="form-control" id="loginBranchPw" placeholder="Nhập mật khẩu..." required />
+                <button type="button" class="pw-eye-btn" onclick="togglePasswordVisibility('loginBranchPw', this)">👁️</button>
+              </div>
+            </div>
+            <div id="branchPendingStatusArea"></div>
+          `;
+        } else {
+          if (submitBtn) submitBtn.innerHTML = "📨 Gửi đăng ký chờ Admin Trà Quang Kiên duyệt";
+          hint.textContent = "Mỗi Chi mở rộng tối đa 3 người (1 Trưởng chi, 1 Phó chi, 1 Ban tổ chức online)";
+          const roleOpts = BRANCH_REP_ROLES.map(r => `<option value="${escapeHtmlSafe(r)}">${escapeHtmlSafe(r)}</option>`).join("");
+          container.innerHTML = `
+            ${subTabsHTML}
+            <div style="background:#fdf8e8; border:1px solid #e6d29c; border-radius:8px; padding:7px 10px; font-size:11.5px; color:#6b4408; line-height:1.45;">
+              ℹ️ Mỗi Chi được đăng ký tối đa <strong>3 người đại diện</strong> (Trưởng chi, Phó chi, Ban tổ chức) có quyền phê duyệt tương đương Trưởng chi. Sau khi đăng ký, tài khoản cần được <strong>Admin Trà Quang Kiên</strong> phê duyệt.
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Chọn Chi đại diện *</label>
+                <select class="form-control" id="regBranchSelect">${branchOpts}</select>
+              </div>
+              <div class="form-group">
+                <label>Chức vụ / Vai trò *</label>
+                <select class="form-control" id="regBranchRole">${roleOpts}</select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Họ và tên người đại diện *</label>
+              <input type="text" class="form-control" id="regBranchFullName" placeholder="Nhập đầy đủ họ và tên..." required />
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Số điện thoại đăng nhập *</label>
+                <input type="tel" class="form-control" id="regBranchPhone" placeholder="VD: 0905123456" required />
+              </div>
+              <div class="form-group">
+                <label>Tạo mật khẩu *</label>
+                <div class="pw-input-wrap">
+                  <input type="password" class="form-control" id="regBranchPw" placeholder="Tạo mật khẩu..." required />
+                  <button type="button" class="pw-eye-btn" onclick="togglePasswordVisibility('regBranchPw', this)">👁️</button>
+                </div>
+              </div>
+            </div>
+            <div id="branchPendingStatusArea"></div>
+          `;
+        }
       } else {
-        hint.textContent = "Admin Tổng quản trị toàn bộ phả hệ, mật khẩu & Supabase";
+        if (submitBtn) submitBtn.innerHTML = "🔐 Truy cập Admin Tổng";
+        hint.textContent = "Admin Tổng quản trị toàn bộ phả hệ, phê duyệt đại diện Chi & Supabase";
         container.innerHTML = `
           <div class="form-group">
             <label>Tài khoản Quản trị viên</label>
@@ -3825,7 +4028,7 @@
         );
 
         if (!matched) {
-          alert("Không tìm thấy thành viên khớp Họ tên và Số điện thoại trong Danh bạ! Vui lòng kiểm tra lại hoặc liên hệ Trưởng Chi / Admin.");
+          alert("Không tìm thấy thành viên khớp Họ tên và Số điện thoại trong Danh bạ! Vui lòng kiểm tra lại hoặc liên hệ Đại diện Chi / Admin.");
           return;
         }
         currentSession = {
@@ -3836,19 +4039,125 @@
           branch: matched.branch
         };
       } else if (selectedLoginRole === "branch") {
-        const branch = document.getElementById("loginBranchSelect").value;
-        const pw = document.getElementById("loginBranchPw").value;
-        const acc = accountsConfig.branches[branch];
-        if (!acc || acc.password !== pw) {
-          alert("Mật khẩu Trưởng Chi không chính xác!");
+        if (branchAuthSubMode === "register") {
+          const branch = document.getElementById("regBranchSelect").value;
+          const roleTitle = document.getElementById("regBranchRole").value;
+          const fullName = document.getElementById("regBranchFullName").value.trim();
+          const phone = document.getElementById("regBranchPhone").value.replace(/\s+/g, "").trim();
+          const password = document.getElementById("regBranchPw").value;
+
+          if (!fullName || phone.length < 8 || !password) {
+            alert("Vui lòng nhập đầy đủ Họ tên, Số điện thoại hợp lệ (ít nhất 8 số) và Mật khẩu!");
+            return;
+          }
+
+          const approvedInBranch = getApprovedRepsByBranch(branch);
+          if (approvedInBranch.length >= MAX_REPS_PER_BRANCH) {
+            alert(`${branch} hiện đã đủ tối đa ${MAX_REPS_PER_BRANCH} người đại diện đang hoạt động. Vui lòng liên hệ Admin Trà Quang Kiên để cập nhật lại danh sách đại diện của Chi.`);
+            return;
+          }
+
+          const existingSamePhone = (accountsConfig.branchReps || []).find(
+            r => r.branch === branch && (r.phone || "").replace(/\s+/g, "") === phone
+          );
+          if (existingSamePhone) {
+            if (existingSamePhone.status === "pending") {
+              const statusArea = document.getElementById("branchPendingStatusArea");
+              if (statusArea) {
+                statusArea.innerHTML = `
+                  <div class="branch-pending-notice-box">
+                    <span class="notice-big-title">⏳ TÀI KHOẢN ĐÃ ĐĂNG KÝ TRƯỚC ĐÓ</span>
+                    <span class="notice-big-body">MỤC NÀY ĐANG ĐỢI ADMIN TRÀ QUANG KIÊN PHÊ DUYỆT.</span>
+                  </div>
+                `;
+              }
+              showBigPendingApprovalPopup(existingSamePhone.fullName, branch, existingSamePhone.roleTitle);
+              return;
+            } else {
+              alert("Số điện thoại này đã được đăng ký và phê duyệt cho " + branch + ". Vui lòng chuyển sang tab 'Đăng nhập Điều hành Chi'!");
+              switchBranchAuthSubMode("login");
+              return;
+            }
+          }
+
+          const now = new Date();
+          const createdAt = now.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) + " " + now.toLocaleDateString("vi-VN");
+          const newRep = {
+            id: Date.now(),
+            branch,
+            roleTitle,
+            fullName,
+            phone,
+            password,
+            status: "pending",
+            createdAt,
+            approvedAt: ""
+          };
+
+          accountsConfig.branchReps.push(newRep);
+          persistLocalState();
+          syncToSupabaseIfConfigured(false);
+          addSystemLog("edit", `${fullName} (${phone})`, `Đăng ký tài khoản đại diện ${branch} (${roleTitle}) — Chờ Admin Trà Quang Kiên phê duyệt`);
+
+          const statusArea = document.getElementById("branchPendingStatusArea");
+          if (statusArea) {
+            statusArea.innerHTML = `
+              <div class="branch-pending-notice-box">
+                <span class="notice-big-title">⏳ ĐĂNG KÝ THÀNH CÔNG!</span>
+                <span class="notice-big-body">MỤC NÀY ĐANG ĐỢI ADMIN TRÀ QUANG KIÊN PHÊ DUYỆT.</span>
+              </div>
+            `;
+          }
+          document.getElementById("regBranchFullName").value = "";
+          document.getElementById("regBranchPhone").value = "";
+          document.getElementById("regBranchPw").value = "";
+
+          showBigPendingApprovalPopup(fullName, branch, roleTitle);
           return;
+        } else {
+          const branch = document.getElementById("loginBranchSelect").value;
+          const phone = document.getElementById("loginBranchPhone").value.replace(/\s+/g, "").trim();
+          const pw = document.getElementById("loginBranchPw").value;
+
+          const matchedRep = (accountsConfig.branchReps || []).find(
+            r => r.branch === branch && (r.phone || "").replace(/\s+/g, "") === phone
+          );
+
+          if (!matchedRep) {
+            alert(`Không tìm thấy tài khoản đại diện nào của ${branch} với số điện thoại này.
+
+Nếu bạn là người đại diện mới được bình chọn của ${branch}, hãy bấm sang mục "📝 Đăng ký Đại diện Chi" để đăng ký!`);
+            return;
+          }
+
+          if (matchedRep.password !== pw) {
+            alert("Mật khẩu không chính xác! Vui lòng kiểm tra lại.");
+            return;
+          }
+
+          if (matchedRep.status === "pending") {
+            const statusArea = document.getElementById("branchPendingStatusArea");
+            if (statusArea) {
+              statusArea.innerHTML = `
+                <div class="branch-pending-notice-box">
+                  <span class="notice-big-title">⏳ CHƯA THỂ ĐĂNG NHẬP</span>
+                  <span class="notice-big-body">MỤC NÀY ĐANG ĐỢI ADMIN TRÀ QUANG KIÊN PHÊ DUYỆT.</span>
+                </div>
+              `;
+            }
+            showBigPendingApprovalPopup(matchedRep.fullName, branch, matchedRep.roleTitle);
+            return;
+          }
+
+          currentSession = {
+            role: "branch",
+            displayName: matchedRep.fullName,
+            roleLabel: `${matchedRep.roleTitle} (${branch})`,
+            branch: branch,
+            repId: matchedRep.id,
+            phone: matchedRep.phone
+          };
         }
-        currentSession = {
-          role: "branch",
-          displayName: acc.leaderName,
-          roleLabel: `Trưởng ${branch}`,
-          branch: branch
-        };
       } else {
         const pw = document.getElementById("loginAdminPw").value;
         if (pw !== accountsConfig.admin.password) {
@@ -3868,7 +4177,6 @@
       addSystemLog("login", `${currentSession.displayName} (${currentSession.roleLabel})`, "Đăng nhập hệ thống");
       showToast(`👋 Xin chào ${currentSession.displayName} (${currentSession.roleLabel})`);
     }
-
     function loginAsGuest() {
       currentSession = {
         role: "guest",
@@ -3893,6 +4201,9 @@
       const mRole = document.getElementById("mobileUserRoleLabel");
       const mAdminBtn = document.getElementById("mDrawerAdminBtn");
 
+      const pendingRepsCount = getPendingBranchReps().length;
+      const adminBtnText = pendingRepsCount > 0 ? `⚙️ Quản trị (${pendingRepsCount})` : `⚙️ Quản trị`;
+
       if (!currentSession) {
         label.textContent = "Đăng nhập";
         adminBtn.style.display = "none";
@@ -3906,13 +4217,16 @@
         ? currentSession.displayName
         : `${currentSession.displayName} • ${currentSession.roleLabel}`;
       const isAdmin = currentSession.role === "admin";
+      adminBtn.textContent = adminBtnText;
       adminBtn.style.display = isAdmin ? "inline-block" : "none";
       if (mName) mName.textContent = `👤 ${currentSession.displayName}`;
       if (mRole) mRole.textContent = `Vai trò: ${currentSession.roleLabel}${currentSession.branch ? " (" + currentSession.branch + ")" : ""}`;
-      if (mAdminBtn) mAdminBtn.style.display = isAdmin ? "flex" : "none";
+      if (mAdminBtn) {
+        mAdminBtn.textContent = adminBtnText;
+        mAdminBtn.style.display = isAdmin ? "flex" : "none";
+      }
       updateTreeApprovalBadge();
     }
-
     function toggleMobileMenu() {
       const drawer = document.getElementById("mobileNavDrawer");
       const backdrop = document.getElementById("mobileDrawerBackdrop");
@@ -3984,44 +4298,124 @@
       const container = document.getElementById("adminTabContent");
 
       if (tab === "accounts") {
-        const branchRows = Object.entries(accountsConfig.branches).map(([bName, info], i) => `
-          <div class="form-grid" style="background:#faf6ee; padding:10px; border-radius:8px; border:1px solid #e6d8c3; margin-bottom:8px;">
-            <div class="form-group">
-              <label>Trưởng ${bName}</label>
-              <input type="text" class="form-control" id="admBranchLeader-${i}" value="${info.leaderName}" />
+        const pendingReps = getPendingBranchReps();
+        const pendingSectionHTML = pendingReps.length > 0 ? `
+          <div style="background:#fff5f5; border:2px solid #dc2626; border-radius:10px; padding:11px 12px; margin-bottom:14px;">
+            <div style="font-weight:800; color:#991b1b; font-size:13.5px; margin-bottom:8px;">
+              ⏳ Yêu cầu đăng ký Đại diện Chi đang đợi Admin ${escapeHtmlSafe(accountsConfig.admin.username)} phê duyệt (${pendingReps.length})
             </div>
-            <div class="form-group">
-              <label>Mật khẩu ${bName}</label>
-              <div class="pw-input-wrap">
-                <input type="password" class="form-control" id="admBranchPw-${i}" value="${info.password}" />
-                <button type="button" class="pw-eye-btn" onclick="togglePasswordVisibility('admBranchPw-${i}', this)">👁️</button>
-              </div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              ${pendingReps.map(rep => `
+                <div style="background:#fff; border:1px solid #fca5a5; border-radius:8px; padding:9px 11px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <div>
+                    <div style="font-weight:800; font-size:13.5px; color:var(--text-dark);">
+                      ${escapeHtmlSafe(rep.fullName)} — <span class="rep-role-pill">${escapeHtmlSafe(rep.branch)} • ${escapeHtmlSafe(rep.roleTitle)}</span>
+                    </div>
+                    <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">
+                      📞 SĐT: <strong>${escapeHtmlSafe(rep.phone)}</strong> • Gửi lúc: ${escapeHtmlSafe(rep.createdAt || "")}
+                    </div>
+                  </div>
+                  <div style="display:flex; gap:6px;">
+                    <button type="button" class="btn-approve-ev" onclick="approveBranchRep(${rep.id})">✅ Phê duyệt</button>
+                    <button type="button" class="btn-danger" style="padding:5px 9px; font-size:11.5px;" onclick="rejectBranchRep(${rep.id})">❌ Từ chối</button>
+                  </div>
+                </div>
+              `).join("")}
             </div>
           </div>
-        `).join("");
+        ` : `
+          <div style="background:#faf6ee; border:1px dashed #d8c7ab; border-radius:8px; padding:8px 11px; margin-bottom:12px; font-size:12px; color:var(--text-muted);">
+            ✅ Hiện không có yêu cầu đăng ký tài khoản Đại diện Chi nào đang chờ phê duyệt.
+          </div>
+        `;
+
+        const allBranches = getAvailableBranchesList();
+        const branchBlocksHTML = allBranches.map(bName => {
+          const reps = getApprovedRepsByBranch(bName);
+          const repCards = reps.length === 0
+            ? `<div style="font-size:12px; color:var(--text-muted); padding:6px 2px;">Chưa có đại diện nào được duyệt (Còn trống ${MAX_REPS_PER_BRANCH}/${MAX_REPS_PER_BRANCH} vị trí).</div>`
+            : reps.map(rep => `
+                <div style="background:#fff; border:1px solid #e2d4bc; border-radius:8px; padding:8px 10px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <div>
+                    <div style="font-weight:700; font-size:13px; color:var(--text-dark);">
+                      ${escapeHtmlSafe(rep.fullName)} <span class="rep-role-pill">${escapeHtmlSafe(rep.roleTitle)}</span>
+                    </div>
+                    <div style="font-size:11.5px; color:var(--text-muted);">
+                      📞 SĐT: <strong>${escapeHtmlSafe(rep.phone)}</strong> • Mật khẩu: <code>${escapeHtmlSafe(rep.password)}</code>
+                    </div>
+                  </div>
+                  <button type="button" class="btn-danger" style="padding:4px 9px; font-size:11px;" onclick="removeApprovedBranchRep(${rep.id})" title="Gỡ quyền đại diện khi thay đổi nhân sự">🗑️ Gỡ quyền</button>
+                </div>
+              `).join("");
+
+          return `
+            <div style="background:#faf6ee; padding:10px 12px; border-radius:9px; border:1px solid #e6d8c3; margin-bottom:10px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <strong style="color:var(--primary-red); font-size:13px;">🏮 ${escapeHtmlSafe(bName)} (${reps.length}/${MAX_REPS_PER_BRANCH} đại diện điều hành)</strong>
+              </div>
+              ${repCards}
+            </div>
+          `;
+        }).join("");
 
         container.innerHTML = `
-          <form onsubmit="saveAdminPasswords(event)">
+          ${pendingSectionHTML}
+
+          <form onsubmit="saveAdminPasswords(event)" style="margin-bottom:14px;">
             <div style="font-weight:700; color:var(--primary-red); margin-bottom:6px;">1. Tài khoản Admin Tổng</div>
-            <div class="form-grid" style="background:#fdf3d7; padding:10px; border-radius:8px; border:1px solid var(--primary-gold); margin-bottom:12px;">
+            <div class="form-grid" style="background:#fdf3d7; padding:10px; border-radius:8px; border:1px solid var(--primary-gold); margin-bottom:8px;">
               <div class="form-group">
                 <label>Tên Admin Tổng</label>
-                <input type="text" class="form-control" id="admRootName" value="${accountsConfig.admin.username}" required />
+                <input type="text" class="form-control" id="admRootName" value="${escapeHtmlSafe(accountsConfig.admin.username)}" required />
               </div>
               <div class="form-group">
                 <label>Mật khẩu Admin Tổng</label>
                 <div class="pw-input-wrap">
-                  <input type="password" class="form-control" id="admRootPw" value="${accountsConfig.admin.password}" required />
+                  <input type="password" class="form-control" id="admRootPw" value="${escapeHtmlSafe(accountsConfig.admin.password)}" required />
                   <button type="button" class="pw-eye-btn" onclick="togglePasswordVisibility('admRootPw', this)">👁️</button>
                 </div>
               </div>
             </div>
+            <div class="form-actions" style="margin-top:6px;">
+              <button type="submit" class="btn-save">💾 Lưu tài khoản Admin</button>
+            </div>
+          </form>
 
-            <div style="font-weight:700; color:var(--primary-red); margin-bottom:6px;">2. Cấp & Khôi phục Mật khẩu Trưởng các Chi</div>
-            ${branchRows}
+          <div style="font-weight:700; color:var(--primary-red); margin-bottom:6px;">
+            2. Ban điều hành các Chi (Tối đa ${MAX_REPS_PER_BRANCH} người/Chi • Quyền hạn như Trưởng chi)
+          </div>
+          ${branchBlocksHTML}
 
-            <div class="form-actions">
-              <button type="submit" class="btn-save">💾 Lưu cấu hình mật khẩu</button>
+          <form onsubmit="adminAddBranchRepDirect(event)" style="background:#fffdf8; border:1.5px dashed var(--primary-gold); border-radius:9px; padding:10px 12px; margin-top:8px;">
+            <div style="font-weight:700; font-size:12.5px; color:var(--primary-red); margin-bottom:8px;">➕ Admin cấp trực tiếp tài khoản Đại diện Chi</div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Chọn Chi *</label>
+                <select class="form-control" id="admNewRepBranch">
+                  ${allBranches.map(b => `<option value="${escapeHtmlSafe(b)}">${escapeHtmlSafe(b)}</option>`).join("")}
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Vai trò *</label>
+                <select class="form-control" id="admNewRepRole">
+                  ${BRANCH_REP_ROLES.map(r => `<option value="${escapeHtmlSafe(r)}">${escapeHtmlSafe(r)}</option>`).join("")}
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Họ và tên *</label>
+                <input type="text" class="form-control" id="admNewRepName" placeholder="Họ tên đại diện..." required />
+              </div>
+              <div class="form-group">
+                <label>Số điện thoại *</label>
+                <input type="tel" class="form-control" id="admNewRepPhone" placeholder="SĐT đăng nhập..." required />
+              </div>
+              <div class="form-group full">
+                <label>Mật khẩu *</label>
+                <input type="text" class="form-control" id="admNewRepPw" placeholder="Nhập mật khẩu..." required />
+              </div>
+            </div>
+            <div class="form-actions" style="margin-top:8px;">
+              <button type="submit" class="btn-save">✅ Thêm & Kích hoạt ngay</button>
             </div>
           </form>
         `;
@@ -4087,21 +4481,98 @@
       }
     }
 
+    function approveBranchRep(repId) {
+      if (!currentSession || currentSession.role !== "admin") return;
+      const rep = (accountsConfig.branchReps || []).find(r => r.id === repId);
+      if (!rep) return;
+
+      const approvedInBranch = getApprovedRepsByBranch(rep.branch);
+      if (approvedInBranch.length >= MAX_REPS_PER_BRANCH) {
+        alert(`${rep.branch} đã đủ tối đa ${MAX_REPS_PER_BRANCH} người đại diện. Vui lòng gỡ bớt 1 người cũ trước khi phê duyệt thêm!`);
+        return;
+      }
+
+      rep.status = "approved";
+      rep.approvedAt = new Date().toLocaleDateString("vi-VN");
+      persistLocalState();
+      applySessionUI();
+      addSystemLog("edit", currentSession.displayName, `Phê duyệt đại diện ${rep.branch}: ${rep.fullName} (${rep.roleTitle})`);
+      renderAdminTab("accounts");
+      showToast(`✅ Đã phê duyệt ${rep.fullName} làm ${rep.roleTitle} (${rep.branch})!`);
+    }
+
+    function rejectBranchRep(repId) {
+      if (!currentSession || currentSession.role !== "admin") return;
+      const rep = (accountsConfig.branchReps || []).find(r => r.id === repId);
+      if (!rep) return;
+      if (!confirm(`Từ chối và xóa yêu cầu đăng ký của "${rep.fullName}" (${rep.branch})?`)) return;
+
+      accountsConfig.branchReps = accountsConfig.branchReps.filter(r => r.id !== repId);
+      persistLocalState();
+      applySessionUI();
+      addSystemLog("edit", currentSession.displayName, `Từ chối đăng ký đại diện ${rep.branch}: ${rep.fullName}`);
+      renderAdminTab("accounts");
+      showToast(`❌ Đã từ chối đăng ký của ${rep.fullName}.`);
+    }
+
+    function removeApprovedBranchRep(repId) {
+      if (!currentSession || currentSession.role !== "admin") return;
+      const rep = (accountsConfig.branchReps || []).find(r => r.id === repId);
+      if (!rep) return;
+      if (!confirm(`Gỡ quyền điều hành ${rep.branch} của "${rep.fullName}"?`)) return;
+
+      accountsConfig.branchReps = accountsConfig.branchReps.filter(r => r.id !== repId);
+      persistLocalState();
+      applySessionUI();
+      addSystemLog("edit", currentSession.displayName, `Gỡ quyền đại diện ${rep.branch}: ${rep.fullName}`);
+      renderAdminTab("accounts");
+      showToast(`🗑️ Đã gỡ quyền đại diện của ${rep.fullName}.`);
+    }
+
+    function adminAddBranchRepDirect(e) {
+      e.preventDefault();
+      if (!currentSession || currentSession.role !== "admin") return;
+      const branch = document.getElementById("admNewRepBranch").value;
+      const roleTitle = document.getElementById("admNewRepRole").value;
+      const fullName = document.getElementById("admNewRepName").value.trim();
+      const phone = document.getElementById("admNewRepPhone").value.replace(/\s+/g, "").trim();
+      const password = document.getElementById("admNewRepPw").value;
+
+      const approvedInBranch = getApprovedRepsByBranch(branch);
+      if (approvedInBranch.length >= MAX_REPS_PER_BRANCH) {
+        alert(`${branch} đã đủ tối đa ${MAX_REPS_PER_BRANCH} người đại diện. Hãy gỡ bớt 1 người cũ trước khi thêm mới.`);
+        return;
+      }
+
+      accountsConfig.branchReps.push({
+        id: Date.now(),
+        branch,
+        roleTitle,
+        fullName,
+        phone,
+        password,
+        status: "approved",
+        createdAt: new Date().toLocaleDateString("vi-VN"),
+        approvedAt: new Date().toLocaleDateString("vi-VN")
+      });
+
+      persistLocalState();
+      applySessionUI();
+      addSystemLog("edit", currentSession.displayName, `Cấp trực tiếp đại diện ${branch}: ${fullName} (${roleTitle})`);
+      renderAdminTab("accounts");
+      showToast(`✅ Đã thêm ${fullName} (${roleTitle} - ${branch})!`);
+    }
+
     function saveAdminPasswords(e) {
       e.preventDefault();
       accountsConfig.admin.username = document.getElementById("admRootName").value.trim();
       accountsConfig.admin.password = document.getElementById("admRootPw").value;
 
-      Object.keys(accountsConfig.branches).forEach((bName, i) => {
-        accountsConfig.branches[bName].leaderName = document.getElementById(`admBranchLeader-${i}`).value.trim();
-        accountsConfig.branches[bName].password = document.getElementById(`admBranchPw-${i}`).value;
-      });
-
       persistLocalState();
-      addSystemLog("edit", currentSession.displayName, "Cập nhật mật khẩu quản trị / Trưởng Chi");
-      showToast("✅ Đã lưu cấu hình tài khoản & mật khẩu!");
+      applySessionUI();
+      addSystemLog("edit", currentSession.displayName, "Cập nhật thông tin tài khoản Admin Tổng");
+      showToast("✅ Đã lưu cấu hình tài khoản Admin Tổng!");
     }
-
     function clearSystemLogs() {
       if (!confirm("Xóa toàn bộ nhật ký hệ thống?")) return;
       systemLogs = [];
@@ -4198,7 +4669,8 @@
           }
           delete clonedAcc._clanEvents;
           delete clonedAcc._pendingTreeEdits;
-          accountsConfig = clonedAcc;
+          accountsConfig = normalizeAccountsStructure(clonedAcc);
+          applySessionUI();
         }
         if (Array.isArray(data.events_json)) {
           clanEvents = data.events_json;
