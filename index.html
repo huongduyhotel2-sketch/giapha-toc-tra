@@ -511,17 +511,17 @@
       margin-bottom: 0;
     }
 
-    /* Thanh lọc tổng quan nổi phía trên cây */
+    /* Thanh lọc tổng quan nổi phía trên cây & Menu đa cấp (Nested Droplist) */
     .tree-overview-bar {
       position: absolute;
       top: 12px;
       left: 12px;
-      z-index: 84;
+      z-index: 86;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 6px;
-      background: rgba(255, 255, 255, 0.95);
+      background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(4px);
       border: 1px solid #dfd2bc;
       border-radius: 10px;
@@ -530,20 +530,8 @@
       max-width: calc(100vw - 190px);
     }
 
-    .tree-overview-select {
-      padding: 5px 8px;
-      border-radius: 7px;
-      border: 1px solid #d5c5ab;
-      background: #fdfbf7;
-      color: var(--text-dark);
-      font-size: 12px;
-      font-weight: 600;
-      outline: none;
-      cursor: pointer;
-    }
-
     .tree-overview-pill {
-      padding: 5px 9px;
+      padding: 5px 10px;
       border-radius: 7px;
       border: 1px solid #d5c5ab;
       background: #faf6ee;
@@ -553,9 +541,15 @@
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
       white-space: nowrap;
       transition: all 0.15s;
+      user-select: none;
+    }
+
+    .tree-overview-pill:hover {
+      background: var(--gold-light);
+      border-color: var(--primary-gold);
     }
 
     .tree-overview-pill.active {
@@ -575,6 +569,100 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+    }
+
+    .nested-nav-wrap {
+      position: relative;
+      display: inline-block;
+    }
+
+    .nested-nav-panel {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      display: none;
+      align-items: flex-start;
+      gap: 4px;
+      z-index: 260;
+    }
+
+    .nested-nav-panel.open {
+      display: flex;
+      flex-wrap: wrap;
+    }
+
+    .nested-col {
+      background: #fffdf9;
+      border: 1.5px solid var(--primary-gold);
+      border-radius: 10px;
+      box-shadow: var(--shadow-md);
+      min-width: 178px;
+      max-width: 245px;
+      max-height: 62vh;
+      overflow-y: auto;
+      padding: 5px;
+    }
+
+    .nested-col-header {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 4px 8px 5px 8px;
+      border-bottom: 1px solid #eee4d2;
+      margin-bottom: 4px;
+      letter-spacing: 0.3px;
+    }
+
+    .nested-item {
+      padding: 7px 9px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-dark);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: background 0.14s;
+      user-select: none;
+    }
+
+    .nested-item:hover {
+      background: var(--gold-light);
+    }
+
+    .nested-item.active {
+      background: #fdf2d4;
+      color: var(--primary-red);
+      font-weight: 800;
+      border: 1px solid #e6c67c;
+    }
+
+    .nested-item-sub {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .nested-person-male {
+      color: #b91c1c !important;
+      font-weight: 700;
+    }
+
+    .nested-person-female {
+      color: #1d4ed8 !important;
+      font-weight: 700;
+    }
+
+    .nested-hint-bar {
+      font-size: 10px;
+      color: var(--text-muted);
+      padding: 4px 8px 2px 8px;
+      border-top: 1px dashed #e6d8c3;
+      margin-top: 4px;
+      line-height: 1.35;
     }
 
     /* Minimap điều hướng góc phải trên */
@@ -2907,16 +2995,16 @@
   <section class="view-section active" id="sectionTree">
     <div id="treePendingBannerContainer"></div>
 
-    <!-- Thanh điều khiển tổng quan: Lọc theo Chi, Chế độ Thẻ gọn, Mạch trực hệ -->
+    <!-- Thanh điều khiển tổng quan: Menu đa cấp Tất cả các Chi & Thẻ gọn -->
     <div class="tree-overview-bar" id="treeOverviewBar">
-      <select class="tree-overview-select" id="treeBranchSelect" onchange="onTreeBranchFilterChange(this.value)" title="Lọc hiển thị riêng từng Chi">
-        <option value="all">🌳 Tất cả các Chi</option>
-      </select>
-      <button type="button" class="tree-overview-pill" id="pillCompactMode" onclick="toggleCompactTreeMode()" title="Thu gọn kích thước thẻ để nhìn bao quát">
+      <div class="nested-nav-wrap" id="nestedNavWrap">
+        <button type="button" class="tree-overview-pill" id="btnAllBranchesDropdown" onclick="toggleNestedBranchMenu(event)" title="Mở danh mục đa cấp: Tất cả các Chi ➔ Chi ➔ Đời ➔ Đại diện">
+          🌳 <span id="allBranchesBtnLabel">Tất cả các Chi</span> ▾
+        </button>
+        <div class="nested-nav-panel" id="nestedNavPanel" onclick="event.stopPropagation()"></div>
+      </div>
+      <button type="button" class="tree-overview-pill" id="pillCompactMode" onclick="toggleCompactTreeMode()" ondblclick="activateCompactRecent4Gen(event)" title="Bấm: bật/tắt Thẻ gọn • Nhấp đúp: hiện sơ đồ rút gọn 4 đời gần nhất + số hậu duệ (+xx)">
         🗜️ Thẻ gọn
-      </button>
-      <button type="button" class="tree-overview-pill" id="pillMyLineage" onclick="toggleMyLineageFilter()" title="Chỉ hiện mạch huyết thống từ Thủy Tổ đến nhánh của tôi">
-        🧬 Nhánh của tôi
       </button>
       <span id="activeLineageTag" style="display:none;"></span>
     </div>
@@ -3518,10 +3606,50 @@
       }
     }
 
-    // Đồng bộ toàn bộ giao diện (Cây phả hệ trang chủ, Danh bạ, Bản đồ, Lịch giỗ) & Lưu trữ Cloud
-    function syncAllClanData(logActionText = "") {
+    // Lưu giữ & khôi phục chính xác tọa độ khung nhìn (pan + zoom + vị trí thẻ đang chọn trên màn hình)
+    function captureTreeAnchorPosition(anchorMemberId = null) {
+      if (typeof panzoomInstance === "undefined" || !viewport) return null;
+      const scale = panzoomInstance.getScale();
+      const pan = panzoomInstance.getPan();
+      let anchorScreenX = null;
+      let anchorScreenY = null;
+      if (anchorMemberId !== null) {
+        const card = document.getElementById(`card-${anchorMemberId}`);
+        if (card && card.offsetParent !== null) {
+          const rect = card.getBoundingClientRect();
+          anchorScreenX = rect.left + rect.width / 2;
+          anchorScreenY = rect.top + rect.height / 2;
+        }
+      }
+      return { scale, panX: pan.x, panY: pan.y, anchorMemberId, anchorScreenX, anchorScreenY };
+    }
+
+    function restoreTreeAnchorPosition(snapshot) {
+      if (!snapshot || typeof panzoomInstance === "undefined") return;
+      panzoomInstance.zoom(snapshot.scale, { animate: false });
+      panzoomInstance.pan(snapshot.panX, snapshot.panY, { animate: false });
+
+      if (snapshot.anchorMemberId !== null && snapshot.anchorScreenX !== null && snapshot.anchorScreenY !== null) {
+        const card = document.getElementById(`card-${snapshot.anchorMemberId}`);
+        if (card && card.offsetParent !== null) {
+          const rect = card.getBoundingClientRect();
+          const curCenterX = rect.left + rect.width / 2;
+          const curCenterY = rect.top + rect.height / 2;
+          const dx = (snapshot.anchorScreenX - curCenterX) / snapshot.scale;
+          const dy = (snapshot.anchorScreenY - curCenterY) / snapshot.scale;
+          const curPan = panzoomInstance.getPan();
+          panzoomInstance.pan(curPan.x + dx, curPan.y + dy, { animate: false });
+        }
+      }
+      scheduleMinimapDraw();
+    }
+
+    // Đồng bộ toàn bộ giao diện (Cây phả hệ trang chủ, Danh bạ, Bản đồ, Lịch giỗ) & Lưu trữ Cloud mà KHÔNG làm nhảy/thu nhỏ màn hình
+    function syncAllClanData(logActionText = "", anchorMemberId = null) {
+      const snap = captureTreeAnchorPosition(anchorMemberId);
       persistLocalState();
       renderTree(membersData);
+      restoreTreeAnchorPosition(snap);
       renderDirectory();
       if (clanMapInstance) renderClanMapMarkers();
       if (typeof renderAnniversaryTable === "function") renderAnniversaryTable();
@@ -4153,12 +4281,20 @@
     }
 
     /**
-     * 1. VẼ SƠ ĐỒ CÂY PHẢ HỆ & CÁC CHẾ ĐỘ XEM TỔNG QUAN
+     * 1. VẼ SƠ ĐỒ CÂY PHẢ HỆ & CÁC CHẾ ĐỘ XEM TỔNG QUAN + MENU ĐA CẤP (NESTED DROPLIST)
      */
     let treeBranchFilter = "all";
     let treeLineageRootId = null;
     let isCompactTreeMode = false;
     let manualCompactOverride = null;
+
+    // Trạng thái Menu đa cấp (Tất cả các Chi -> Thẻ gọn / Thẻ chi tiết -> Chi -> Đời -> Danh sách đại diện)
+    let nestedMenuState = {
+      open: false,
+      mode: "detail",       // 'compact' | 'detail'
+      selectedBranch: null, // VD: 'Chi 1', 'Chi 2'
+      selectedGen: null     // VD: 1..6
+    };
 
     function countSubtreeNodes(node) {
       if (!node || !node.children || node.children.length === 0) return 0;
@@ -4207,16 +4343,15 @@
     }
 
     function syncTreeOverviewControlsUI() {
-      const sel = document.getElementById("treeBranchSelect");
-      if (sel) {
-        const branches = Array.from(new Set(membersData.map(m => m.branch).filter(b => b && b !== "Gốc")));
-        sel.innerHTML = `<option value="all">🌳 Tất cả các Chi (${membersData.length})</option>` +
-          branches.map(b => {
-            const cnt = membersData.filter(m => m.branch === b).length;
-            return `<option value="${b}">${b} (${cnt})</option>`;
-          }).join("");
-        sel.value = treeLineageRootId !== null ? "all" : (branches.includes(treeBranchFilter) ? treeBranchFilter : "all");
-        sel.disabled = treeLineageRootId !== null;
+      const btnLabel = document.getElementById("allBranchesBtnLabel");
+      const btnAllBranches = document.getElementById("btnAllBranchesDropdown");
+      if (btnLabel) {
+        btnLabel.textContent = treeBranchFilter === "all"
+          ? `Tất cả các Chi (${membersData.length})`
+          : `${treeBranchFilter} (${membersData.filter(m => m.branch === treeBranchFilter).length})`;
+      }
+      if (btnAllBranches) {
+        btnAllBranches.classList.toggle("active", nestedMenuState.open || treeBranchFilter !== "all");
       }
 
       const treeRootEl = document.getElementById("treeRoot");
@@ -4227,9 +4362,7 @@
       const topCompactBtn = document.getElementById("btnToggleCompact");
       if (topCompactBtn) topCompactBtn.style.background = isCompactTreeMode ? "rgba(197, 155, 39, 0.45)" : "";
 
-      const pillLineage = document.getElementById("pillMyLineage");
       const lineageTag = document.getElementById("activeLineageTag");
-      if (pillLineage) pillLineage.classList.toggle("active", treeLineageRootId !== null);
       if (lineageTag) {
         if (treeLineageRootId !== null) {
           const target = membersData.find(m => m.id === treeLineageRootId);
@@ -4240,6 +4373,280 @@
           lineageTag.innerHTML = "";
         }
       }
+    }
+
+    function toggleNestedBranchMenu(event) {
+      if (event) event.stopPropagation();
+      nestedMenuState.open = !nestedMenuState.open;
+      if (nestedMenuState.open) {
+        renderNestedBranchMenu();
+      } else {
+        closeNestedBranchMenu();
+      }
+      syncTreeOverviewControlsUI();
+    }
+
+    function closeNestedBranchMenu() {
+      nestedMenuState.open = false;
+      const panel = document.getElementById("nestedNavPanel");
+      if (panel) panel.classList.remove("open");
+      syncTreeOverviewControlsUI();
+    }
+
+    document.addEventListener("click", (e) => {
+      const wrap = document.getElementById("nestedNavWrap");
+      if (nestedMenuState.open && wrap && !wrap.contains(e.target)) {
+        closeNestedBranchMenu();
+      }
+    });
+
+    // Sắp xếp danh sách đại diện theo thứ bậc từ cao đến thấp (Trưởng -> Thứ, sort_order tăng dần)
+    function getBranchGenerationMembersSorted(branchName, genNum) {
+      const parentOrderMap = new Map();
+      membersData.forEach(m => {
+        parentOrderMap.set(m.id, m.sort_order ?? m.id);
+      });
+
+      const list = membersData.filter(m => {
+        if (m.generation !== genNum) return false;
+        if (branchName === "all") return true;
+        // Nếu là Đời 1 (Thủy Tổ) thì luôn thuộc gốc của mọi Chi
+        if (genNum === 1 && (m.is_ancestor || m.parent_id === null)) return true;
+        return m.branch === branchName;
+      });
+
+      return list.sort((a, b) => {
+        // Ưu tiên Trưởng Chi / Trưởng tộc lên đầu
+        const aHead = (a.is_ancestor || a.is_branch_head || /trưởng/i.test(a.role || "")) ? 0 : 1;
+        const bHead = (b.is_ancestor || b.is_branch_head || /trưởng/i.test(b.role || "")) ? 0 : 1;
+        if (aHead !== bHead) return aHead - bHead;
+
+        // Tiếp theo theo thứ tự nhánh cha và thứ tự anh chị em (sort_order)
+        const pA = a.parent_id ? (parentOrderMap.get(a.parent_id) ?? 999) : 0;
+        const pB = b.parent_id ? (parentOrderMap.get(b.parent_id) ?? 999) : 0;
+        if (pA !== pB) return pA - pB;
+
+        return (a.sort_order ?? a.id) - (b.sort_order ?? b.id);
+      });
+    }
+
+    function renderNestedBranchMenu() {
+      const panel = document.getElementById("nestedNavPanel");
+      if (!panel) return;
+
+      const branches = Array.from(new Set(membersData.map(m => m.branch).filter(b => b && b !== "Gốc")));
+      if (branches.length > 0 && (!nestedMenuState.selectedBranch || !branches.includes(nestedMenuState.selectedBranch))) {
+        nestedMenuState.selectedBranch = branches[0];
+      }
+
+      // Cột 1: Thẻ gọn / Thẻ chi tiết + Toàn bộ họ
+      let col1HTML = `
+        <div class="nested-col">
+          <div class="nested-col-header">Chế độ & Phạm vi</div>
+          <div class="nested-item ${treeBranchFilter === 'all' && !isCompactTreeMode ? 'active' : ''}"
+               onclick="selectAllBranchesFullView()"
+               ondblclick="selectAllBranchesFullView()">
+            <span>🌳 Toàn bộ các Chi</span>
+            <span class="nested-item-sub">${membersData.length}</span>
+          </div>
+          <div class="nested-item ${nestedMenuState.mode === 'compact' ? 'active' : ''}"
+               onclick="nestedMenuState.mode='compact'; renderNestedBranchMenu();"
+               ondblclick="activateCompactRecent4Gen(event)">
+            <span>🗜️ Thẻ gọn (4 đời gần nhất)</span>
+            <span>▸</span>
+          </div>
+          <div class="nested-item ${nestedMenuState.mode === 'detail' ? 'active' : ''}"
+               onclick="nestedMenuState.mode='detail'; renderNestedBranchMenu();"
+               ondblclick="nestedMenuState.mode='detail'; renderNestedBranchMenu();">
+            <span>📑 Thẻ chi tiết (Theo Chi/Đời)</span>
+            <span>▸</span>
+          </div>
+          <div class="nested-hint-bar">💡 Nhấp đúp mục để bung/chọn nhanh</div>
+        </div>
+      `;
+
+      // Cột 2: Nếu chọn "Thẻ gọn" -> Bảng giải thích + nút mở ngay 4 đời gần nhất
+      // Nếu chọn "Thẻ chi tiết" -> Danh sách Chi 1, Chi 2, Chi 3...
+      let col2HTML = "";
+      let col3HTML = "";
+      let col4HTML = "";
+
+      if (nestedMenuState.mode === "compact") {
+        const maxGen = membersData.reduce((mx, m) => Math.max(mx, m.generation || 1), 1);
+        const startGen = Math.max(1, maxGen - 3);
+        col2HTML = `
+          <div class="nested-col" style="min-width:215px;">
+            <div class="nested-col-header">Sơ đồ rút gọn 4 đời gần nhất</div>
+            <div style="padding:6px 8px; font-size:11.5px; color:var(--text-dark); line-height:1.45;">
+              Hiển thị đại diện từ <strong>Đời ${startGen} → Đời ${maxGen}</strong> ở chế độ thẻ thu gọn. Các nhánh sâu hơn hiển thị kèm số lượng hậu duệ <strong>+(xx)</strong> để bấm bung khi cần.
+            </div>
+            <div class="nested-item active" style="justify-content:center; margin-top:4px;"
+                 onclick="activateCompactRecent4Gen(event)"
+                 ondblclick="activateCompactRecent4Gen(event)">
+              <span>⚡ Áp dụng sơ đồ rút gọn ngay</span>
+            </div>
+          </div>
+        `;
+      } else {
+        // Cột 2: Các Chi (Chi 1, Chi 2...)
+        col2HTML = `
+          <div class="nested-col">
+            <div class="nested-col-header">Chọn Chi phái</div>
+            ${branches.map(b => {
+              const cnt = membersData.filter(m => m.branch === b).length;
+              const isSel = nestedMenuState.selectedBranch === b;
+              return `
+                <div class="nested-item ${isSel ? 'active' : ''}"
+                     onclick="nestedMenuState.selectedBranch='${b}'; nestedMenuState.selectedGen=null; renderNestedBranchMenu();"
+                     ondblclick="onDoubleClickBranchItem('${b}')">
+                  <span>🏮 ${b}</span>
+                  <span class="nested-item-sub">${cnt} người ▸</span>
+                </div>
+              `;
+            }).join("")}
+            <div class="nested-hint-bar">Nhấp đúp vào Chi để xem các Đời</div>
+          </div>
+        `;
+
+        // Cột 3: Các Đời hiện có trong Chi được chọn (VD: Đời 1 -> Đời 6)
+        if (nestedMenuState.selectedBranch) {
+          const branchMembers = membersData.filter(m =>
+            m.branch === nestedMenuState.selectedBranch || m.is_ancestor || m.parent_id === null
+          );
+          const maxBranchGen = branchMembers.reduce((mx, m) => Math.max(mx, m.generation || 1), 1);
+          const gens = [];
+          for (let g = 1; g <= maxBranchGen; g++) gens.push(g);
+
+          col3HTML = `
+            <div class="nested-col">
+              <div class="nested-col-header">${nestedMenuState.selectedBranch} • Các Đời (1–${maxBranchGen})</div>
+              ${gens.map(g => {
+                const reps = getBranchGenerationMembersSorted(nestedMenuState.selectedBranch, g);
+                const isSelGen = nestedMenuState.selectedGen === g;
+                return `
+                  <div class="nested-item ${isSelGen ? 'active' : ''}"
+                       onclick="nestedMenuState.selectedGen=${g}; renderNestedBranchMenu();"
+                       ondblclick="nestedMenuState.selectedGen=${g}; renderNestedBranchMenu();">
+                    <span>📌 Đời thứ ${g}</span>
+                    <span class="nested-item-sub">${reps.length} đại diện ▸</span>
+                  </div>
+                `;
+              }).join("")}
+              <div class="nested-hint-bar">Nhấp đúp Đời để hiện danh sách đại diện</div>
+            </div>
+          `;
+        }
+
+        // Cột 4: Danh sách họ tên đại diện cho Đời được chọn (từ cao đến thấp: Trưởng -> Thứ; Nam đỏ, Nữ xanh)
+        if (nestedMenuState.selectedBranch && nestedMenuState.selectedGen !== null) {
+          const reps = getBranchGenerationMembersSorted(nestedMenuState.selectedBranch, nestedMenuState.selectedGen);
+          col4HTML = `
+            <div class="nested-col" style="min-width:215px;">
+              <div class="nested-col-header">${nestedMenuState.selectedBranch} • Đời ${nestedMenuState.selectedGen} (Trưởng → Thứ)</div>
+              ${reps.length === 0
+                ? `<div style="padding:10px 8px; font-size:11.5px; color:var(--text-muted);">Chưa có dữ liệu ở đời này</div>`
+                : reps.map((person, idx) => {
+                    const colorClass = person.gender === "female" ? "nested-person-female" : "nested-person-male";
+                    const roleHint = person.role ? ` • ${person.role}` : "";
+                    return `
+                      <div class="nested-item"
+                           onclick="jumpToRepresentativeOnTree(${person.id})"
+                           ondblclick="jumpToRepresentativeOnTree(${person.id})"
+                           title="Nhấp đúp để trỏ thẳng tới ${person.full_name} trên cây phả hệ">
+                        <span class="${colorClass}">${idx + 1}. ${person.full_name}</span>
+                        <span class="nested-item-sub">${person.gender === "female" ? "Nữ" : "Nam"}${roleHint}</span>
+                      </div>
+                    `;
+                  }).join("")}
+              <div class="nested-hint-bar">🔴 Nam (Đỏ) • 🔵 Nữ (Xanh) • Bấm/nhấp đúp để trỏ tới cây</div>
+            </div>
+          `;
+        }
+      }
+
+      panel.innerHTML = col1HTML + col2HTML + col3HTML + col4HTML;
+      panel.classList.add("open");
+    }
+
+    function selectAllBranchesFullView() {
+      treeBranchFilter = "all";
+      treeLineageRootId = null;
+      isCompactTreeMode = false;
+      manualCompactOverride = false;
+      renderTree(membersData);
+      expandAll();
+      closeNestedBranchMenu();
+      setTimeout(() => {
+        centerOnAncestor(true);
+        scheduleMinimapDraw();
+      }, 60);
+      showToast("🌳 Đang hiển thị toàn bộ các Chi");
+    }
+
+    function onDoubleClickBranchItem(branchName) {
+      nestedMenuState.selectedBranch = branchName;
+      nestedMenuState.selectedGen = 2;
+      renderNestedBranchMenu();
+    }
+
+    function jumpToRepresentativeOnTree(memberId) {
+      const target = membersData.find(m => m.id === memberId);
+      if (!target) return;
+      closeNestedBranchMenu();
+
+      // Chuyển sang chế độ Thẻ chi tiết (đầy đủ) và lọc theo Chi của người đại diện (hoặc giữ toàn cây nếu là Thủy Tổ)
+      isCompactTreeMode = false;
+      manualCompactOverride = false;
+      treeLineageRootId = null;
+      if (target.branch && target.branch !== "Gốc") {
+        treeBranchFilter = target.branch;
+      } else {
+        treeBranchFilter = "all";
+      }
+
+      renderTree(membersData);
+      expandAll();
+      setTimeout(() => {
+        focusMemberOnTree(memberId, false);
+        scheduleMinimapDraw();
+      }, 70);
+      showToast(`🎯 Đã trỏ đến ${target.full_name} (${target.branch} • Đời ${target.generation})`);
+    }
+
+    // Chế độ Thẻ gọn: hiện đại diện của các đời bằng sơ đồ rút gọn trong 4 đời gần nhất, phần còn lại thể hiện bằng con số +(xx)
+    function activateCompactRecent4Gen(event) {
+      if (event) event.stopPropagation();
+      closeNestedBranchMenu();
+
+      treeBranchFilter = "all";
+      treeLineageRootId = null;
+      isCompactTreeMode = true;
+      manualCompactOverride = true;
+
+      renderTree(membersData);
+      expandAll();
+
+      // Tính 4 đời gần nhất (từ maxGen - 3 đến maxGen) và thu gọn tại mốc maxGen để các nhánh sâu hơn hiện +(xx)
+      const maxGen = membersData.reduce((mx, m) => Math.max(mx, m.generation || 1), 1);
+      const visibleCutoffGen = Math.max(4, maxGen);
+
+      document.querySelectorAll(".tree li").forEach(li => {
+        const gen = parseInt(li.getAttribute("data-gen"), 10);
+        const hasSub = li.querySelector(":scope > ul");
+        if (gen >= visibleCutoffGen && hasSub) {
+          li.classList.add("collapsed");
+          const descCount = parseInt(li.getAttribute("data-desc") || "0", 10);
+          const btn = li.querySelector(":scope > .toggle-branch-btn");
+          if (btn) btn.innerHTML = renderToggleBtnInner(true, descCount);
+        }
+      });
+
+      syncTreeOverviewControlsUI();
+      setTimeout(() => {
+        centerOnAncestor(true);
+        scheduleMinimapDraw();
+      }, 70);
+      showToast(`🗜️ Sơ đồ rút gọn 4 đời gần nhất (Đời ${Math.max(1, maxGen - 3)} → Đời ${maxGen}). Bấm +(xx) để bung thêm!`);
     }
 
     function onTreeBranchFilterChange(val) {
@@ -4260,10 +4667,9 @@
       manualCompactOverride = isCompactTreeMode;
       syncTreeOverviewControlsUI();
       setTimeout(() => {
-        centerOnAncestor(false);
         scheduleMinimapDraw();
       }, 60);
-      showToast(isCompactTreeMode ? "🗜️ Đã bật chế độ Thẻ gọn (Bao quát toàn cây)" : "🪪 Đã bật chế độ Thẻ đầy đủ");
+      showToast(isCompactTreeMode ? "🗜️ Đã bật chế độ Thẻ gọn (Nhấp đúp để lọc 4 đời gần nhất)" : "🪪 Đã bật chế độ Thẻ đầy đủ");
     }
 
     function viewMemberLineage(memberId) {
@@ -4283,31 +4689,15 @@
       treeLineageRootId = null;
       renderTree(membersData);
       setTimeout(() => {
-        centerOnAncestor(false);
         scheduleMinimapDraw();
       }, 60);
-    }
-
-    function toggleMyLineageFilter() {
-      if (treeLineageRootId !== null) {
-        clearLineageFilter();
-        return;
-      }
-      if (currentSession && currentSession.memberId) {
-        viewMemberLineage(currentSession.memberId);
-        return;
-      }
-      if (currentSession && currentSession.role === "branch" && currentSession.branch) {
-        onTreeBranchFilterChange(currentSession.branch);
-        showToast(`🏮 Đang lọc riêng nhánh ${currentSession.branch}`);
-        return;
-      }
-      showToast("💡 Bấm vào một thành viên bất kỳ trên cây và chọn '🧬 Xem mạch trực hệ' (hoặc đăng nhập tài khoản Con cháu).");
     }
 
     function resetTreeOverviewFilters() {
       treeBranchFilter = "all";
       treeLineageRootId = null;
+      isCompactTreeMode = false;
+      manualCompactOverride = null;
       renderTree(membersData);
       collapseToGen(2);
     }
@@ -4465,7 +4855,7 @@
 
       if (!applySiblingMoveDirect(memberId, direction)) return;
 
-      syncAllClanData(`Đổi vị trí ${target.full_name} trên cây`);
+      syncAllClanData(`Đổi vị trí ${target.full_name} trên cây`, memberId);
       const card = document.getElementById(`card-${memberId}`);
       if (card) card.classList.add("highlighted");
 
@@ -4818,6 +5208,22 @@
     function zoomOut() { panzoomInstance.zoomOut(); }
 
     function centerOnAncestor(highlight = false) {
+      // Khi người dùng bấm nút "Trọng tâm Ông Tổ" (highlight=true), tự động khôi phục hiển thị gốc để luôn thấy Ông Tổ và các Chi
+      if (highlight) {
+        if (treeBranchFilter !== "all" || treeLineageRootId !== null) {
+          treeBranchFilter = "all";
+          treeLineageRootId = null;
+          renderTree(membersData);
+        }
+        const rootLi = document.querySelector(".tree > ul > li");
+        if (rootLi && rootLi.classList.contains("collapsed")) {
+          rootLi.classList.remove("collapsed");
+          const descCount = parseInt(rootLi.getAttribute("data-desc") || "0", 10);
+          const btn = rootLi.querySelector(":scope > .toggle-branch-btn");
+          if (btn) btn.innerHTML = renderToggleBtnInner(false, descCount);
+        }
+      }
+
       const ancestorCard = document.querySelector(".member-card.ancestor") || document.querySelector(".member-card");
       if (!ancestorCard) return;
 
@@ -4829,9 +5235,10 @@
       const currentPan = panzoomInstance.getPan();
 
       const dx = (vpRect.left + vpRect.width / 2) - (cardRect.left + cardRect.width / 2);
-      const dy = (vpRect.top + 28) - cardRect.top;
+      const dy = (vpRect.top + 56) - cardRect.top;
 
-      panzoomInstance.pan(currentPan.x + dx / targetScale, currentPan.y + dy / targetScale, { animate: highlight });
+      panzoomInstance.pan(currentPan.x + dx / targetScale, currentPan.y + dy / targetScale, { animate: false });
+      scheduleMinimapDraw();
 
       if (highlight) {
         document.querySelectorAll(".member-card.highlighted").forEach(el => el.classList.remove("highlighted"));
@@ -4920,7 +5327,8 @@
       if (!targetCard) return;
       targetCard.classList.add("highlighted");
 
-      panzoomInstance.zoom(1, { animate: false });
+      const targetScale = panzoomInstance.getScale() < 0.75 ? 0.95 : panzoomInstance.getScale();
+      panzoomInstance.zoom(targetScale, { animate: false });
       const vpRect = viewport.getBoundingClientRect();
       const cardRect = targetCard.getBoundingClientRect();
       const currentPan = panzoomInstance.getPan();
@@ -4928,7 +5336,8 @@
       const dx = (vpRect.left + vpRect.width / 2) - (cardRect.left + cardRect.width / 2);
       const dy = (vpRect.top + vpRect.height / 2) - (cardRect.top + cardRect.height / 2);
 
-      panzoomInstance.pan(currentPan.x + dx, currentPan.y + dy, { animate: true });
+      panzoomInstance.pan(currentPan.x + dx / targetScale, currentPan.y + dy / targetScale, { animate: false });
+      scheduleMinimapDraw();
     }
 
     /**
@@ -5141,9 +5550,14 @@
       if (m.address) {
         geocodeAddressForMember(m);
       }
-      syncAllClanData(`Cập nhật thông tin: ${m.full_name}`);
+      syncAllClanData(`Cập nhật thông tin: ${m.full_name}`, id);
       openMemberModal(id);
-      showToast("✅ Đã cập nhật & đồng bộ lên Gia Phả!");
+      const editedCard = document.getElementById(`card-${id}`);
+      if (editedCard) {
+        document.querySelectorAll(".member-card.highlighted").forEach(el => el.classList.remove("highlighted"));
+        editedCard.classList.add("highlighted");
+      }
+      showToast("✅ Đã cập nhật & giữ nguyên vị trí trên Gia Phả!");
     }
 
     /**
@@ -5333,7 +5747,7 @@
       person.spouse = nextSpouse;
       person.notes = nextNotes;
 
-      syncAllClanData(`Thêm Dâu/Rể (${inlawName}) cho ${person.full_name}`);
+      syncAllClanData(`Thêm Dâu/Rể (${inlawName}) cho ${person.full_name}`, baseId);
       openMemberModal(baseId);
       showToast(`💍 Đã thêm & đồng bộ thông tin Dâu/Rể: ${inlawName}`);
     }
@@ -5397,10 +5811,21 @@
       if (newMember.address) {
         geocodeAddressForMember(newMember);
       }
-      syncAllClanData(`Thêm thành viên mới: ${newMember.full_name} (Đời ${newMember.generation})`);
+
+      // Đảm bảo nhánh cha của thành viên mới đang mở để nhìn thấy ngay thành viên vừa thêm mà không đổi mức zoom/tọa độ đang thao tác
+      const parentLi = parentId ? document.getElementById(`node-li-${parentId}`) : null;
+      if (parentLi && parentLi.classList.contains("collapsed")) {
+        parentLi.classList.remove("collapsed");
+      }
+
+      syncAllClanData(`Thêm thành viên mới: ${newMember.full_name} (Đời ${newMember.generation})`, baseId);
       closeModal();
-      focusMemberOnTree(newId);
-      showToast(`✅ Đã thêm & đồng bộ ${newMember.full_name} lên Gia Phả!`);
+
+      document.querySelectorAll(".member-card.highlighted").forEach(el => el.classList.remove("highlighted"));
+      const newCard = document.getElementById(`card-${newId}`);
+      if (newCard) newCard.classList.add("highlighted");
+
+      showToast(`✅ Đã thêm ${newMember.full_name} & giữ nguyên tọa độ thao tác!`);
     }
 
     function deleteMember(id) {
@@ -5413,8 +5838,9 @@
       }
       if (!confirm(`Bạn có chắc muốn xóa "${m.full_name}" khỏi danh sách?`)) return;
 
+      const parentAnchorId = m.parent_id;
       membersData = membersData.filter(item => item.id !== id);
-      syncAllClanData(`Xóa thành viên: ${m.full_name}`);
+      syncAllClanData(`Xóa thành viên: ${m.full_name}`, parentAnchorId);
       closeModal();
       showToast(`🗑️ Đã xóa ${m.full_name} & đồng bộ hệ thống`);
     }
@@ -5469,7 +5895,7 @@
             member.avatar_url = layer1Avatar;
             member.thumb_url = layer2Thumb;
 
-            syncAllClanData(`Cập nhật ảnh chân dung: ${member.full_name}`);
+            syncAllClanData(`Cập nhật ảnh chân dung: ${member.full_name}`, memberId);
             openMemberModal(memberId);
             showToast("📷 Đã cập nhật & đồng bộ ảnh chân dung!");
           }
