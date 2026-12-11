@@ -601,47 +601,24 @@
       border: 1.5px solid var(--primary-gold);
       border-radius: 10px;
       box-shadow: 0 12px 32px rgba(44, 34, 30, 0.28);
-      min-width: 205px;
-      max-width: 265px;
+      min-width: 195px;
+      max-width: 245px;
       max-height: calc(100dvh - 135px);
       overflow-y: auto;
       padding: 5px;
       flex-shrink: 0;
     }
 
-    @media (max-width: 960px) {
-      .nested-nav-panel {
-        left: 8px;
-        right: 8px;
-        width: auto;
-        max-width: calc(100vw - 16px);
-      }
+    @media (max-width: 760px) {
       .nested-nav-panel.open {
-        flex-direction: column;
-        flex-wrap: nowrap;
-        align-items: stretch;
-        max-height: calc(100dvh - 175px - env(safe-area-inset-bottom, 0px));
-        overflow-x: hidden;
+        flex-wrap: wrap;
+        max-height: calc(100dvh - 125px);
         overflow-y: auto;
-        -webkit-overflow-scrolling: touch;
-        overscroll-behavior: contain;
-        padding: 6px 6px 28px 6px;
-        gap: 8px;
-        background: rgba(250, 246, 238, 0.97);
-        backdrop-filter: blur(6px);
-        border: 1.5px solid var(--primary-gold);
-        border-radius: 12px;
-        box-shadow: 0 14px 36px rgba(44, 34, 30, 0.34);
       }
       .nested-col {
-        width: 100%;
-        min-width: 100%;
+        min-width: 165px;
         max-width: 100%;
-        max-height: 36dvh;
-        overflow-y: auto;
-        -webkit-overflow-scrolling: touch;
-        overscroll-behavior: contain;
-        flex-shrink: 0;
+        max-height: 42vh;
       }
     }
 
@@ -4705,23 +4682,12 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
           systemLogs = data.logs_json;
         }
         persistLocalState();
-        const snapPull = captureTreeAnchorPosition(selectedTreeMemberId);
         renderTree(membersData);
-        if (isCompactByBranchActive) {
-          collapseToGen(2, false);
-        }
-        restoreTreeAnchorPosition(snapPull);
-        if (document.getElementById("sectionDirectory").classList.contains("active")) {
-          renderDirectory();
-        }
-        if (clanMapInstance && document.getElementById("sectionMap").classList.contains("active")) {
-          renderClanMapMarkers();
-        }
-        purgeExpiredClanEvents(false);
-        if (document.getElementById("sectionRitual").classList.contains("active")) {
-          if (typeof renderClanEventsBoard === "function") renderClanEventsBoard();
-          if (typeof renderAnniversaryTable === "function") renderAnniversaryTable();
-        }
+        renderDirectory();
+        if (clanMapInstance) renderClanMapMarkers();
+        purgeExpiredClanEvents(true);
+        if (typeof renderClanEventsBoard === "function") renderClanEventsBoard();
+        if (typeof renderAnniversaryTable === "function") renderAnniversaryTable();
         updateTreeApprovalBadge();
         if (!isAutoOnLoad) showToast("☁️ Đã tải dữ liệu mới nhất từ Supabase!");
       } catch (e) {
@@ -4959,14 +4925,9 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
         .sort((a, b) => (a.sort_order ?? a.id) - (b.sort_order ?? b.id));
     }
 
-    function normBranchStr(b) {
-      return String(b || "").trim().toLowerCase();
-    }
-
     function getBranchGen3Members(branchName) {
-      const targetB = normBranchStr(branchName);
       const heads = membersData
-        .filter(m => Number(m.generation) === 2 && normBranchStr(m.branch) === targetB)
+        .filter(m => m.generation === 2 && m.branch === branchName)
         .sort((a, b) => (a.sort_order ?? a.id) - (b.sort_order ?? b.id));
 
       if (heads.length > 0) {
@@ -4978,7 +4939,7 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
       }
 
       return membersData
-        .filter(m => normBranchStr(m.branch) === targetB && Number(m.generation) === 3)
+        .filter(m => m.branch === branchName && m.generation === 3)
         .sort((a, b) => (a.sort_order ?? a.id) - (b.sort_order ?? b.id));
     }
 
@@ -4995,7 +4956,7 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
       clearTimeout(quickLocatorState.closeTimer);
       quickLocatorState.closeTimer = setTimeout(() => {
         closeQuickTreeLocator();
-      }, 650);
+      }, 450);
     }
 
     function toggleQuickTreeLocator(event) {
@@ -5015,11 +4976,11 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
       clearTimeout(quickLocatorState.closeTimer);
       quickLocatorState.open = true;
       const branches = getOrderedBranchHeads();
-      if (branches.length > 0 && (!quickLocatorState.activeBranch || !branches.some(b => normBranchStr(b.branch) === normBranchStr(quickLocatorState.activeBranch)))) {
+      if (branches.length > 0 && (!quickLocatorState.activeBranch || !branches.some(b => b.branch === quickLocatorState.activeBranch))) {
         quickLocatorState.activeBranch = branches[0].branch;
         quickLocatorState.hoveredChain = [];
       }
-      renderQuickTreeLocatorPanel(true);
+      renderQuickTreeLocatorPanel();
       syncTreeOverviewControlsUI();
     }
 
@@ -5039,10 +5000,10 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
     });
 
     function onHoverQuickBranch(branchName) {
-      if (normBranchStr(quickLocatorState.activeBranch) === normBranchStr(branchName)) return;
+      if (quickLocatorState.activeBranch === branchName) return;
       quickLocatorState.activeBranch = branchName;
       quickLocatorState.hoveredChain = [];
-      renderQuickTreeLocatorPanel(false);
+      renderQuickTreeLocatorPanel();
     }
 
     function onHoverQuickPerson(levelIdx, memberId) {
@@ -5052,15 +5013,20 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
       const nextChain = quickLocatorState.hoveredChain.slice(0, levelIdx);
       nextChain[levelIdx] = memberId;
       quickLocatorState.hoveredChain = nextChain;
-      renderQuickTreeLocatorPanel(false);
+      renderQuickTreeLocatorPanel();
     }
 
     function handleQuickPersonClick(event, levelIdx, memberId) {
       if (event) event.stopPropagation();
-      const children = getSortedChildrenOf(memberId);
+      const isTouchOnly = window.matchMedia && !window.matchMedia("(hover: hover)").matches;
       const alreadyActive = quickLocatorState.hoveredChain[levelIdx] === memberId;
+      const children = getSortedChildrenOf(memberId);
 
-      if (children.length > 0 && !alreadyActive) {
+      if (isTouchOnly && !alreadyActive && children.length > 0) {
+        onHoverQuickPerson(levelIdx, memberId);
+      } else if (isTouchOnly && alreadyActive && children.length === 0) {
+        selectAndJumpToMemberOnTree(memberId);
+      } else if (!isTouchOnly) {
         onHoverQuickPerson(levelIdx, memberId);
       } else {
         selectAndJumpToMemberOnTree(memberId);
@@ -5092,13 +5058,9 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
       showToast(`🎯 Đã định vị ${target.full_name} (${target.branch} • Đời ${target.generation})`);
     }
 
-    function renderQuickTreeLocatorPanel(scrollToEnd = false) {
+    function renderQuickTreeLocatorPanel() {
       const panel = document.getElementById("nestedNavPanel");
       if (!panel) return;
-
-      // Lưu lại vị trí cuộn của từng cột hiện có để khi di chuột không bị giật/trôi mất mục đang chọn
-      const prevColScrolls = Array.from(panel.querySelectorAll(".nested-col")).map(c => c.scrollTop);
-      const prevColCount = prevColScrolls.length;
 
       const branchItems = getOrderedBranchHeads();
       if (branchItems.length === 0) {
@@ -5115,29 +5077,24 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
         <div class="nested-col">
           <div class="nested-col-header">1. Chọn Chi (Đời 2)</div>
           ${branchItems.map(b => {
-            const isSel = normBranchStr(quickLocatorState.activeBranch) === normBranchStr(b.branch);
+            const isSel = quickLocatorState.activeBranch === b.branch;
             return `
               <div class="nested-item ${isSel ? 'active' : ''}"
-                   onmouseenter="onHoverQuickBranch(${JSON.stringify(b.branch)})"
-                   onclick="onHoverQuickBranch(${JSON.stringify(b.branch)})"
+                   onmouseenter="onHoverQuickBranch('${b.branch}')"
+                   onclick="onHoverQuickBranch('${b.branch}')"
                    ondblclick="${b.headId ? `selectAndJumpToMemberOnTree(${b.headId})` : ''}"
-                   title="Di chuột/chạm để xem Đời 3 • Bấm 📍 Tới hoặc kích đôi để định vị">
+                   title="Di chuột/chạm để xem Đời 3 • Kích đôi để tới Trưởng Chi">
                 <span>🏮 ${escapeHtmlSafe(b.label)}</span>
-                <span style="display:inline-flex; align-items:center; gap:5px;">
-                  ${b.headId ? `<button type="button" onclick="event.stopPropagation(); selectAndJumpToMemberOnTree(${b.headId});" style="background:var(--primary-red); color:#ffe89e; border:1px solid var(--primary-gold); border-radius:6px; padding:1px 6px; font-size:10px; font-weight:700; cursor:pointer;" title="Tới Trưởng Chi">📍 Tới</button>` : ""}
-                  <span>▸</span>
-                </span>
+                <span>▸</span>
               </div>
             `;
           }).join("")}
-          <div class="nested-hint-bar">👆 Di chuột/chạm Chi để mở Đời 3 • Bấm <b>📍 Tới</b> hoặc kích đôi để định vị</div>
+          <div class="nested-hint-bar">👆 Di chuột/chạm Chi để mở Đời 3 • Kích đôi để định vị</div>
         </div>
       `;
 
       const gen3List = getBranchGen3Members(quickLocatorState.activeBranch);
       let columnsHTML = col1HTML;
-
-      const isMobileScreen = window.innerWidth <= 960;
 
       const renderPersonColumn = (headerTitle, peopleList, levelIdx) => {
         if (!peopleList || peopleList.length === 0) return "";
@@ -5154,16 +5111,13 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
                      onmouseenter="onHoverQuickPerson(${levelIdx}, ${person.id})"
                      onclick="handleQuickPersonClick(event, ${levelIdx}, ${person.id})"
                      ondblclick="selectAndJumpToMemberOnTree(${person.id})"
-                     title="Bấm chọn hoặc kích đôi để tới ${escapeHtmlSafe(person.full_name)} trên bản đồ">
+                     title="Di chuột/chạm để xem đời con • Kích đôi chuột để di chuyển tới ${escapeHtmlSafe(person.full_name)} trên bản đồ">
                   <span class="${colorClass}">${idx + 1}. ${escapeHtmlSafe(person.full_name)}</span>
-                  <span class="nested-item-sub" style="display:inline-flex; align-items:center; gap:5px; flex-shrink:0;">
-                    <span>${orderLabel}${kids.length > 0 ? ` (${kids.length} con) ${isMobileScreen ? '▾' : '▸'}` : ""}</span>
-                    <button type="button" onclick="event.stopPropagation(); selectAndJumpToMemberOnTree(${person.id});" style="background:var(--primary-red); color:#ffe89e; border:1px solid var(--primary-gold); border-radius:6px; padding:2px 6px; font-size:10px; font-weight:700; cursor:pointer;" title="Đi tới vị trí trên sơ đồ">📍 Tới</button>
-                  </span>
+                  <span class="nested-item-sub">${orderLabel}${kids.length > 0 ? ` (${kids.length} con) ▸` : ""}</span>
                 </div>
               `;
             }).join("")}
-            <div class="nested-hint-bar">🔴 Nam (Đỏ) • 🔵 Nữ (Xanh) • Bấm <b>📍 Tới</b> hoặc kích đôi để định vị trên cây</div>
+            <div class="nested-hint-bar">🔴 Nam (Đỏ) • 🔵 Nữ (Xanh) • Kích đôi chuột để chọn & tới vị trí</div>
           </div>
         `;
       };
@@ -5181,7 +5135,7 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
         const nextGenKids = getSortedChildrenOf(hoveredPersonId);
         if (nextGenKids.length === 0) break;
 
-        const nextGenNum = Number(hoveredPerson.generation) + 1;
+        const nextGenNum = hoveredPerson.generation + 1;
         columnsHTML += renderPersonColumn(
           `${lvl + 3}. Đời ${nextGenNum} (Con của ${escapeHtmlSafe(getShortDisplayName(hoveredPerson.full_name))})`,
           nextGenKids,
@@ -5190,40 +5144,15 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
       }
 
       panel.innerHTML = columnsHTML;
-      const newCols = panel.querySelectorAll(".nested-col");
-      newCols.forEach((col, i) => {
-        if (i < prevColScrolls.length) {
-          col.scrollTop = prevColScrolls[i];
-        }
-      });
-
       const barEl = document.getElementById("treeOverviewBar");
       if (barEl) {
         const barRect = barEl.getBoundingClientRect();
-        const topPos = Math.round(barRect.bottom + 6);
-        panel.style.top = topPos + "px";
-        if (isMobileScreen) {
-          const bottomNav = document.querySelector(".mobile-bottom-nav");
-          const bottomNavH = bottomNav ? bottomNav.getBoundingClientRect().height : 58;
-          const availH = Math.max(220, window.innerHeight - topPos - bottomNavH - 12);
-          panel.style.maxHeight = availH + "px";
-        } else {
-          panel.style.maxHeight = "";
-        }
+        panel.style.top = Math.round(barRect.bottom + 4) + "px";
       }
       panel.classList.add("open");
-      if (scrollToEnd || newCols.length > prevColCount) {
-        requestAnimationFrame(() => {
-          if (isMobileScreen) {
-            const lastCol = newCols[newCols.length - 1];
-            if (lastCol) {
-              lastCol.scrollIntoView({ behavior: "smooth", block: "nearest" });
-            }
-          } else {
-            panel.scrollLeft = panel.scrollWidth;
-          }
-        });
-      }
+      requestAnimationFrame(() => {
+        panel.scrollLeft = panel.scrollWidth;
+      });
     }
 
     function viewMemberLineage(memberId) {
@@ -5297,7 +5226,7 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
         const treeImgSrc = node.thumb_url || node.avatar_url;
         const portraitHTML = treeImgSrc
           ? `<div class="portrait-ring">
-               <img src="${treeImgSrc}" alt="${node.full_name}" class="portrait-img" loading="lazy" decoding="async" />
+               <img src="${treeImgSrc}" alt="${node.full_name}" class="portrait-img" />
              </div>`
           : `<div class="portrait-ring" title="Chưa có ảnh chân dung">
                <div class="portrait-placeholder">${getInitials(node.full_name)}</div>
@@ -5639,26 +5568,10 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
      * MINIMAP ĐIỀU HƯỚNG TOÀN CẢNH CÂY PHẢ HỆ
      */
     let minimapState = null;
-    let _minimapLastDraw = 0;
 
     function scheduleMinimapDraw() {
-      const now = performance.now();
-      if (now - _minimapLastDraw < 90) {
-        clearTimeout(window._minimapDebounce);
-        window._minimapDebounce = setTimeout(() => {
-          cancelAnimationFrame(window._minimapRaf);
-          window._minimapRaf = requestAnimationFrame(() => {
-            _minimapLastDraw = performance.now();
-            drawTreeMinimap();
-          });
-        }, 95);
-        return;
-      }
       cancelAnimationFrame(window._minimapRaf);
-      window._minimapRaf = requestAnimationFrame(() => {
-        _minimapLastDraw = performance.now();
-        drawTreeMinimap();
-      });
+      window._minimapRaf = requestAnimationFrame(drawTreeMinimap);
     }
 
     function drawTreeMinimap() {
@@ -8240,9 +8153,11 @@ Nam mô A Di Đà Phật! (3 lần)`
 
     setupPwaManifestAndIcons();
 
-    // Khởi chạy ban đầu nhanh tức thì (không chờ CDN ngoài làm chậm hiển thị)
-    let _lastSupabasePullAt = 0;
+    // Khởi chạy ban đầu & tự động đồng bộ từ Supabase nếu đã cấu hình
     initSupabaseClient();
+    if (supabaseClient) {
+      pullFromSupabase(true).catch(() => {});
+    }
     switchLoginRole("member");
     if (currentSession) {
       applySessionUI();
@@ -8250,26 +8165,21 @@ Nam mô A Di Đà Phật! (3 lần)`
     } else {
       document.getElementById("loginOverlay").style.display = "flex";
     }
-    purgeExpiredClanEvents(false);
+    purgeExpiredClanEvents(true);
     updateTreeApprovalBadge();
     switchTab("tree");
     activateCompactByBranchView(false);
-
-    requestAnimationFrame(() => {
-      centerOnAncestor(false);
-      scheduleMinimapDraw();
-    });
-
-    if (supabaseClient) {
-      _lastSupabasePullAt = Date.now();
-      pullFromSupabase(true).catch(() => {});
-    }
-
+    renderDirectory();
     document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible" && supabaseClient && (Date.now() - _lastSupabasePullAt > 15000)) {
-        _lastSupabasePullAt = Date.now();
+      if (document.visibilityState === "visible" && supabaseClient) {
         pullFromSupabase(true).catch(() => {});
       }
+    });
+    window.addEventListener("load", () => {
+      setTimeout(() => {
+        centerOnAncestor(false);
+        scheduleMinimapDraw();
+      }, 90);
     });
   </script>
 </body>
