@@ -423,6 +423,38 @@
       100% { transform: scale(1); }
     }
 
+
+    /* --- TÍNH NĂNG CHẠM GIỮ & KÉO THẢ CHUYỂN NHÁNH (ADMIN) --- */
+    .member-card.drag-source {
+      opacity: 0.45;
+      transform: scale(0.96);
+      border-style: dashed !important;
+    }
+
+    .member-card.drop-target-hover {
+      box-shadow: 0 0 0 5px rgba(22, 163, 74, 0.45), var(--shadow-md) !important;
+      transform: scale(1.06) !important;
+      border-color: #16a34a !important;
+      background: #f0fdf4 !important;
+      z-index: 50;
+    }
+
+    .drag-ghost-pill {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      background: linear-gradient(135deg, #6e1414, #8b1e1e);
+      color: #ffe89e;
+      border: 2px solid var(--primary-gold);
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
+      white-space: nowrap;
+      transform: translate(-50%, -130%);
+    }
+
     /* Nút touch di chuyển trái/phải nhanh ngay trên thẻ thành viên (khi hover hoặc touch) */
     .card-quick-move {
       position: absolute;
@@ -4012,7 +4044,224 @@
           if (btn) btn.textContent = "+";
         }
       });
+
+      bindAdminTreeDragAndDrop();
     }
+
+    /**
+     * HỖ TRỢ CHUYỂN NHÁNH & KÉO THẢ (TOUCH & MOUSE DRAG-TO-REPARENT CHO ADMIN)
+     */
+    function getDescendantIds(rootId) {
+      const result = new Set();
+      const stack = [rootId];
+      while (stack.length > 0) {
+        const curr = stack.pop();
+        membersData.forEach(item => {
+          if (item.parent_id === curr && !result.has(item.id)) {
+            result.add(item.id);
+            stack.push(item.id);
+          }
+        });
+      }
+      return result;
+    }
+
+    function shiftDescendantGenerations(rootId, delta) {
+      if (!delta) return;
+      const descIds = getDescendantIds(rootId);
+      membersData.forEach(item => {
+        if (descIds.has(item.id)) {
+          item.generation = Math.max(1, (item.generation || 1) + delta);
+        }
+      });
+    }
+
+    function onEditParentChange(newParentIdStr) {
+      const pid = parseInt(newParentIdStr, 10);
+      const parentObj = membersData.find(x => x.id === pid);
+      const genInput = document.getElementById("editGen");
+      if (parentObj && genInput) {
+        genInput.value = (parentObj.generation || 1) + 1;
+      }
+    }
+
+    function reparentMemberSubtree(memberId, newParentId) {
+      const child = membersData.find(m => m.id === memberId);
+      const newParent = membersData.find(m => m.id === newParentId);
+      if (!child || !newParent || child.is_ancestor || child.id === newParent.id) return false;
+      const descIds = getDescendantIds(child.id);
+      if (descIds.has(newParent.id)) return false;
+      if (child.parent_id === newParent.id) return false;
+
+      const oldGen = child.generation || 1;
+      const targetGen = (newParent.generation || 1) + 1;
+      const siblings = membersData.filter(s => s.parent_id === newParent.id);
+      const maxOrder = siblings.reduce((mx, s) => Math.max(mx, s.sort_order ?? 0), 0);
+
+      child.parent_id = newParent.id;
+      child.sort_order = maxOrder + 1;
+      child.generation = targetGen;
+      shiftDescendantGenerations(child.id, targetGen - oldGen);
+
+      syncAllClanData(`Chuyển nhánh ${child.full_name} sang dưới ${newParent.full_name}`);
+      focusMemberOnTree(child.id);
+      showToast(`🌳 Đã chuyển nhánh ${child.full_name} xuống dưới ${newParent.full_name}!`);
+      return true;
+    }
+
+    let treeDragState = null;
+
+    function cleanupTreeDragState() {
+      if (!treeDragState) return;
+      clearTimeout(treeDragState.holdTimer);
+      if (treeDragState.sourceCard) treeDragState.sourceCard.classList.remove("drag-source");
+      if (treeDragState.hoverCard) treeDragState.hoverCard.classList.remove("drop-target-hover");
+      if (treeDragState.ghostEl) treeDragState.ghostEl.remove();
+      if (treeDragState.isDragging && typeof panzoomInstance !== "undefined") {
+        panzoomInstance.setOptions({ disablePan: false });
+      }
+      treeDragState = null;
+    }
+
+    function bindAdminTreeDragAndDrop() {
+      const cards = document.querySelectorAll("#treeRoot .member-card");
+      cards.forEach(card => {
+        if (card.dataset.dragBound === "1") return;
+        card.dataset.dragBound = "1";
+
+        const memberId = parseInt(card.id.replace("card-", ""), 10);
+        const memberObj = membersData.find(m => m.id === memberId);
+        if (!memberObj || memberObj.is_ancestor || memberObj.parent_id === null) return;
+
+        const startHold = (clientX, clientY, isTouch) => {
+          if (!currentSession || currentSession.role !== "admin") return;
+          cleanupTreeDragState();
+
+          const invalidTargets = getDescendantIds(memberId);
+          invalidTargets.add(memberId);
+          if (memberObj.parent_id !== null) invalidTargets.add(memberObj.parent_id);
+
+          const state = {
+            memberId,
+            memberName: memberObj.full_name,
+            sourceCard: card,
+            startX: clientX,
+            startY: clientY,
+            isTouch,
+            isDragging: false,
+            hoverTargetId: null,
+            hoverCard: null,
+            ghostEl: null,
+            invalidTargets,
+            holdTimer: setTimeout(() => {
+              state.isDragging = true;
+              window._suppressCardClickUntil = Date.now() + 500;
+              if (typeof panzoomInstance !== "undefined") {
+                panzoomInstance.setOptions({ disablePan: true });
+              }
+              card.classList.add("drag-source");
+              if (navigator.vibrate) {
+                try { navigator.vibrate(35); } catch (e) {}
+              }
+              const ghost = document.createElement("div");
+              ghost.className = "drag-ghost-pill";
+              ghost.textContent = `🌳 Kéo thả nhánh: ${memberObj.full_name}`;
+              ghost.style.left = clientX + "px";
+              ghost.style.top = clientY + "px";
+              document.body.appendChild(ghost);
+              state.ghostEl = ghost;
+              showToast("👆 Kéo thẻ này thả vào thẻ người Cha mới");
+            }, isTouch ? 420 : 320)
+          };
+          treeDragState = state;
+        };
+
+        card.addEventListener("touchstart", (e) => {
+          if (e.touches.length !== 1) return;
+          if (e.target.closest(".move-arrow-btn")) return;
+          const t = e.touches[0];
+          startHold(t.clientX, t.clientY, true);
+        }, { passive: true });
+
+        card.addEventListener("mousedown", (e) => {
+          if (e.button !== 0) return;
+          if (e.target.closest(".move-arrow-btn")) return;
+          startHold(e.clientX, e.clientY, false);
+        });
+      });
+    }
+
+    function handleTreeDragMove(clientX, clientY, e) {
+      if (!treeDragState) return;
+      if (!treeDragState.isDragging) {
+        if (Math.hypot(clientX - treeDragState.startX, clientY - treeDragState.startY) > 10) {
+          cleanupTreeDragState();
+        }
+        return;
+      }
+
+      if (e && e.cancelable) e.preventDefault();
+      if (treeDragState.ghostEl) {
+        treeDragState.ghostEl.style.left = clientX + "px";
+        treeDragState.ghostEl.style.top = clientY + "px";
+      }
+
+      const elUnder = document.elementFromPoint(clientX, clientY);
+      const targetCard = elUnder ? elUnder.closest("#treeRoot .member-card") : null;
+      let validTargetId = null;
+
+      if (targetCard) {
+        const tid = parseInt(targetCard.id.replace("card-", ""), 10);
+        if (!isNaN(tid) && !treeDragState.invalidTargets.has(tid)) {
+          validTargetId = tid;
+        }
+      }
+
+      if (treeDragState.hoverCard && treeDragState.hoverCard !== targetCard) {
+        treeDragState.hoverCard.classList.remove("drop-target-hover");
+        treeDragState.hoverCard = null;
+        treeDragState.hoverTargetId = null;
+      }
+
+      if (validTargetId !== null && targetCard) {
+        targetCard.classList.add("drop-target-hover");
+        treeDragState.hoverCard = targetCard;
+        treeDragState.hoverTargetId = validTargetId;
+      }
+    }
+
+    function handleTreeDragEnd() {
+      if (!treeDragState) return;
+      const finished = treeDragState;
+      cleanupTreeDragState();
+
+      if (finished.isDragging && finished.hoverTargetId !== null) {
+        const targetParent = membersData.find(m => m.id === finished.hoverTargetId);
+        if (targetParent) {
+          setTimeout(() => {
+            if (confirm(`Bạn có muốn chuyển cả nhánh "${finished.memberName}" sang làm con của "${targetParent.full_name}" (Đời ${targetParent.generation}) không?`)) {
+              reparentMemberSubtree(finished.memberId, targetParent.id);
+            }
+          }, 30);
+        }
+      }
+    }
+
+    window.addEventListener("touchmove", (e) => {
+      if (!treeDragState) return;
+      const t = e.touches[0];
+      if (t) handleTreeDragMove(t.clientX, t.clientY, e);
+    }, { passive: false });
+
+    window.addEventListener("touchend", handleTreeDragEnd);
+    window.addEventListener("touchcancel", cleanupTreeDragState);
+
+    window.addEventListener("mousemove", (e) => {
+      if (!treeDragState) return;
+      handleTreeDragMove(e.clientX, e.clientY, e);
+    });
+
+    window.addEventListener("mouseup", handleTreeDragEnd);
 
     /**
      * DI CHUYỂN THỨ TỰ ANH CHỊ EM TRÁI / PHẢI TRÊN CÂY PHẢ HỆ
@@ -4368,6 +4617,7 @@
      * 6. MODAL CHI TIẾT, CẬP NHẬT THÔNG TIN & THÊM CON / CHÁU / ANH CHỊ EM / DÂU RỂ
      */
     function openMemberModal(id) {
+      if (window._suppressCardClickUntil && Date.now() < window._suppressCardClickUntil) return;
       const m = membersData.find(item => item.id === id);
       if (!m) return;
 
@@ -4455,10 +4705,28 @@
       const m = membersData.find(item => item.id === id);
       if (!m) return;
 
+      const isAdmin = currentSession && currentSession.role === "admin";
+      const invalidParentIds = getDescendantIds(m.id);
+      invalidParentIds.add(m.id);
+
+      const parentOptionsHTML = isAdmin && !m.is_ancestor ? `
+        <div class="form-group full" style="background:#fdf8e8; padding:8px 10px; border-radius:8px; border:1px solid #e6c67c;">
+          <label style="color:var(--primary-red);">🌳 Cha / Người sinh thành (Chuyển nhánh phả hệ)</label>
+          <select class="form-control" id="editParentId" onchange="onEditParentChange(this.value)">
+            ${membersData
+              .filter(cand => !invalidParentIds.has(cand.id))
+              .sort((a, b) => (a.generation - b.generation) || getGivenNameKey(a.full_name).localeCompare(getGivenNameKey(b.full_name), "vi"))
+              .map(cand => `<option value="${cand.id}" data-gen="${cand.generation}" ${cand.id === m.parent_id ? "selected" : ""}>Đời ${cand.generation} — ${cand.full_name} (${cand.branch || "Gốc"})</option>`)
+              .join("")}
+          </select>
+        </div>
+      ` : "";
+
       document.getElementById("modalName").textContent = `Cập nhật: ${m.full_name}`;
       document.getElementById("modalBody").innerHTML = `
         <form onsubmit="saveEditedMember(event, ${m.id})">
           <div class="form-grid">
+            ${parentOptionsHTML}
             <div class="form-group full">
               <label>Họ và tên *</label>
               <input type="text" class="form-control" id="editFullName" value="${m.full_name || ""}" required />
@@ -4524,11 +4792,28 @@
       const m = membersData.find(item => item.id === id);
       if (!m) return;
 
+      const parentSelectEl = document.getElementById("editParentId");
+      let nextParentId = m.parent_id;
+      if (parentSelectEl && currentSession && currentSession.role === "admin" && !m.is_ancestor) {
+        const parsedPid = parseInt(parentSelectEl.value, 10);
+        if (!isNaN(parsedPid)) {
+          const invalidIds = getDescendantIds(m.id);
+          invalidIds.add(m.id);
+          if (!invalidIds.has(parsedPid)) {
+            nextParentId = parsedPid;
+          }
+        }
+      }
+
+      const oldGen = m.generation;
+      const newGen = parseInt(document.getElementById("editGen").value, 10) || m.generation;
+
       const updatedFields = {
+        parent_id: nextParentId,
         full_name: document.getElementById("editFullName").value.trim(),
         gender: document.getElementById("editGender").value,
         branch: document.getElementById("editBranch").value.trim() || "Gốc",
-        generation: parseInt(document.getElementById("editGen").value, 10) || m.generation,
+        generation: newGen,
         role: document.getElementById("editRole").value.trim(),
         birth_year: document.getElementById("editBirth").value.trim(),
         death_year: document.getElementById("editDeath").value.trim(),
@@ -4569,7 +4854,15 @@
         return;
       }
 
+      const parentChanged = m.parent_id !== updatedFields.parent_id;
       Object.assign(m, updatedFields);
+      if (parentChanged) {
+        const siblings = membersData.filter(s => s.parent_id === m.parent_id && s.id !== m.id);
+        m.sort_order = siblings.reduce((mx, s) => Math.max(mx, s.sort_order ?? 0), 0) + 1;
+      }
+      if (newGen !== oldGen) {
+        shiftDescendantGenerations(m.id, newGen - oldGen);
+      }
       if (m.address) {
         geocodeAddressForMember(m);
       }
