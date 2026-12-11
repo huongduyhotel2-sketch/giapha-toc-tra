@@ -424,35 +424,216 @@
     }
 
 
-    /* --- TÍNH NĂNG CHẠM GIỮ & KÉO THẢ CHUYỂN NHÁNH (ADMIN) --- */
-    .member-card.drag-source {
-      opacity: 0.45;
-      transform: scale(0.96);
-      border-style: dashed !important;
-    }
-
-    .member-card.drop-target-hover {
-      box-shadow: 0 0 0 5px rgba(22, 163, 74, 0.45), var(--shadow-md) !important;
-      transform: scale(1.06) !important;
-      border-color: #16a34a !important;
-      background: #f0fdf4 !important;
-      z-index: 50;
-    }
-
-    .drag-ghost-pill {
-      position: fixed;
-      pointer-events: none;
-      z-index: 9999;
-      background: linear-gradient(135deg, #6e1414, #8b1e1e);
-      color: #ffe89e;
-      border: 2px solid var(--primary-gold);
-      border-radius: 20px;
-      padding: 6px 14px;
-      font-size: 12.5px;
-      font-weight: 700;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
+    /* --- BỘ TÍNH NĂNG TỔNG QUAN SƠ ĐỒ CÂY (COMPACT, FILTER, MINIMAP, DESCENDANT COUNT) --- */
+    .toggle-branch-btn {
+      width: auto;
+      min-width: 26px;
+      height: 24px;
+      padding: 0 7px;
+      border-radius: 12px;
+      gap: 3px;
+      font-size: 12px;
       white-space: nowrap;
-      transform: translate(-50%, -130%);
+    }
+
+    .toggle-branch-btn .desc-count {
+      font-size: 10.5px;
+      font-weight: 800;
+      background: #fdf3d7;
+      color: #6e1414;
+      padding: 0 5px;
+      border-radius: 8px;
+      border: 1px solid #e2c06d;
+    }
+
+    .toggle-branch-btn:hover .desc-count {
+      background: #ffe89e;
+      color: #4a0d0d;
+    }
+
+    /* Chế độ thẻ gọn (Compact Mode) để bao quát toàn cây */
+    .tree.compact-mode ul {
+      padding-top: 16px;
+    }
+
+    .tree.compact-mode li {
+      padding: 16px 5px 0 5px;
+    }
+
+    .tree.compact-mode li::before,
+    .tree.compact-mode li::after,
+    .tree.compact-mode ul ul::before {
+      height: 16px;
+    }
+
+    .tree.compact-mode .member-card {
+      min-width: 108px;
+      max-width: 126px;
+      padding: 6px 7px;
+      border-radius: 9px;
+    }
+
+    .tree.compact-mode .member-card.ancestor {
+      min-width: 128px;
+    }
+
+    .tree.compact-mode .portrait-ring {
+      width: 34px;
+      height: 34px;
+      margin-bottom: 4px;
+    }
+
+    .tree.compact-mode .ancestor .portrait-ring {
+      width: 40px;
+      height: 40px;
+    }
+
+    .tree.compact-mode .portrait-placeholder {
+      font-size: 11px;
+    }
+
+    .tree.compact-mode .portrait-cam-badge,
+    .tree.compact-mode .member-dates,
+    .tree.compact-mode .member-spouse,
+    .tree.compact-mode .branch-tag,
+    .tree.compact-mode .card-quick-move {
+      display: none !important;
+    }
+
+    .tree.compact-mode .gen-badge {
+      font-size: 9px;
+      padding: 1px 5px;
+    }
+
+    .tree.compact-mode .member-name {
+      font-size: 11.5px;
+      line-height: 1.2;
+      margin-bottom: 0;
+    }
+
+    /* Thanh lọc tổng quan nổi phía trên cây */
+    .tree-overview-bar {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 84;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(4px);
+      border: 1px solid #dfd2bc;
+      border-radius: 10px;
+      padding: 6px 10px;
+      box-shadow: var(--shadow-sm);
+      max-width: calc(100vw - 190px);
+    }
+
+    .tree-overview-select {
+      padding: 5px 8px;
+      border-radius: 7px;
+      border: 1px solid #d5c5ab;
+      background: #fdfbf7;
+      color: var(--text-dark);
+      font-size: 12px;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .tree-overview-pill {
+      padding: 5px 9px;
+      border-radius: 7px;
+      border: 1px solid #d5c5ab;
+      background: #faf6ee;
+      color: var(--text-dark);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .tree-overview-pill.active {
+      background: var(--primary-red);
+      color: #ffe89e;
+      border-color: var(--primary-gold);
+    }
+
+    .tree-lineage-banner {
+      background: #fdf3d7;
+      border: 1px solid var(--primary-gold);
+      color: #5c1010;
+      padding: 4px 9px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Minimap điều hướng góc phải trên */
+    .tree-minimap-box {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 164px;
+      height: 110px;
+      background: rgba(255, 253, 248, 0.94);
+      backdrop-filter: blur(4px);
+      border: 1.5px solid var(--primary-gold);
+      border-radius: 10px;
+      box-shadow: var(--shadow-md);
+      z-index: 84;
+      overflow: hidden;
+      cursor: crosshair;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .tree-minimap-box canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .minimap-label {
+      position: absolute;
+      bottom: 3px;
+      left: 6px;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.85);
+      padding: 1px 5px;
+      border-radius: 4px;
+      pointer-events: none;
+    }
+
+    @media (max-width: 760px) {
+      .tree-overview-bar {
+        top: 8px;
+        left: 8px;
+        padding: 5px 7px;
+        gap: 5px;
+        max-width: calc(100vw - 142px);
+      }
+      .tree-overview-select,
+      .tree-overview-pill {
+        font-size: 11px;
+        padding: 4px 6px;
+      }
+      .tree-minimap-box {
+        top: 8px;
+        right: 8px;
+        width: 126px;
+        height: 86px;
+      }
     }
 
     /* Nút touch di chuyển trái/phải nhanh ngay trên thẻ thành viên (khi hover hoặc touch) */
@@ -2664,6 +2845,7 @@
     </div>
 
     <div class="quick-actions" id="treeQuickActions">
+      <button class="btn-top" id="btnToggleCompact" onclick="toggleCompactTreeMode()" title="Chuyển đổi giữa thẻ đầy đủ và thẻ thu gọn để nhìn toàn cảnh">🗜️ <span>Thẻ gọn</span></button>
       <button class="btn-top" onclick="expandAll()" title="Mở rộng toàn bộ các nhánh">📂 <span>Mở hết</span></button>
       <button class="btn-top" onclick="collapseToGen(2)" title="Thu gọn về cấp Trưởng Chi">📁 <span>Gọn theo Chi</span></button>
     </div>
@@ -2706,6 +2888,8 @@
     </div>
 
     <div class="mobile-drawer-grid" id="mobileTreeOpsGroup" style="margin-bottom:8px;">
+      <button type="button" class="mobile-drawer-item" id="mBtnCompactMode" onclick="toggleCompactTreeMode(); closeMobileMenu();">🗜️ Chế độ Thẻ gọn</button>
+      <button type="button" class="mobile-drawer-item" onclick="resetTreeOverviewFilters(); closeMobileMenu();">🔄 Xem toàn bộ họ</button>
       <button type="button" class="mobile-drawer-item" onclick="expandAll(); closeMobileMenu();">📂 Mở hết nhánh</button>
       <button type="button" class="mobile-drawer-item" onclick="collapseToGen(2); closeMobileMenu();">📁 Gọn theo Chi</button>
     </div>
@@ -2722,6 +2906,27 @@
        ================================================================= -->
   <section class="view-section active" id="sectionTree">
     <div id="treePendingBannerContainer"></div>
+
+    <!-- Thanh điều khiển tổng quan: Lọc theo Chi, Chế độ Thẻ gọn, Mạch trực hệ -->
+    <div class="tree-overview-bar" id="treeOverviewBar">
+      <select class="tree-overview-select" id="treeBranchSelect" onchange="onTreeBranchFilterChange(this.value)" title="Lọc hiển thị riêng từng Chi">
+        <option value="all">🌳 Tất cả các Chi</option>
+      </select>
+      <button type="button" class="tree-overview-pill" id="pillCompactMode" onclick="toggleCompactTreeMode()" title="Thu gọn kích thước thẻ để nhìn bao quát">
+        🗜️ Thẻ gọn
+      </button>
+      <button type="button" class="tree-overview-pill" id="pillMyLineage" onclick="toggleMyLineageFilter()" title="Chỉ hiện mạch huyết thống từ Thủy Tổ đến nhánh của tôi">
+        🧬 Nhánh của tôi
+      </button>
+      <span id="activeLineageTag" style="display:none;"></span>
+    </div>
+
+    <!-- Bản đồ thu nhỏ (Minimap) góc trên bên phải -->
+    <div class="tree-minimap-box" id="treeMinimapBox" title="Chạm hoặc kéo trên bản đồ nhỏ để di chuyển nhanh khung nhìn">
+      <canvas id="treeMinimapCanvas" width="328" height="220"></canvas>
+      <span class="minimap-label">Toàn cảnh cây</span>
+    </div>
+
     <main class="viewport" id="viewport">
       <div class="tree-canvas" id="treeCanvas">
         <div class="tree" id="treeRoot"></div>
@@ -3948,16 +4153,183 @@
     }
 
     /**
-     * 1. VẼ SƠ ĐỒ CÂY PHẢ HỆ
+     * 1. VẼ SƠ ĐỒ CÂY PHẢ HỆ & CÁC CHẾ ĐỘ XEM TỔNG QUAN
      */
+    let treeBranchFilter = "all";
+    let treeLineageRootId = null;
+    let isCompactTreeMode = false;
+    let manualCompactOverride = null;
+
+    function countSubtreeNodes(node) {
+      if (!node || !node.children || node.children.length === 0) return 0;
+      return node.children.reduce((sum, ch) => sum + 1 + countSubtreeNodes(ch), 0);
+    }
+
+    function getFilteredTreeMembers(rawList) {
+      // 1. Lọc theo mạch huyết thống trực hệ (Tổ tiên -> Người được chọn -> Toàn bộ hậu duệ)
+      if (treeLineageRootId !== null) {
+        const keepIds = new Set();
+        let cur = rawList.find(m => m.id === treeLineageRootId);
+        while (cur) {
+          keepIds.add(cur.id);
+          cur = cur.parent_id !== null ? rawList.find(m => m.id === cur.parent_id) : null;
+        }
+        const stack = [treeLineageRootId];
+        while (stack.length > 0) {
+          const pid = stack.pop();
+          rawList.forEach(m => {
+            if (m.parent_id === pid && !keepIds.has(m.id)) {
+              keepIds.add(m.id);
+              stack.push(m.id);
+            }
+          });
+        }
+        return rawList.filter(m => keepIds.has(m.id));
+      }
+
+      // 2. Lọc theo từng Chi (Giữ Thủy Tổ + toàn bộ nhánh thuộc Chi đó)
+      if (treeBranchFilter && treeBranchFilter !== "all") {
+        const keepIds = new Set();
+        rawList.forEach(m => {
+          if (m.is_ancestor || m.parent_id === null || m.branch === treeBranchFilter) {
+            keepIds.add(m.id);
+            let p = m.parent_id !== null ? rawList.find(x => x.id === m.parent_id) : null;
+            while (p) {
+              keepIds.add(p.id);
+              p = p.parent_id !== null ? rawList.find(x => x.id === p.parent_id) : null;
+            }
+          }
+        });
+        return rawList.filter(m => keepIds.has(m.id));
+      }
+
+      return rawList;
+    }
+
+    function syncTreeOverviewControlsUI() {
+      const sel = document.getElementById("treeBranchSelect");
+      if (sel) {
+        const branches = Array.from(new Set(membersData.map(m => m.branch).filter(b => b && b !== "Gốc")));
+        sel.innerHTML = `<option value="all">🌳 Tất cả các Chi (${membersData.length})</option>` +
+          branches.map(b => {
+            const cnt = membersData.filter(m => m.branch === b).length;
+            return `<option value="${b}">${b} (${cnt})</option>`;
+          }).join("");
+        sel.value = treeLineageRootId !== null ? "all" : (branches.includes(treeBranchFilter) ? treeBranchFilter : "all");
+        sel.disabled = treeLineageRootId !== null;
+      }
+
+      const treeRootEl = document.getElementById("treeRoot");
+      if (treeRootEl) treeRootEl.classList.toggle("compact-mode", isCompactTreeMode);
+
+      const pillCompact = document.getElementById("pillCompactMode");
+      if (pillCompact) pillCompact.classList.toggle("active", isCompactTreeMode);
+      const topCompactBtn = document.getElementById("btnToggleCompact");
+      if (topCompactBtn) topCompactBtn.style.background = isCompactTreeMode ? "rgba(197, 155, 39, 0.45)" : "";
+
+      const pillLineage = document.getElementById("pillMyLineage");
+      const lineageTag = document.getElementById("activeLineageTag");
+      if (pillLineage) pillLineage.classList.toggle("active", treeLineageRootId !== null);
+      if (lineageTag) {
+        if (treeLineageRootId !== null) {
+          const target = membersData.find(m => m.id === treeLineageRootId);
+          lineageTag.style.display = "inline-flex";
+          lineageTag.innerHTML = `<span class="tree-lineage-banner">🧬 Mạch: ${target ? getShortDisplayName(target.full_name) : ""} <button type="button" style="border:none;background:none;color:#8b1e1e;font-weight:900;cursor:pointer;" onclick="clearLineageFilter()" title="Thoát lọc trực hệ">✕</button></span>`;
+        } else {
+          lineageTag.style.display = "none";
+          lineageTag.innerHTML = "";
+        }
+      }
+    }
+
+    function onTreeBranchFilterChange(val) {
+      treeBranchFilter = val || "all";
+      treeLineageRootId = null;
+      renderTree(membersData);
+      if (treeBranchFilter !== "all") {
+        expandAll();
+      }
+      setTimeout(() => {
+        centerOnAncestor(false);
+        scheduleMinimapDraw();
+      }, 60);
+    }
+
+    function toggleCompactTreeMode(forceVal = null) {
+      isCompactTreeMode = forceVal !== null ? forceVal : !isCompactTreeMode;
+      manualCompactOverride = isCompactTreeMode;
+      syncTreeOverviewControlsUI();
+      setTimeout(() => {
+        centerOnAncestor(false);
+        scheduleMinimapDraw();
+      }, 60);
+      showToast(isCompactTreeMode ? "🗜️ Đã bật chế độ Thẻ gọn (Bao quát toàn cây)" : "🪪 Đã bật chế độ Thẻ đầy đủ");
+    }
+
+    function viewMemberLineage(memberId) {
+      treeLineageRootId = memberId;
+      treeBranchFilter = "all";
+      renderTree(membersData);
+      expandAll();
+      setTimeout(() => {
+        focusMemberOnTree(memberId, false);
+        scheduleMinimapDraw();
+      }, 60);
+      const m = membersData.find(x => x.id === memberId);
+      if (m) showToast(`🧬 Đang hiển thị riêng mạch trực hệ của ${m.full_name}`);
+    }
+
+    function clearLineageFilter() {
+      treeLineageRootId = null;
+      renderTree(membersData);
+      setTimeout(() => {
+        centerOnAncestor(false);
+        scheduleMinimapDraw();
+      }, 60);
+    }
+
+    function toggleMyLineageFilter() {
+      if (treeLineageRootId !== null) {
+        clearLineageFilter();
+        return;
+      }
+      if (currentSession && currentSession.memberId) {
+        viewMemberLineage(currentSession.memberId);
+        return;
+      }
+      if (currentSession && currentSession.role === "branch" && currentSession.branch) {
+        onTreeBranchFilterChange(currentSession.branch);
+        showToast(`🏮 Đang lọc riêng nhánh ${currentSession.branch}`);
+        return;
+      }
+      showToast("💡 Bấm vào một thành viên bất kỳ trên cây và chọn '🧬 Xem mạch trực hệ' (hoặc đăng nhập tài khoản Con cháu).");
+    }
+
+    function resetTreeOverviewFilters() {
+      treeBranchFilter = "all";
+      treeLineageRootId = null;
+      renderTree(membersData);
+      collapseToGen(2);
+    }
+
     function buildHierarchy(flatList, parentId = null) {
       return flatList
         .filter(item => item.parent_id === parentId)
         .sort((a, b) => (a.sort_order ?? a.id) - (b.sort_order ?? b.id))
-        .map(item => ({
-          ...item,
-          children: buildHierarchy(flatList, item.id)
-        }));
+        .map(item => {
+          const children = buildHierarchy(flatList, item.id);
+          return {
+            ...item,
+            children
+          };
+        });
+    }
+
+    function renderToggleBtnInner(isCollapsed, descCount) {
+      if (isCollapsed) {
+        return `<span>+</span>${descCount > 0 ? `<span class="desc-count">${descCount}</span>` : ""}`;
+      }
+      return `<span>−</span>`;
     }
 
     function createTreeHTML(nodes) {
@@ -3965,6 +4337,7 @@
       let html = "<ul>";
       nodes.forEach((node, idx) => {
         const hasChildren = node.children && node.children.length > 0;
+        const descCount = hasChildren ? countSubtreeNodes(node) : 0;
         const isRootNode = node.is_ancestor || node.parent_id === null;
         const isFemale = node.gender === "female";
         const genderClass = isRootNode ? "ancestor" : (isFemale ? "female" : "male");
@@ -4002,7 +4375,7 @@
           </div>
         ` : "";
 
-        html += `<li id="node-li-${node.id}" data-gen="${node.generation}">`;
+        html += `<li id="node-li-${node.id}" data-gen="${node.generation}" data-desc="${descCount}">`;
         html += `
           <div class="member-card ${genderClass}" id="card-${node.id}" onclick="openMemberModal(${node.id})">
             ${moveControlsHTML}
@@ -4016,8 +4389,8 @@
 
         if (hasChildren) {
           html += `
-            <button class="toggle-branch-btn" onclick="toggleBranch(event, ${node.id})" title="Thu gọn / Mở rộng nhánh con">
-              −
+            <button class="toggle-branch-btn" onclick="toggleBranch(event, ${node.id})" title="Thu gọn / Mở rộng ${descCount} hậu duệ bên dưới">
+              ${renderToggleBtnInner(false, descCount)}
             </button>
           `;
           html += createTreeHTML(node.children);
@@ -4033,235 +4406,23 @@
       const collapsedIds = Array.from(document.querySelectorAll(".tree li.collapsed"))
         .map(li => li.id.replace("node-li-", ""));
 
-      const hierarchy = buildHierarchy(data, null);
+      syncTreeOverviewControlsUI();
+      const visibleList = getFilteredTreeMembers(data);
+      const hierarchy = buildHierarchy(visibleList, null);
       document.getElementById("treeRoot").innerHTML = createTreeHTML(hierarchy);
 
       collapsedIds.forEach(id => {
         const li = document.getElementById(`node-li-${id}`);
         if (li) {
           li.classList.add("collapsed");
+          const descCount = parseInt(li.getAttribute("data-desc") || "0", 10);
           const btn = li.querySelector(":scope > .toggle-branch-btn");
-          if (btn) btn.textContent = "+";
+          if (btn) btn.innerHTML = renderToggleBtnInner(true, descCount);
         }
       });
 
-      bindAdminTreeDragAndDrop();
+      scheduleMinimapDraw();
     }
-
-    /**
-     * HỖ TRỢ CHUYỂN NHÁNH & KÉO THẢ (TOUCH & MOUSE DRAG-TO-REPARENT CHO ADMIN)
-     */
-    function getDescendantIds(rootId) {
-      const result = new Set();
-      const stack = [rootId];
-      while (stack.length > 0) {
-        const curr = stack.pop();
-        membersData.forEach(item => {
-          if (item.parent_id === curr && !result.has(item.id)) {
-            result.add(item.id);
-            stack.push(item.id);
-          }
-        });
-      }
-      return result;
-    }
-
-    function shiftDescendantGenerations(rootId, delta) {
-      if (!delta) return;
-      const descIds = getDescendantIds(rootId);
-      membersData.forEach(item => {
-        if (descIds.has(item.id)) {
-          item.generation = Math.max(1, (item.generation || 1) + delta);
-        }
-      });
-    }
-
-    function onEditParentChange(newParentIdStr) {
-      const pid = parseInt(newParentIdStr, 10);
-      const parentObj = membersData.find(x => x.id === pid);
-      const genInput = document.getElementById("editGen");
-      if (parentObj && genInput) {
-        genInput.value = (parentObj.generation || 1) + 1;
-      }
-    }
-
-    function reparentMemberSubtree(memberId, newParentId) {
-      const child = membersData.find(m => m.id === memberId);
-      const newParent = membersData.find(m => m.id === newParentId);
-      if (!child || !newParent || child.is_ancestor || child.id === newParent.id) return false;
-      const descIds = getDescendantIds(child.id);
-      if (descIds.has(newParent.id)) return false;
-      if (child.parent_id === newParent.id) return false;
-
-      const oldGen = child.generation || 1;
-      const targetGen = (newParent.generation || 1) + 1;
-      const siblings = membersData.filter(s => s.parent_id === newParent.id);
-      const maxOrder = siblings.reduce((mx, s) => Math.max(mx, s.sort_order ?? 0), 0);
-
-      child.parent_id = newParent.id;
-      child.sort_order = maxOrder + 1;
-      child.generation = targetGen;
-      shiftDescendantGenerations(child.id, targetGen - oldGen);
-
-      syncAllClanData(`Chuyển nhánh ${child.full_name} sang dưới ${newParent.full_name}`);
-      focusMemberOnTree(child.id);
-      showToast(`🌳 Đã chuyển nhánh ${child.full_name} xuống dưới ${newParent.full_name}!`);
-      return true;
-    }
-
-    let treeDragState = null;
-
-    function cleanupTreeDragState() {
-      if (!treeDragState) return;
-      clearTimeout(treeDragState.holdTimer);
-      if (treeDragState.sourceCard) treeDragState.sourceCard.classList.remove("drag-source");
-      if (treeDragState.hoverCard) treeDragState.hoverCard.classList.remove("drop-target-hover");
-      if (treeDragState.ghostEl) treeDragState.ghostEl.remove();
-      if (treeDragState.isDragging && typeof panzoomInstance !== "undefined") {
-        panzoomInstance.setOptions({ disablePan: false });
-      }
-      treeDragState = null;
-    }
-
-    function bindAdminTreeDragAndDrop() {
-      const cards = document.querySelectorAll("#treeRoot .member-card");
-      cards.forEach(card => {
-        if (card.dataset.dragBound === "1") return;
-        card.dataset.dragBound = "1";
-
-        const memberId = parseInt(card.id.replace("card-", ""), 10);
-        const memberObj = membersData.find(m => m.id === memberId);
-        if (!memberObj || memberObj.is_ancestor || memberObj.parent_id === null) return;
-
-        const startHold = (clientX, clientY, isTouch) => {
-          if (!currentSession || currentSession.role !== "admin") return;
-          cleanupTreeDragState();
-
-          const invalidTargets = getDescendantIds(memberId);
-          invalidTargets.add(memberId);
-          if (memberObj.parent_id !== null) invalidTargets.add(memberObj.parent_id);
-
-          const state = {
-            memberId,
-            memberName: memberObj.full_name,
-            sourceCard: card,
-            startX: clientX,
-            startY: clientY,
-            isTouch,
-            isDragging: false,
-            hoverTargetId: null,
-            hoverCard: null,
-            ghostEl: null,
-            invalidTargets,
-            holdTimer: setTimeout(() => {
-              state.isDragging = true;
-              window._suppressCardClickUntil = Date.now() + 500;
-              if (typeof panzoomInstance !== "undefined") {
-                panzoomInstance.setOptions({ disablePan: true });
-              }
-              card.classList.add("drag-source");
-              if (navigator.vibrate) {
-                try { navigator.vibrate(35); } catch (e) {}
-              }
-              const ghost = document.createElement("div");
-              ghost.className = "drag-ghost-pill";
-              ghost.textContent = `🌳 Kéo thả nhánh: ${memberObj.full_name}`;
-              ghost.style.left = clientX + "px";
-              ghost.style.top = clientY + "px";
-              document.body.appendChild(ghost);
-              state.ghostEl = ghost;
-              showToast("👆 Kéo thẻ này thả vào thẻ người Cha mới");
-            }, isTouch ? 420 : 320)
-          };
-          treeDragState = state;
-        };
-
-        card.addEventListener("touchstart", (e) => {
-          if (e.touches.length !== 1) return;
-          if (e.target.closest(".move-arrow-btn")) return;
-          const t = e.touches[0];
-          startHold(t.clientX, t.clientY, true);
-        }, { passive: true });
-
-        card.addEventListener("mousedown", (e) => {
-          if (e.button !== 0) return;
-          if (e.target.closest(".move-arrow-btn")) return;
-          startHold(e.clientX, e.clientY, false);
-        });
-      });
-    }
-
-    function handleTreeDragMove(clientX, clientY, e) {
-      if (!treeDragState) return;
-      if (!treeDragState.isDragging) {
-        if (Math.hypot(clientX - treeDragState.startX, clientY - treeDragState.startY) > 10) {
-          cleanupTreeDragState();
-        }
-        return;
-      }
-
-      if (e && e.cancelable) e.preventDefault();
-      if (treeDragState.ghostEl) {
-        treeDragState.ghostEl.style.left = clientX + "px";
-        treeDragState.ghostEl.style.top = clientY + "px";
-      }
-
-      const elUnder = document.elementFromPoint(clientX, clientY);
-      const targetCard = elUnder ? elUnder.closest("#treeRoot .member-card") : null;
-      let validTargetId = null;
-
-      if (targetCard) {
-        const tid = parseInt(targetCard.id.replace("card-", ""), 10);
-        if (!isNaN(tid) && !treeDragState.invalidTargets.has(tid)) {
-          validTargetId = tid;
-        }
-      }
-
-      if (treeDragState.hoverCard && treeDragState.hoverCard !== targetCard) {
-        treeDragState.hoverCard.classList.remove("drop-target-hover");
-        treeDragState.hoverCard = null;
-        treeDragState.hoverTargetId = null;
-      }
-
-      if (validTargetId !== null && targetCard) {
-        targetCard.classList.add("drop-target-hover");
-        treeDragState.hoverCard = targetCard;
-        treeDragState.hoverTargetId = validTargetId;
-      }
-    }
-
-    function handleTreeDragEnd() {
-      if (!treeDragState) return;
-      const finished = treeDragState;
-      cleanupTreeDragState();
-
-      if (finished.isDragging && finished.hoverTargetId !== null) {
-        const targetParent = membersData.find(m => m.id === finished.hoverTargetId);
-        if (targetParent) {
-          setTimeout(() => {
-            if (confirm(`Bạn có muốn chuyển cả nhánh "${finished.memberName}" sang làm con của "${targetParent.full_name}" (Đời ${targetParent.generation}) không?`)) {
-              reparentMemberSubtree(finished.memberId, targetParent.id);
-            }
-          }, 30);
-        }
-      }
-    }
-
-    window.addEventListener("touchmove", (e) => {
-      if (!treeDragState) return;
-      const t = e.touches[0];
-      if (t) handleTreeDragMove(t.clientX, t.clientY, e);
-    }, { passive: false });
-
-    window.addEventListener("touchend", handleTreeDragEnd);
-    window.addEventListener("touchcancel", cleanupTreeDragState);
-
-    window.addEventListener("mousemove", (e) => {
-      if (!treeDragState) return;
-      handleTreeDragMove(e.clientX, e.clientY, e);
-    });
-
-    window.addEventListener("mouseup", handleTreeDragEnd);
 
     /**
      * DI CHUYỂN THỨ TỰ ANH CHỊ EM TRÁI / PHẢI TRÊN CÂY PHẢ HỆ
@@ -4456,30 +4617,43 @@
       event.stopPropagation();
       const li = document.getElementById(`node-li-${id}`);
       const btn = event.currentTarget;
-      li.classList.toggle("collapsed");
-      btn.textContent = li.classList.contains("collapsed") ? "+" : "−";
+      const isNowCollapsed = li.classList.toggle("collapsed");
+      const descCount = parseInt(li.getAttribute("data-desc") || "0", 10);
+      btn.innerHTML = renderToggleBtnInner(isNowCollapsed, descCount);
+      scheduleMinimapDraw();
     }
 
     function expandAll() {
       document.querySelectorAll(".tree li.collapsed").forEach(li => {
         li.classList.remove("collapsed");
+        const descCount = parseInt(li.getAttribute("data-desc") || "0", 10);
         const btn = li.querySelector(":scope > .toggle-branch-btn");
-        if (btn) btn.textContent = "−";
+        if (btn) btn.innerHTML = renderToggleBtnInner(false, descCount);
       });
+      scheduleMinimapDraw();
     }
 
-    function collapseToGen(maxGen) {
-      expandAll();
+    function collapseToGen(maxGen, recenter = true) {
+      document.querySelectorAll(".tree li.collapsed").forEach(li => {
+        li.classList.remove("collapsed");
+        const descCount = parseInt(li.getAttribute("data-desc") || "0", 10);
+        const btn = li.querySelector(":scope > .toggle-branch-btn");
+        if (btn) btn.innerHTML = renderToggleBtnInner(false, descCount);
+      });
       document.querySelectorAll(".tree li").forEach(li => {
         const gen = parseInt(li.getAttribute("data-gen"), 10);
         const hasSub = li.querySelector(":scope > ul");
         if (gen >= maxGen && hasSub) {
           li.classList.add("collapsed");
+          const descCount = parseInt(li.getAttribute("data-desc") || "0", 10);
           const btn = li.querySelector(":scope > .toggle-branch-btn");
-          if (btn) btn.textContent = "+";
+          if (btn) btn.innerHTML = renderToggleBtnInner(true, descCount);
         }
       });
-      setTimeout(() => centerOnAncestor(false), 80);
+      scheduleMinimapDraw();
+      if (recenter) {
+        setTimeout(() => centerOnAncestor(false), 80);
+      }
     }
 
     /**
@@ -4502,8 +4676,143 @@
     }, { passive: false });
 
     treeCanvas.addEventListener("panzoomchange", (e) => {
-      zoomPercentLabel.textContent = Math.round(e.detail.scale * 100) + "%";
+      const sc = e.detail.scale;
+      zoomPercentLabel.textContent = Math.round(sc * 100) + "%";
+      if (manualCompactOverride === null) {
+        const shouldAutoCompact = sc < 0.62;
+        if (shouldAutoCompact !== isCompactTreeMode) {
+          isCompactTreeMode = shouldAutoCompact;
+          syncTreeOverviewControlsUI();
+        }
+      }
+      scheduleMinimapDraw();
     });
+
+    /**
+     * MINIMAP ĐIỀU HƯỚNG TOÀN CẢNH CÂY PHẢ HỆ
+     */
+    let minimapState = null;
+
+    function scheduleMinimapDraw() {
+      cancelAnimationFrame(window._minimapRaf);
+      window._minimapRaf = requestAnimationFrame(drawTreeMinimap);
+    }
+
+    function drawTreeMinimap() {
+      const box = document.getElementById("treeMinimapBox");
+      const canvas = document.getElementById("treeMinimapCanvas");
+      if (!box || !canvas || !document.getElementById("sectionTree").classList.contains("active")) return;
+
+      const ctx = canvas.getContext("2d");
+      const cw = canvas.width;
+      const ch = canvas.height;
+      ctx.clearRect(0, 0, cw, ch);
+
+      const scale = panzoomInstance.getScale();
+      const canvasRect = treeCanvas.getBoundingClientRect();
+      const unscaledW = Math.max(1, treeCanvas.scrollWidth);
+      const unscaledH = Math.max(1, treeCanvas.scrollHeight);
+
+      const pad = 10;
+      const fitScale = Math.min((cw - pad * 2) / unscaledW, (ch - pad * 2) / unscaledH);
+      const offsetX = (cw - unscaledW * fitScale) / 2;
+      const offsetY = (ch - unscaledH * fitScale) / 2;
+
+      minimapState = { fitScale, offsetX, offsetY, unscaledW, unscaledH };
+
+      // Vẽ khung nền sơ đồ
+      ctx.fillStyle = "rgba(239, 231, 214, 0.55)";
+      ctx.fillRect(offsetX, offsetY, unscaledW * fitScale, unscaledH * fitScale);
+
+      // Vẽ từng thẻ thành viên đang hiển thị trên Minimap
+      const cards = treeCanvas.querySelectorAll(".member-card");
+      cards.forEach(card => {
+        if (card.offsetParent === null) return;
+        const r = card.getBoundingClientRect();
+        const x = (r.left - canvasRect.left) / scale;
+        const y = (r.top - canvasRect.top) / scale;
+        const w = r.width / scale;
+        const h = r.height / scale;
+
+        if (card.classList.contains("ancestor")) {
+          ctx.fillStyle = "#c59b27";
+        } else if (card.classList.contains("female")) {
+          ctx.fillStyle = "#336699";
+        } else {
+          ctx.fillStyle = "#9e2b47";
+        }
+        ctx.fillRect(
+          offsetX + x * fitScale,
+          offsetY + y * fitScale,
+          Math.max(3, w * fitScale),
+          Math.max(2.5, h * fitScale)
+        );
+      });
+
+      // Vẽ khung chữ nhật đỏ thể hiện vùng màn hình đang xem
+      const vpRect = viewport.getBoundingClientRect();
+      const viewX = (vpRect.left - canvasRect.left) / scale;
+      const viewY = (vpRect.top - canvasRect.top) / scale;
+      const viewW = vpRect.width / scale;
+      const viewH = vpRect.height / scale;
+
+      const rx = offsetX + viewX * fitScale;
+      const ry = offsetY + viewY * fitScale;
+      const rw = viewW * fitScale;
+      const rh = viewH * fitScale;
+
+      ctx.fillStyle = "rgba(217, 43, 43, 0.14)";
+      ctx.fillRect(rx, ry, rw, rh);
+      ctx.strokeStyle = "#d92b2b";
+      ctx.lineWidth = 2.2;
+      ctx.strokeRect(rx, ry, rw, rh);
+    }
+
+    function navigateFromMinimapClientPos(clientX, clientY) {
+      if (!minimapState) return;
+      const canvas = document.getElementById("treeMinimapCanvas");
+      const rect = canvas.getBoundingClientRect();
+      const px = (clientX - rect.left) * (canvas.width / rect.width);
+      const py = (clientY - rect.top) * (canvas.height / rect.height);
+
+      const targetUnscaledX = (px - minimapState.offsetX) / minimapState.fitScale;
+      const targetUnscaledY = (py - minimapState.offsetY) / minimapState.fitScale;
+
+      const scale = panzoomInstance.getScale();
+      const vpRect = viewport.getBoundingClientRect();
+      const canvasRect = treeCanvas.getBoundingClientRect();
+      const currentPan = panzoomInstance.getPan();
+
+      const desiredScreenX = vpRect.left + vpRect.width / 2;
+      const desiredScreenY = vpRect.top + vpRect.height / 2;
+      const currentScreenX = canvasRect.left + targetUnscaledX * scale;
+      const currentScreenY = canvasRect.top + targetUnscaledY * scale;
+
+      const dx = (desiredScreenX - currentScreenX) / scale;
+      const dy = (desiredScreenY - currentScreenY) / scale;
+      panzoomInstance.pan(currentPan.x + dx, currentPan.y + dy, { animate: false });
+    }
+
+    (function bindMinimapInteractions() {
+      const box = document.getElementById("treeMinimapBox");
+      if (!box) return;
+      let dragging = false;
+      box.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+        dragging = true;
+        box.setPointerCapture(e.pointerId);
+        navigateFromMinimapClientPos(e.clientX, e.clientY);
+      });
+      box.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        e.stopPropagation();
+        navigateFromMinimapClientPos(e.clientX, e.clientY);
+      });
+      box.addEventListener("pointerup", (e) => {
+        dragging = false;
+        try { box.releasePointerCapture(e.pointerId); } catch (err) {}
+      });
+    })();
 
     function zoomIn() { panzoomInstance.zoomIn(); }
     function zoomOut() { panzoomInstance.zoomOut(); }
@@ -4582,9 +4891,18 @@
       searchResults.style.display = "block";
     });
 
-    function focusMemberOnTree(id) {
+    function focusMemberOnTree(id, resetFilterIfHidden = true) {
       searchResults.style.display = "none";
       switchTab("tree");
+
+      if (resetFilterIfHidden && (treeBranchFilter !== "all" || treeLineageRootId !== null)) {
+        const visibleIds = new Set(getFilteredTreeMembers(membersData).map(x => x.id));
+        if (!visibleIds.has(id)) {
+          treeBranchFilter = "all";
+          treeLineageRootId = null;
+          renderTree(membersData);
+        }
+      }
 
       let current = membersData.find(m => m.id === id);
       while (current && current.parent_id) {
@@ -4617,7 +4935,6 @@
      * 6. MODAL CHI TIẾT, CẬP NHẬT THÔNG TIN & THÊM CON / CHÁU / ANH CHỊ EM / DÂU RỂ
      */
     function openMemberModal(id) {
-      if (window._suppressCardClickUntil && Date.now() < window._suppressCardClickUntil) return;
       const m = membersData.find(item => item.id === id);
       if (!m) return;
 
@@ -4690,8 +5007,9 @@
         <div class="modal-footer-actions">
           ${(!m.is_ancestor && children.length === 0 && canDeleteMember(m)) ? `<button class="btn-danger" onclick="deleteMember(${m.id})">🗑️ Xóa thành viên</button>` : `<span></span>`}
           <div class="modal-footer-right">
-            <button class="btn-locate-map" onclick="closeModal(); focusMemberOnMap(${m.id});">📍 Xem trên Bản đồ</button>
-            <button class="btn-locate-tree" onclick="closeModal(); focusMemberOnTree(${m.id});">🌳 Xem vị trí trên cây</button>
+            <button class="btn-cancel" style="padding:8px 11px; font-size:12px;" onclick="closeModal(); viewMemberLineage(${m.id});" title="Chỉ hiển thị từ Thủy Tổ đến người này và con cháu của họ">🧬 Mạch trực hệ</button>
+            <button class="btn-locate-map" onclick="closeModal(); focusMemberOnMap(${m.id});">📍 Bản đồ</button>
+            <button class="btn-locate-tree" onclick="closeModal(); focusMemberOnTree(${m.id});">🌳 Trên cây</button>
           </div>
         </div>
       `;
@@ -4705,28 +5023,10 @@
       const m = membersData.find(item => item.id === id);
       if (!m) return;
 
-      const isAdmin = currentSession && currentSession.role === "admin";
-      const invalidParentIds = getDescendantIds(m.id);
-      invalidParentIds.add(m.id);
-
-      const parentOptionsHTML = isAdmin && !m.is_ancestor ? `
-        <div class="form-group full" style="background:#fdf8e8; padding:8px 10px; border-radius:8px; border:1px solid #e6c67c;">
-          <label style="color:var(--primary-red);">🌳 Cha / Người sinh thành (Chuyển nhánh phả hệ)</label>
-          <select class="form-control" id="editParentId" onchange="onEditParentChange(this.value)">
-            ${membersData
-              .filter(cand => !invalidParentIds.has(cand.id))
-              .sort((a, b) => (a.generation - b.generation) || getGivenNameKey(a.full_name).localeCompare(getGivenNameKey(b.full_name), "vi"))
-              .map(cand => `<option value="${cand.id}" data-gen="${cand.generation}" ${cand.id === m.parent_id ? "selected" : ""}>Đời ${cand.generation} — ${cand.full_name} (${cand.branch || "Gốc"})</option>`)
-              .join("")}
-          </select>
-        </div>
-      ` : "";
-
       document.getElementById("modalName").textContent = `Cập nhật: ${m.full_name}`;
       document.getElementById("modalBody").innerHTML = `
         <form onsubmit="saveEditedMember(event, ${m.id})">
           <div class="form-grid">
-            ${parentOptionsHTML}
             <div class="form-group full">
               <label>Họ và tên *</label>
               <input type="text" class="form-control" id="editFullName" value="${m.full_name || ""}" required />
@@ -4792,28 +5092,11 @@
       const m = membersData.find(item => item.id === id);
       if (!m) return;
 
-      const parentSelectEl = document.getElementById("editParentId");
-      let nextParentId = m.parent_id;
-      if (parentSelectEl && currentSession && currentSession.role === "admin" && !m.is_ancestor) {
-        const parsedPid = parseInt(parentSelectEl.value, 10);
-        if (!isNaN(parsedPid)) {
-          const invalidIds = getDescendantIds(m.id);
-          invalidIds.add(m.id);
-          if (!invalidIds.has(parsedPid)) {
-            nextParentId = parsedPid;
-          }
-        }
-      }
-
-      const oldGen = m.generation;
-      const newGen = parseInt(document.getElementById("editGen").value, 10) || m.generation;
-
       const updatedFields = {
-        parent_id: nextParentId,
         full_name: document.getElementById("editFullName").value.trim(),
         gender: document.getElementById("editGender").value,
         branch: document.getElementById("editBranch").value.trim() || "Gốc",
-        generation: newGen,
+        generation: parseInt(document.getElementById("editGen").value, 10) || m.generation,
         role: document.getElementById("editRole").value.trim(),
         birth_year: document.getElementById("editBirth").value.trim(),
         death_year: document.getElementById("editDeath").value.trim(),
@@ -4854,15 +5137,7 @@
         return;
       }
 
-      const parentChanged = m.parent_id !== updatedFields.parent_id;
       Object.assign(m, updatedFields);
-      if (parentChanged) {
-        const siblings = membersData.filter(s => s.parent_id === m.parent_id && s.id !== m.id);
-        m.sort_order = siblings.reduce((mx, s) => Math.max(mx, s.sort_order ?? 0), 0) + 1;
-      }
-      if (newGen !== oldGen) {
-        shiftDescendantGenerations(m.id, newGen - oldGen);
-      }
       if (m.address) {
         geocodeAddressForMember(m);
       }
@@ -6973,6 +7248,7 @@ Nam mô A Di Đà Phật! (3 lần)`
     purgeExpiredClanEvents(true);
     updateTreeApprovalBadge();
     renderTree(membersData);
+    collapseToGen(2, false);
     renderDirectory();
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible" && supabaseClient) {
@@ -6980,7 +7256,10 @@ Nam mô A Di Đà Phật! (3 lần)`
       }
     });
     window.addEventListener("load", () => {
-      setTimeout(() => centerOnAncestor(false), 80);
+      setTimeout(() => {
+        centerOnAncestor(false);
+        scheduleMinimapDraw();
+      }, 90);
     });
   </script>
 </body>
