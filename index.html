@@ -609,16 +609,39 @@
       flex-shrink: 0;
     }
 
-    @media (max-width: 760px) {
+    @media (max-width: 960px) {
+      .nested-nav-panel {
+        left: 8px;
+        right: 8px;
+        width: auto;
+        max-width: calc(100vw - 16px);
+      }
       .nested-nav-panel.open {
-        flex-wrap: wrap;
-        max-height: calc(100dvh - 125px);
+        flex-direction: column;
+        flex-wrap: nowrap;
+        align-items: stretch;
+        max-height: calc(100dvh - 175px - env(safe-area-inset-bottom, 0px));
+        overflow-x: hidden;
         overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
+        padding: 6px 6px 28px 6px;
+        gap: 8px;
+        background: rgba(250, 246, 238, 0.97);
+        backdrop-filter: blur(6px);
+        border: 1.5px solid var(--primary-gold);
+        border-radius: 12px;
+        box-shadow: 0 14px 36px rgba(44, 34, 30, 0.34);
       }
       .nested-col {
-        min-width: 165px;
+        width: 100%;
+        min-width: 100%;
         max-width: 100%;
-        max-height: 42vh;
+        max-height: 36dvh;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
+        flex-shrink: 0;
       }
     }
 
@@ -5018,18 +5041,18 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
 
     function handleQuickPersonClick(event, levelIdx, memberId) {
       if (event) event.stopPropagation();
-      const isTouchOnly = window.matchMedia && !window.matchMedia("(hover: hover)").matches;
+      const isTouchOnly = (window.matchMedia && !window.matchMedia("(hover: hover)").matches) || window.innerWidth <= 960;
       const alreadyActive = quickLocatorState.hoveredChain[levelIdx] === memberId;
       const children = getSortedChildrenOf(memberId);
 
-      if (isTouchOnly && !alreadyActive && children.length > 0) {
-        onHoverQuickPerson(levelIdx, memberId);
-      } else if (isTouchOnly && alreadyActive && children.length === 0) {
-        selectAndJumpToMemberOnTree(memberId);
-      } else if (!isTouchOnly) {
-        onHoverQuickPerson(levelIdx, memberId);
+      if (isTouchOnly) {
+        if (children.length > 0 && !alreadyActive) {
+          onHoverQuickPerson(levelIdx, memberId);
+        } else {
+          selectAndJumpToMemberOnTree(memberId);
+        }
       } else {
-        selectAndJumpToMemberOnTree(memberId);
+        onHoverQuickPerson(levelIdx, memberId);
       }
     }
 
@@ -5096,6 +5119,8 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
       const gen3List = getBranchGen3Members(quickLocatorState.activeBranch);
       let columnsHTML = col1HTML;
 
+      const isMobileScreen = window.innerWidth <= 960;
+
       const renderPersonColumn = (headerTitle, peopleList, levelIdx) => {
         if (!peopleList || peopleList.length === 0) return "";
         return `
@@ -5113,11 +5138,14 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
                      ondblclick="selectAndJumpToMemberOnTree(${person.id})"
                      title="Di chuột/chạm để xem đời con • Kích đôi chuột để di chuyển tới ${escapeHtmlSafe(person.full_name)} trên bản đồ">
                   <span class="${colorClass}">${idx + 1}. ${escapeHtmlSafe(person.full_name)}</span>
-                  <span class="nested-item-sub">${orderLabel}${kids.length > 0 ? ` (${kids.length} con) ▸` : ""}</span>
+                  <span class="nested-item-sub" style="display:inline-flex; align-items:center; gap:5px; flex-shrink:0;">
+                    <span>${orderLabel}${kids.length > 0 ? ` (${kids.length} con) ${isMobileScreen ? '▾' : '▸'}` : ""}</span>
+                    ${isMobileScreen ? `<button type="button" onclick="event.stopPropagation(); selectAndJumpToMemberOnTree(${person.id});" style="background:var(--primary-red); color:#ffe89e; border:1px solid var(--primary-gold); border-radius:6px; padding:2px 6px; font-size:10px; font-weight:700; cursor:pointer;">📍 Tới</button>` : ""}
+                  </span>
                 </div>
               `;
             }).join("")}
-            <div class="nested-hint-bar">🔴 Nam (Đỏ) • 🔵 Nữ (Xanh) • Kích đôi chuột để chọn & tới vị trí</div>
+            <div class="nested-hint-bar">${isMobileScreen ? "👆 Chạm tên để mở đời con bên dưới • Bấm <b>📍 Tới</b> để định vị trên cây" : "🔴 Nam (Đỏ) • 🔵 Nữ (Xanh) • Kích đôi chuột để chọn & tới vị trí"}</div>
           </div>
         `;
       };
@@ -5147,11 +5175,29 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
       const barEl = document.getElementById("treeOverviewBar");
       if (barEl) {
         const barRect = barEl.getBoundingClientRect();
-        panel.style.top = Math.round(barRect.bottom + 4) + "px";
+        const topPos = Math.round(barRect.bottom + 6);
+        panel.style.top = topPos + "px";
+        if (isMobileScreen) {
+          const bottomNav = document.querySelector(".mobile-bottom-nav");
+          const bottomNavH = bottomNav ? bottomNav.getBoundingClientRect().height : 58;
+          const availH = Math.max(220, window.innerHeight - topPos - bottomNavH - 12);
+          panel.style.maxHeight = availH + "px";
+        } else {
+          panel.style.maxHeight = "";
+        }
       }
       panel.classList.add("open");
       requestAnimationFrame(() => {
-        panel.scrollLeft = panel.scrollWidth;
+        if (isMobileScreen) {
+          const cols = panel.querySelectorAll(".nested-col");
+          const lastCol = cols[cols.length - 1];
+          if (lastCol) {
+            lastCol.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          }
+          panel.scrollTop = panel.scrollHeight;
+        } else {
+          panel.scrollLeft = panel.scrollWidth;
+        }
       });
     }
 
