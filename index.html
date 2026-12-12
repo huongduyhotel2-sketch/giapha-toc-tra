@@ -3054,6 +3054,139 @@
       cursor: pointer;
     }
 
+
+    /* --- TRẠNG THÁI CHỜ DUYỆT CỤC BỘ (PENDING UI) & HỘP XÁC NHẬN CHỐNG SPAM --- */
+    .pending-local-banner {
+      margin-top: 7px;
+      width: 100%;
+      background: #fef9c3;
+      border: 1.5px solid #f59e0b;
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #854d0e;
+      text-align: left;
+      line-height: 1.38;
+      box-shadow: 0 1px 4px rgba(245, 158, 11, 0.16);
+    }
+
+    .pending-local-banner.in-modal {
+      font-size: 12.5px;
+      padding: 9px 12px;
+      margin-top: 0;
+      margin-bottom: 12px;
+      border-radius: 9px;
+    }
+
+    .member-card.pending-new-card {
+      border: 2px dashed #d97706 !important;
+      background: linear-gradient(180deg, #fffdf2 0%, #fef3c7 100%) !important;
+      opacity: 0.86;
+    }
+
+    .pending-badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 10px;
+      background: #f59e0b;
+      color: #451a03;
+      border: 1px solid #d97706;
+    }
+
+    .my-pending-pill {
+      background: #fef3c7 !important;
+      color: #92400e !important;
+      border: 1.5px solid #f59e0b !important;
+      font-weight: 800 !important;
+    }
+
+    .btn-save:disabled,
+    .btn-post-event:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      filter: grayscale(0.2);
+    }
+
+    /* Hộp thông báo xác nhận trung tâm màn hình sau khi gửi đề xuất */
+    .confirm-popup-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(28, 20, 16, 0.65);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 950;
+    }
+
+    .confirm-popup-card {
+      background: #fffdf9;
+      border: 2.5px solid var(--primary-gold);
+      border-radius: 16px;
+      max-width: 440px;
+      width: 100%;
+      padding: 22px 20px 18px 20px;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.36);
+      text-align: center;
+      animation: slideUp 0.2s ease;
+    }
+
+    .confirm-popup-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: #dcfce7;
+      border: 2px solid #16a34a;
+      color: #15803d;
+      font-size: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 12px auto;
+    }
+
+    .confirm-popup-text {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-dark);
+      line-height: 1.55;
+      margin-bottom: 16px;
+    }
+
+    .confirm-popup-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      background: #fef9c3;
+      border: 1px solid #fde047;
+      border-radius: 8px;
+      padding: 7px 10px;
+      margin-bottom: 16px;
+      line-height: 1.45;
+    }
+
+    .btn-confirm-understood {
+      background: linear-gradient(135deg, #6e1414 0%, #8b1e1e 100%);
+      color: #ffe89e;
+      border: 1.5px solid var(--primary-gold);
+      padding: 10px 28px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(139, 30, 30, 0.28);
+      transition: transform 0.15s, background 0.15s;
+    }
+
+    .btn-confirm-understood:hover {
+      transform: translateY(-1px);
+      background: #5c1010;
+    }
   </style>
 </head>
 <body>
@@ -3157,6 +3290,9 @@
         </button>
         <div class="nested-nav-panel" id="nestedNavPanel" onmouseenter="handleQuickLocatorHoverOpen()" onmouseleave="handleQuickLocatorHoverLeave()" onclick="event.stopPropagation()"></div>
       </div>
+      <button type="button" class="tree-overview-pill my-pending-pill" id="btnMyPendingProposals" style="display:none;" onclick="openMyPendingProposalsModal()" title="Xem các đề xuất cập nhật / thêm mới bạn vừa gửi đang chờ duyệt">
+        ⏳ Đề xuất của tôi (<span id="myPendingProposalsCount">0</span>)
+      </button>
       <span id="activeLineageTag" style="display:none;"></span>
     </div>
 
@@ -3487,6 +3623,20 @@
     </div>
   </div>
 
+  <!-- HỘP THÔNG BÁO XÁC NHẬN GỬI ĐỀ XUẤT THÀNH CÔNG (GIỮA MÀN HÌNH) -->
+  <div class="confirm-popup-overlay" id="proposalConfirmPopup" onclick="if(event.target===this) closeProposalConfirmPopup()">
+    <div class="confirm-popup-card" onclick="event.stopPropagation()">
+      <div class="confirm-popup-icon">✅</div>
+      <div class="confirm-popup-text" id="proposalConfirmMainText">
+        ✅ Đã ghi nhận đề xuất của bạn! Thông tin này đang chờ Trưởng chi kiểm tra và phê duyệt trước khi cập nhật chính thức lên cây phả hệ chung.
+      </div>
+      <div class="confirm-popup-sub" id="proposalConfirmSubText">
+        ⏳ Trên máy của bạn đã hiển thị trạng thái <strong>Chờ duyệt</strong> để bạn tiện theo dõi. Khi Trưởng chi phê duyệt, thông tin sẽ tự động cập nhật chính thức cho toàn họ.
+      </div>
+      <button type="button" class="btn-confirm-understood" onclick="closeProposalConfirmPopup()">Đã hiểu</button>
+    </div>
+  </div>
+
 
   <!-- =================================================================
        CỔNG ĐĂNG NHẬP 3 CẤP (CON CHÁU / TRƯỞNG CHI / ADMIN TỔNG)
@@ -3505,9 +3655,8 @@
       <form class="login-form-body" id="loginForm" onsubmit="handleLoginSubmit(event)">
         <div id="loginFieldsContainer"></div>
         <button type="submit" class="btn-save" style="width:100%; padding:10px; font-size:13.5px;">🔐 Truy cập Gia Phả</button>
-        <div style="display:flex; justify-content:space-between; align-items:center; font-size:11.5px; color:var(--text-muted);">
-          <span id="loginHintText">Nhập Họ tên & SĐT đã đăng ký trong họ</span>
-          <button type="button" class="btn-cancel" style="padding:4px 9px; font-size:11px;" onclick="loginAsGuest()">Xem nhanh (Khách)</button>
+        <div style="text-align:center; font-size:11.5px; color:var(--text-muted); line-height:1.4;">
+          <span id="loginHintText">Điền Họ tên & Số điện thoại (bắt buộc) để vào xem toàn bộ Gia Phả</span>
         </div>
       </form>
     </div>
@@ -3728,6 +3877,9 @@
       }
       if (!Array.isArray(cfg.branchReps)) {
         cfg.branchReps = [];
+      }
+      if (!Array.isArray(cfg.memberAccessLogs)) {
+        cfg.memberAccessLogs = [];
       }
       // Loại bỏ các tên set cứng cũ (như Trà Quang Ân hoặc tài khoản mặc định chưa đăng ký SĐT)
       cfg.branchReps = cfg.branchReps.filter(rep => {
@@ -4058,10 +4210,8 @@ Dữ liệu hiện tại sẽ được sao lưu tự động trước khi ghi đ
         return member.branch === currentSession.branch || member.branch === "Gốc";
       }
       if (currentSession.role === "member") {
-        // Con cháu có thể gửi đề xuất chỉnh sửa cho bản thân, con ruột hoặc thành viên cùng Chi (chờ Trưởng Chi / Admin duyệt)
-        return member.id === currentSession.memberId ||
-               member.parent_id === currentSession.memberId ||
-               (currentSession.branch && member.branch === currentSession.branch);
+        // Con cháu được tự do xem và gửi đề xuất chỉnh sửa/thêm mới (chờ Trưởng Chi hoặc Admin phê duyệt)
+        return true;
       }
       return false;
     }
@@ -4151,16 +4301,19 @@ Dữ liệu hiện tại sẽ được sao lưu tự động trước khi ghi đ
       const submitBtn = document.querySelector("#loginForm button[type='submit']");
 
       if (role === "member") {
-        if (submitBtn) submitBtn.innerHTML = "🔐 Truy cập Gia Phả";
-        hint.textContent = "Con cháu đăng nhập bằng Họ tên & SĐT trong danh bạ";
+        if (submitBtn) submitBtn.innerHTML = "🔓 Vào xem Gia Phả Tộc TRÀ";
+        hint.textContent = "Điền Họ tên & Số điện thoại (bắt buộc) để vào ứng dụng; mọi đề xuất sửa/thêm sẽ chờ Trưởng Chi duyệt";
         container.innerHTML = `
-          <div class="form-group">
-            <label>Họ và tên thành viên *</label>
-            <input type="text" class="form-control" id="loginMemberName" placeholder="VD: Trà Quang Huy" required />
+          <div style="background:#fdf8e8; border:1px solid #e6d29c; border-radius:8px; padding:8px 10px; font-size:11.5px; color:#6b4408; line-height:1.45;">
+            ℹ️ Vui lòng nhập <strong>Họ tên</strong> và <strong>Số điện thoại</strong> (bắt buộc) để truy cập tự do toàn bộ Gia Phả. Khi cần thêm mới hoặc chỉnh sửa thông tin, đề nghị của bạn sẽ được gửi tới <strong>Trưởng Chi / Admin</strong> xét duyệt.
           </div>
           <div class="form-group">
-            <label>Số điện thoại *</label>
-            <input type="tel" class="form-control" id="loginMemberPhone" placeholder="VD: 0906112244" required />
+            <label>Họ và tên của bạn *</label>
+            <input type="text" class="form-control" id="loginMemberName" placeholder="Nhập họ và tên của bạn..." required />
+          </div>
+          <div class="form-group">
+            <label>Số điện thoại liên hệ *</label>
+            <input type="tel" class="form-control" id="loginMemberPhone" placeholder="Nhập số điện thoại của bạn..." required />
           </div>
         `;
       } else if (role === "branch") {
@@ -4264,25 +4417,41 @@ Dữ liệu hiện tại sẽ được sao lưu tự động trước khi ghi đ
     function handleLoginSubmit(e) {
       e.preventDefault();
       if (selectedLoginRole === "member") {
-        const nameInput = removeAccents(document.getElementById("loginMemberName").value.trim());
-        const phoneInput = document.getElementById("loginMemberPhone").value.replace(/\s+/g, "");
+        const rawName = document.getElementById("loginMemberName").value.trim();
+        const rawPhone = document.getElementById("loginMemberPhone").value.replace(/\s+/g, "").trim();
 
-        const matched = membersData.find(m =>
-          removeAccents(m.full_name).includes(nameInput) &&
-          (m.phone || "").replace(/\s+/g, "") === phoneInput &&
-          phoneInput.length >= 8
-        );
-
-        if (!matched) {
-          alert("Không tìm thấy thành viên khớp Họ tên và Số điện thoại trong Danh bạ! Vui lòng kiểm tra lại hoặc liên hệ Đại diện Chi / Admin.");
+        if (rawName.length < 2 || rawPhone.length < 6) {
+          alert("Vui lòng điền đầy đủ Họ tên và Số điện thoại (tối thiểu 6 chữ số) để tiếp tục!");
           return;
         }
+
+        const normName = removeAccents(rawName);
+        const matched = membersData.find(m =>
+          removeAccents(m.full_name).includes(normName) &&
+          (m.phone || "").replace(/\s+/g, "") === rawPhone
+        );
+
+        const now = new Date();
+        const accessTime = now.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) + " " + now.toLocaleDateString("vi-VN");
+        if (!Array.isArray(accountsConfig.memberAccessLogs)) {
+          accountsConfig.memberAccessLogs = [];
+        }
+        accountsConfig.memberAccessLogs.unshift({
+          id: Date.now(),
+          fullName: rawName,
+          phone: rawPhone,
+          matchedMember: matched ? matched.full_name : "",
+          time: accessTime
+        });
+        accountsConfig.memberAccessLogs = accountsConfig.memberAccessLogs.slice(0, 500);
+
         currentSession = {
           role: "member",
-          displayName: matched.full_name,
+          displayName: rawName,
+          phone: rawPhone,
           roleLabel: "Con cháu",
-          memberId: matched.id,
-          branch: matched.branch
+          memberId: matched ? matched.id : null,
+          branch: matched ? matched.branch : ""
         };
       } else if (selectedLoginRole === "branch") {
         if (branchAuthSubMode === "register") {
@@ -4420,7 +4589,8 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
       persistLocalState();
       applySessionUI();
       document.getElementById("loginOverlay").style.display = "none";
-      addSystemLog("login", `${currentSession.displayName} (${currentSession.roleLabel})`, "Đăng nhập hệ thống");
+      const phoneTag = currentSession.phone ? ` — SĐT: ${currentSession.phone}` : "";
+      addSystemLog("login", `${currentSession.displayName} (${currentSession.roleLabel}${phoneTag})`, "Truy cập hệ thống Gia Phả");
       showToast(`👋 Xin chào ${currentSession.displayName} (${currentSession.roleLabel})`);
     }
     function loginAsGuest() {
@@ -4681,12 +4851,30 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
               </div>
             `).join("");
 
+        const visitors = Array.isArray(accountsConfig.memberAccessLogs) ? accountsConfig.memberAccessLogs : [];
+        const visitorRows = visitors.length === 0
+          ? `<div style="padding:12px; text-align:center; color:var(--text-muted); font-size:12px;">Chưa có lượt truy cập nào từ Con cháu.</div>`
+          : visitors.map(v => `
+              <div class="log-row">
+                <div>
+                  <strong>${escapeHtmlSafe(v.fullName)}</strong> — 📞 <a href="tel:${escapeHtmlSafe(v.phone)}" style="color:#1c6b32; font-weight:700; text-decoration:none;">${escapeHtmlSafe(v.phone)}</a>
+                  ${v.matchedMember ? `<span style="font-size:11px; color:var(--text-muted);"> (Khớp: ${escapeHtmlSafe(v.matchedMember)})</span>` : ""}
+                </div>
+                <span class="log-time">${escapeHtmlSafe(v.time)}</span>
+              </div>
+            `).join("");
+
         container.innerHTML = `
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <span style="font-size:12px; color:var(--text-muted);">Ghi nhận lịch sử đăng nhập & chỉnh sửa dữ liệu phả hệ</span>
+          <div style="font-weight:700; color:var(--primary-red); font-size:13px; margin-bottom:6px;">
+            👨‍👩‍👧‍👦 Danh sách Con cháu đã điền thông tin truy cập (${visitors.length} lượt)
+          </div>
+          <div class="log-list" style="max-height:165px; margin-bottom:12px;">${visitorRows}</div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <span style="font-weight:700; color:var(--primary-red); font-size:13px;">📜 Nhật ký đăng nhập & chỉnh sửa dữ liệu phả hệ</span>
             <button class="btn-danger" style="padding:4px 9px; font-size:11px;" onclick="clearSystemLogs()">Xóa nhật ký</button>
           </div>
-          <div class="log-list">${rows}</div>
+          <div class="log-list" style="max-height:190px;">${rows}</div>
         `;
       } else {
         const isConnected = Boolean(supabaseConfig.url && supabaseConfig.anonKey);
@@ -5723,6 +5911,98 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
       activateCompactByBranchView(true);
     }
 
+    function getLocalDeviceId() {
+      let devId = localStorage.getItem("giapha_device_id_v1");
+      if (!devId) {
+        devId = "dev_" + Date.now() + "_" + Math.random().toString(36).slice(2, 9);
+        try { localStorage.setItem("giapha_device_id_v1", devId); } catch (e) {}
+      }
+      return devId;
+    }
+
+    function isMyPendingItem(item) {
+      if (!item) return false;
+      const myDev = getLocalDeviceId();
+      if (item.deviceId && item.deviceId === myDev) return true;
+      if (currentSession && currentSession.role === "member") {
+        const myPhone = (currentSession.phone || "").replace(/\s+/g, "").trim();
+        const itemPhone = (item.authorPhone || "").replace(/\s+/g, "").trim();
+        if (myPhone && itemPhone && myPhone === itemPhone) return true;
+      }
+      return false;
+    }
+
+    function getMyPendingEditsForMember(memberId) {
+      return (pendingTreeEdits || []).filter(
+        item => item.actionType !== "add_member" && item.memberId === memberId && isMyPendingItem(item)
+      );
+    }
+
+    function formatPendingProposalSummary(item) {
+      if (!item) return "";
+      if (item.actionType === "edit_member" && item.newData) {
+        const labels = {
+          full_name: "Tên",
+          gender: "Giới tính",
+          branch: "Chi",
+          generation: "Đời",
+          role: "Vai trò",
+          birth_year: "Năm sinh",
+          death_year: "Năm mất",
+          death_lunar: "Ngày kỵ",
+          phone: "SĐT",
+          spouse: "Phối ngẫu",
+          address: "Nơi ở",
+          notes: "Ghi chú"
+        };
+        const changes = [];
+        Object.keys(labels).forEach(k => {
+          const oldV = String((item.oldData && item.oldData[k]) ?? "");
+          const newV = String(item.newData[k] ?? "");
+          if (oldV !== newV) {
+            const dispV = k === "gender" ? (newV === "female" ? "Nữ phái" : "Đinh") : (newV || "(xóa trống)");
+            changes.push(`${labels[k]}: ${dispV}`);
+          }
+        });
+        return changes.length > 0 ? changes.join("; ") : "Cập nhật hồ sơ";
+      }
+      if (item.actionType === "add_inlaw") {
+        return `Thêm phối ngẫu ${item.inlawName || ""}`;
+      }
+      if (item.actionType === "update_photo") {
+        return "Cập nhật ảnh chân dung mới";
+      }
+      if (item.actionType === "move_sibling") {
+        return item.summaryText || "Đổi thứ tự trên cây";
+      }
+      if (item.actionType === "add_member" && item.newData) {
+        return `Thêm ${item.relLabel || "thành viên"}: ${item.newData.full_name}`;
+      }
+      return "Đề xuất chỉnh sửa";
+    }
+
+    function getAugmentedTreeList(visibleList) {
+      const myPendingAdds = (pendingTreeEdits || []).filter(
+        item => item.actionType === "add_member" && item.newData && isMyPendingItem(item)
+      );
+      if (myPendingAdds.length === 0) return visibleList;
+
+      const existingIds = new Set(visibleList.map(m => m.id));
+      const virtualNodes = [];
+      myPendingAdds.forEach(item => {
+        const d = item.newData;
+        if (d.parent_id !== null && !existingIds.has(d.parent_id)) return;
+        virtualNodes.push({
+          ...d,
+          id: `pending_${item.id}`,
+          _pendingEditId: item.id,
+          _isLocalPendingNew: true,
+          sort_order: (d.sort_order || 999) + 1000
+        });
+      });
+      return visibleList.concat(virtualNodes);
+    }
+
     function buildHierarchy(flatList, parentId = null) {
       return flatList
         .filter(item => item.parent_id === parentId)
@@ -5747,11 +6027,13 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
       if (!nodes || nodes.length === 0) return "";
       let html = "<ul>";
       nodes.forEach((node, idx) => {
+        const isPendingNew = Boolean(node._isLocalPendingNew);
         const hasChildren = node.children && node.children.length > 0;
         const descCount = hasChildren ? countSubtreeNodes(node) : 0;
         const isRootNode = node.is_ancestor || node.parent_id === null;
         const isFemale = node.gender === "female";
         const genderClass = isRootNode ? "ancestor" : (isFemale ? "female" : "male");
+        const pendingCardClass = isPendingNew ? " pending-new-card" : "";
         const genderLabel = isFemale ? "Nữ" : "Đinh";
 
         const yearText = node.death_year
@@ -5765,11 +6047,13 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
              </div>`
           : `<div class="portrait-ring" title="Chưa có ảnh chân dung">
                <div class="portrait-placeholder">${getInitials(node.full_name)}</div>
-               <span class="portrait-cam-badge">📷</span>
+               ${isPendingNew ? "" : '<span class="portrait-cam-badge">📷</span>'}
              </div>`;
 
         let badgeHTML = "";
-        if (isRootNode) {
+        if (isPendingNew) {
+          badgeHTML = `<span class="pending-badge-pill">⏳ Chờ duyệt</span><span class="gen-badge">Đời ${node.generation} • ${genderLabel}</span>`;
+        } else if (isRootNode) {
           badgeHTML = `<span class="gen-badge">Đời 1 • Thủy Tổ</span>`;
         } else {
           badgeHTML = `<span class="gen-badge">Đời ${node.generation} • ${genderLabel}</span>`;
@@ -5778,23 +6062,35 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
           }
         }
 
-        // Nút mũi tên trái/phải ngay trên thẻ để đổi thứ tự anh chị em trong nhánh
-        const moveControlsHTML = (!isRootNode && nodes.length > 1) ? `
+        // Kiểm tra xem người dùng hiện tại có đề xuất sửa đang chờ duyệt cho thành viên này không
+        const myEditsOnNode = isPendingNew ? [] : getMyPendingEditsForMember(node.id);
+        const pendingEditBannerHTML = myEditsOnNode.length > 0
+          ? `<div class="pending-local-banner">⏳ Bạn đã đề xuất cập nhật: ${escapeHtmlSafe(formatPendingProposalSummary(myEditsOnNode[0]))} — Đang chờ Trưởng chi duyệt</div>`
+          : "";
+
+        // Nút mũi tên trái/phải ngay trên thẻ để đổi thứ tự anh chị em trong nhánh (ẩn nếu đang có đề xuất đổi vị trí hoặc thẻ tạm)
+        const hasPendingMove = myEditsOnNode.some(e => e.actionType === "move_sibling");
+        const moveControlsHTML = (!isRootNode && !isPendingNew && !hasPendingMove && nodes.length > 1) ? `
           <div class="card-quick-move">
             <button class="move-arrow-btn" style="visibility:${idx > 0 ? 'visible' : 'hidden'}" onclick="moveSibling(event, ${node.id}, -1)" title="Chuyển sang trái">◀</button>
             <button class="move-arrow-btn" style="visibility:${idx < nodes.length - 1 ? 'visible' : 'hidden'}" onclick="moveSibling(event, ${node.id}, 1)" title="Chuyển sang phải">▶</button>
           </div>
         ` : "";
 
+        const cardClickAttr = isPendingNew
+          ? `openPendingNewMemberModal(${node._pendingEditId})`
+          : `openMemberModal(${node.id})`;
+
         html += `<li id="node-li-${node.id}" data-gen="${node.generation}" data-desc="${descCount}">`;
         html += `
-          <div class="member-card ${genderClass}" id="card-${node.id}" onclick="openMemberModal(${node.id})">
+          <div class="member-card ${genderClass}${pendingCardClass}" id="card-${node.id}" onclick="${cardClickAttr}">
             ${moveControlsHTML}
             ${portraitHTML}
             <div class="card-badges">${badgeHTML}</div>
             <div class="member-name">${node.full_name}</div>
             ${yearText ? `<div class="member-dates">${yearText}</div>` : ""}
             ${node.spouse ? `<div class="member-spouse">Phối ngẫu: <strong>${node.spouse}</strong></div>` : ""}
+            ${pendingEditBannerHTML}
           </div>
         `;
 
@@ -5818,7 +6114,7 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
         .map(li => li.id.replace("node-li-", ""));
 
       syncTreeOverviewControlsUI();
-      const visibleList = getFilteredTreeMembers(data);
+      const visibleList = getAugmentedTreeList(getFilteredTreeMembers(data));
       const hierarchy = buildHierarchy(visibleList, null);
       document.getElementById("treeRoot").innerHTML = createTreeHTML(hierarchy);
 
@@ -6399,40 +6695,61 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
         ? `<img src="${modalImgSrc}" alt="${m.full_name}" />`
         : `<div class="modal-portrait-placeholder">${getInitials(m.full_name)}</div>`;
 
+      const myPendingEdits = getMyPendingEditsForMember(m.id);
+      const hasPendingEditInfo = myPendingEdits.some(e => e.actionType === "edit_member");
+      const hasPendingInlaw = myPendingEdits.some(e => e.actionType === "add_inlaw");
+      const hasPendingPhoto = myPendingEdits.some(e => e.actionType === "update_photo");
+      const hasPendingMove = myPendingEdits.some(e => e.actionType === "move_sibling");
+
+      const myPendingModalBannerHTML = myPendingEdits.length > 0
+        ? myPendingEdits.map(pe => `
+            <div class="pending-local-banner in-modal">
+              ⏳ Bạn đã đề xuất cập nhật: <strong>${escapeHtmlSafe(formatPendingProposalSummary(pe))}</strong> — Đang chờ Trưởng chi duyệt
+            </div>
+          `).join("")
+        : "";
+
       document.getElementById("modalName").textContent = m.full_name;
       document.getElementById("modalBody").innerHTML = `
+        ${myPendingModalBannerHTML}
         <!-- Thanh thao tác trực tiếp trên thành viên (bố cục gọn 3 hàng, kiểm soát theo phân quyền) -->
         ${canEditMember(m) ? `
         <div class="member-action-toolbar">
           <div class="toolbar-top-row">
             <div class="toolbar-title">Thao tác phả hệ ${canApplyDirectTreeChange(m.branch) ? "(Hiển thị ngay)" : "(Chờ Trưởng Chi / Admin duyệt)"}</div>
-            ${m.parent_id !== null ? `
+            ${(m.parent_id !== null && !hasPendingMove) ? `
               <div class="toolbar-move-group">
                 <button class="act-btn" ${!canMoveLeft ? "disabled" : ""} onclick="moveSibling(null, ${m.id}, -1, true)" title="Đổi thứ tự sang trái trên cây">⬅️ Chuyển trái</button>
                 <button class="act-btn" ${!canMoveRight ? "disabled" : ""} onclick="moveSibling(null, ${m.id}, 1, true)" title="Đổi thứ tự sang phải trên cây">➡️ Chuyển phải</button>
               </div>
             ` : ""}
           </div>
+          ${!hasPendingEditInfo ? `
           <div class="toolbar-edit-row">
             <button class="act-btn primary-edit" onclick="openEditMemberForm(${m.id})">✏️ Cập nhật thông tin</button>
           </div>
+          ` : `
+          <div style="font-size:11.5px; color:#92400e; font-weight:600;">
+            🔒 Mục cập nhật thông tin cá nhân đang chờ duyệt (tạm khóa gửi trùng).
+          </div>
+          `}
           <div class="toolbar-add-row">
             <button class="act-btn" onclick="openAddRelationForm(${m.id}, 'child')">➕ Con</button>
             <button class="act-btn" onclick="openAddRelationForm(${m.id}, 'grandchild')">➕ Cháu</button>
             <button class="act-btn" ${m.parent_id === null ? "disabled title='Thủy Tổ không có anh/chị/em cùng cấp'" : ""} onclick="openAddRelationForm(${m.id}, 'sibling')">➕ Anh/Chị/Em</button>
-            <button class="act-btn" onclick="openAddRelationForm(${m.id}, 'inlaw')">💍 Dâu / Rể</button>
+            ${!hasPendingInlaw ? `<button class="act-btn" onclick="openAddRelationForm(${m.id}, 'inlaw')">💍 Dâu / Rể</button>` : ""}
           </div>
         </div>
         ` : `<div style="background:#f6f1e7; border:1px solid #e2d5bf; border-radius:8px; padding:8px 11px; margin-bottom:12px; font-size:12px; color:var(--text-muted);">🔒 Bạn đang ở chế độ xem hồ sơ. Đăng nhập bằng tài khoản của thành viên, Trưởng Chi hoặc Admin để chỉnh sửa.</div>`}
 
         <div class="modal-portrait-section">
           <div class="modal-portrait-frame">${portraitPreview}</div>
-          ${canEditMember(m) ? `
+          ${(canEditMember(m) && !hasPendingPhoto) ? `
             <label class="upload-photo-btn" for="avatarFileInput">
               📷 ${modalImgSrc ? "Thay đổi ảnh chân dung" : "Tải lên ảnh chân dung"}
             </label>
             <input type="file" id="avatarFileInput" accept="image/*" style="display:none;" onchange="handleDualLayerUpload(event, ${m.id})" />
-          ` : ""}
+          ` : (hasPendingPhoto ? `<span style="font-size:11.5px; color:#92400e; font-weight:700;">⏳ Ảnh chân dung mới đang chờ Trưởng chi duyệt</span>` : "")}
         </div>
 
         <div class="info-row"><span class="info-label">Thế hệ / Chi phái:</span><span class="info-val">Đời thứ ${m.generation} (${m.branch || "Gốc"} • ${m.role || "Thành viên"})</span></div>
@@ -6528,10 +6845,29 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
       `;
     }
 
+    function lockSubmitButton(formOrEvent, loadingLabel = "⏳ Đang gửi...") {
+      const form = formOrEvent && formOrEvent.target ? formOrEvent.target : formOrEvent;
+      if (!form || !form.querySelector) return () => {};
+      const btn = form.querySelector("button[type='submit']");
+      if (!btn) return () => {};
+      if (btn.dataset.submitting === "1") return null;
+      btn.dataset.submitting = "1";
+      const origHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = loadingLabel;
+      return () => {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+        delete btn.dataset.submitting;
+      };
+    }
+
     function saveEditedMember(event, id) {
       event.preventDefault();
+      const unlockBtn = lockSubmitButton(event, "⏳ Đang gửi...");
+      if (unlockBtn === null) return;
       const m = membersData.find(item => item.id === id);
-      if (!m) return;
+      if (!m) { unlockBtn(); return; }
 
       const updatedFields = {
         full_name: document.getElementById("editFullName").value.trim(),
@@ -6740,6 +7076,8 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
 
     function saveInLaw(event, baseId) {
       event.preventDefault();
+      const unlockBtn = lockSubmitButton(event, "⏳ Đang gửi...");
+      if (unlockBtn === null) return;
       const targetVal = document.getElementById("inlawTarget").value;
       const inlawName = document.getElementById("inlawName").value.trim();
       const inlawBirth = document.getElementById("inlawBirth").value.trim();
@@ -6787,8 +7125,10 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
 
     function saveNewMember(event, baseId, relType) {
       event.preventDefault();
+      const unlockBtn = lockSubmitButton(event, "⏳ Đang gửi...");
+      if (unlockBtn === null) return;
       const base = membersData.find(m => m.id === baseId);
-      if (!base) return;
+      if (!base) { unlockBtn(); return; }
 
       let parentId = base.id;
       if (relType === "sibling") {
@@ -7004,22 +7344,110 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
      * HỆ THỐNG HÀNG CHỜ DUYỆT CHỈNH SỬA CÂY PHẢ HỆ (TRƯỞNG CHI & ADMIN)
      * =================================================================
      */
+    function showProposalConfirmedPopup(mainMsg, subMsg) {
+      const overlay = document.getElementById("proposalConfirmPopup");
+      const mainEl = document.getElementById("proposalConfirmMainText");
+      const subEl = document.getElementById("proposalConfirmSubText");
+      if (mainEl) {
+        mainEl.textContent = mainMsg || "✅ Đã ghi nhận đề xuất của bạn! Thông tin này đang chờ Trưởng chi kiểm tra và phê duyệt trước khi cập nhật chính thức lên cây phả hệ chung.";
+      }
+      if (subEl) {
+        subEl.innerHTML = subMsg || '⏳ Trên máy của bạn đã hiển thị trạng thái <strong>Chờ duyệt</strong> để bạn tiện theo dõi. Khi Trưởng chi phê duyệt, thông tin sẽ tự động cập nhật chính thức cho toàn họ.';
+      }
+      if (overlay) {
+        overlay.style.display = "flex";
+      }
+    }
+
+    function closeProposalConfirmPopup() {
+      const overlay = document.getElementById("proposalConfirmPopup");
+      if (overlay) overlay.style.display = "none";
+    }
+
+    function openPendingNewMemberModal(pendingEditId) {
+      const item = (pendingTreeEdits || []).find(p => p.id === pendingEditId);
+      if (!item || !item.newData) return;
+      const d = item.newData;
+      const parent = membersData.find(p => p.id === d.parent_id);
+      document.getElementById("modalName").textContent = `${d.full_name} (Chờ duyệt)`;
+      document.getElementById("modalBody").innerHTML = `
+        <div class="pending-local-banner in-modal">
+          ⏳ <strong>Đề xuất thêm thành viên mới — Đang chờ Trưởng chi duyệt</strong><br/>
+          Thông tin này chỉ tạm hiển thị trên máy của bạn để tiện theo dõi. Khi Trưởng chi phê duyệt, thẻ sẽ tự động chuyển sang hiển thị chính thức cho toàn họ.
+        </div>
+        <div class="info-row"><span class="info-label">Họ và tên đề xuất:</span><span class="info-val">${escapeHtmlSafe(d.full_name)}</span></div>
+        <div class="info-row"><span class="info-label">Quan hệ phả hệ:</span><span class="info-val">${escapeHtmlSafe(item.relLabel || "Thành viên")} của ${escapeHtmlSafe(parent ? parent.full_name : (item.baseName || ""))}</span></div>
+        <div class="info-row"><span class="info-label">Thế hệ / Chi phái:</span><span class="info-val">Đời thứ ${d.generation} (${escapeHtmlSafe(d.branch || "Chi 1")})</span></div>
+        <div class="info-row"><span class="info-label">Phân loại:</span><span class="info-val">${d.gender === "female" ? "Nữ phái (Con gái)" : "Đinh (Con trai)"}</span></div>
+        ${d.birth_year ? `<div class="info-row"><span class="info-label">Năm sinh:</span><span class="info-val">${escapeHtmlSafe(d.birth_year)}</span></div>` : ""}
+        ${d.spouse ? `<div class="info-row"><span class="info-label">Phối ngẫu:</span><span class="info-val">${escapeHtmlSafe(d.spouse)}</span></div>` : ""}
+        ${d.phone ? `<div class="info-row"><span class="info-label">Điện thoại:</span><span class="info-val">${escapeHtmlSafe(d.phone)}</span></div>` : ""}
+        ${d.address ? `<div class="info-row"><span class="info-label">Nơi ở:</span><span class="info-val">${escapeHtmlSafe(d.address)}</span></div>` : ""}
+        <div class="info-row"><span class="info-label">Thời gian gửi:</span><span class="info-val">${escapeHtmlSafe(item.createdAt || "")}</span></div>
+        <div class="form-actions">
+          <button type="button" class="btn-save" onclick="closeModal()">Đã hiểu</button>
+        </div>
+      `;
+      document.getElementById("memberModal").style.display = "flex";
+    }
+
+    function openMyPendingProposalsModal() {
+      const myItems = (pendingTreeEdits || []).filter(item => isMyPendingItem(item));
+      document.getElementById("modalName").textContent = `⏳ Đề xuất của tôi đang chờ duyệt (${myItems.length})`;
+      if (myItems.length === 0) {
+        document.getElementById("modalBody").innerHTML = `
+          <div style="text-align:center; padding:22px 14px; background:#faf6ee; border:1px dashed #d8c7ab; border-radius:10px; color:var(--text-muted); font-size:13px;">
+            ✅ Tất cả đề xuất của bạn đã được xử lý hoặc chưa có đề xuất nào đang chờ duyệt.
+          </div>
+        `;
+      } else {
+        document.getElementById("modalBody").innerHTML = `
+          <div style="font-size:12.5px; color:var(--text-muted); margin-bottom:10px;">
+            Danh sách các đề xuất cập nhật / thêm mới bạn đã gửi lên Trưởng chi. Khi được phê duyệt, mục tương ứng sẽ tự động cập nhật chính thức lên cây phả hệ chung.
+          </div>
+          <div style="display:flex; flex-direction:column; gap:9px;">
+            ${myItems.map(item => `
+              <div class="pending-local-banner in-modal" style="margin-bottom:0;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+                  <strong>${escapeHtmlSafe(item.memberName)} (${escapeHtmlSafe(item.branch || "Gốc")} • Đời ${item.generation || "?"})</strong>
+                  <span style="font-size:11px; color:#78350f;">${escapeHtmlSafe(item.createdAt || "")}</span>
+                </div>
+                <div>⏳ Nội dung đề xuất: <strong>${escapeHtmlSafe(formatPendingProposalSummary(item))}</strong> — Đang chờ Trưởng chi duyệt</div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      }
+      document.getElementById("memberModal").style.display = "flex";
+    }
+
     function queuePendingTreeEdit(payload) {
       const now = new Date();
       const createdAt = now.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) + " " + now.toLocaleDateString("vi-VN");
       const entry = {
         id: Date.now() + Math.floor(Math.random() * 1000),
+        deviceId: getLocalDeviceId(),
         createdAt,
         authorName: currentSession?.displayName || "Thành viên",
+        authorPhone: currentSession?.phone || "",
         authorRole: currentSession?.roleLabel || "Con cháu",
         ...payload
       };
       pendingTreeEdits.unshift(entry);
       persistLocalState();
       syncToSupabaseIfConfigured(false);
+
+      // Cập nhật ngay giao diện cục bộ (Pending UI) trên máy người vừa gửi
+      const snap = captureTreeAnchorPosition(payload.memberId || (payload.newData && payload.newData.parent_id) || null);
+      renderTree(membersData);
+      restoreTreeAnchorPosition(snap);
       updateTreeApprovalBadge();
-      addSystemLog("edit", entry.authorName, `Gửi đề xuất chỉnh sửa phả hệ: ${entry.memberName}`);
-      alert("📩 Đã gửi đề xuất chỉnh sửa lên hệ thống!\n\nThay đổi của bạn sẽ hiển thị chính thức lên trang chủ Gia Phả ngay sau khi Trưởng Chi hoặc Admin duyệt.");
+
+      const senderLabel = entry.authorPhone ? `${entry.authorName} (SĐT: ${entry.authorPhone})` : entry.authorName;
+      addSystemLog("edit", senderLabel, `Gửi đề xuất chỉnh sửa phả hệ: ${entry.memberName}`);
+      showProposalConfirmedPopup(
+        "✅ Đã ghi nhận đề xuất của bạn! Thông tin này đang chờ Trưởng chi kiểm tra và phê duyệt trước khi cập nhật chính thức lên cây phả hệ chung."
+      );
     }
 
     function getVisiblePendingTreeEdits() {
@@ -7063,6 +7491,14 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
         } else {
           bannerWrap.innerHTML = "";
         }
+      }
+
+      const myPendingBtn = document.getElementById("btnMyPendingProposals");
+      const myPendingCnt = document.getElementById("myPendingProposalsCount");
+      if (myPendingBtn && myPendingCnt) {
+        const myCount = (pendingTreeEdits || []).filter(item => isMyPendingItem(item)).length;
+        myPendingCnt.textContent = myCount;
+        myPendingBtn.style.display = myCount > 0 ? "inline-flex" : "none";
       }
     }
 
@@ -7181,7 +7617,7 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
                   <span class="ev-badge hieu_hi">${typeBadgeMap[item.actionType] || "📝 Chỉnh sửa phả hệ"}</span>
                   <span class="anniv-badge-normal" style="margin-left:4px;">${escapeHtmlSafe(item.branch || "Gốc")} • Đời ${item.generation || "?"}</span>
                   <div style="font-weight:800; font-size:14px; color:var(--text-dark); margin-top:4px;">${escapeHtmlSafe(item.memberName)}</div>
-                  <div style="font-size:11px; color:var(--text-muted);">👤 Người gửi: <strong>${escapeHtmlSafe(item.authorName)}</strong> (${escapeHtmlSafe(item.authorRole)}) • ${escapeHtmlSafe(item.createdAt)}</div>
+                  <div style="font-size:11.5px; color:#5c4b41; margin-top:2px;">👤 Người đề nghị: <strong>${escapeHtmlSafe(item.authorName)}</strong> ${item.authorPhone ? `• 📞 SĐT: <a href="tel:${escapeHtmlSafe(item.authorPhone)}" style="color:#1c6b32; font-weight:700; text-decoration:none;">${escapeHtmlSafe(item.authorPhone)}</a>` : ""} <span style="color:var(--text-muted);">(${escapeHtmlSafe(item.authorRole)} • ${escapeHtmlSafe(item.createdAt)})</span></div>
                 </div>
                 <div style="display:flex; gap:6px; flex-shrink:0;">
                   <button type="button" class="btn-approve-ev" onclick="approveTreeEdit(${item.id})">✅ Duyệt & Hiển thị</button>
@@ -8345,8 +8781,8 @@ Nam mô A Di Đà Phật! (3 lần)`
       const defaultAuthor = (currentSession && currentSession.role !== "guest" && currentSession.displayName)
         ? currentSession.displayName
         : "";
-      let defaultPhone = "";
-      if (currentSession && currentSession.memberId) {
+      let defaultPhone = (currentSession && currentSession.phone) ? currentSession.phone : "";
+      if (!defaultPhone && currentSession && currentSession.memberId) {
         const me = membersData.find(m => m.id === currentSession.memberId);
         if (me && me.phone) defaultPhone = me.phone;
       }
@@ -8415,6 +8851,8 @@ Nam mô A Di Đà Phật! (3 lần)`
 
     function submitClanEvent(e) {
       e.preventDefault();
+      const unlockBtn = lockSubmitButton(e, "⏳ Đang gửi...");
+      if (unlockBtn === null) return;
       const category = document.getElementById("evCatInput").value;
       const branch = document.getElementById("evBranchInput").value;
       const title = document.getElementById("evTitleInput").value.trim();
@@ -8469,7 +8907,10 @@ Nam mô A Di Đà Phật! (3 lần)`
         showToast("✅ Đã đăng thông báo lên Bảng tin Tộc TRÀ!");
       } else {
         addSystemLog("edit", authorName, `Gửi thông báo chờ duyệt: ${title}`);
-        alert("📩 Đã gửi thông báo thành công!\n\nTin của bạn đang ở trạng thái CHỜ DUYỆT và sẽ hiển thị công khai ngay sau khi Trưởng Chi hoặc Admin xác nhận.");
+        showProposalConfirmedPopup(
+          "✅ Đã ghi nhận đề xuất của bạn! Thông tin này đang chờ Trưởng chi kiểm tra và phê duyệt trước khi cập nhật chính thức lên bảng tin chung.",
+          "⏳ Tin của bạn đã được lưu vào hàng chờ duyệt của Trưởng chi / Admin để tránh trùng lặp."
+        );
       }
     }
 
