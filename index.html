@@ -3754,6 +3754,8 @@
     let systemLogs = JSON.parse(localStorage.getItem(STORAGE_KEYS.LOGS) || "[]");
     let clanEvents = JSON.parse(localStorage.getItem(STORAGE_KEYS.EVENTS) || "[]");
     let pendingTreeEdits = JSON.parse(localStorage.getItem(STORAGE_KEYS.PENDING_TREE) || "[]");
+    let deletedMemberIds = JSON.parse(localStorage.getItem("giapha_deleted_ids_v1") || "[]");
+    let resolvedEditIds = JSON.parse(localStorage.getItem("giapha_resolved_edits_v1") || "[]");
     const DEFAULT_SUPABASE_URL = "https://ztghijhmgeyfhpugczqp.supabase.co";
     const DEFAULT_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_TmNK-H-8w3iAkuwrsDkAlQ_xEcESRiQ";
     const DEFAULT_SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp0Z2hpamhtZ2V5ZmhwdWdjenFwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NzM3MDQsImV4cCI6MjExMjI0OTcwNH0.UgDALzsWRGsmrpqRNlBdx7LTUTELy25TFWHmuCporac";
@@ -3767,6 +3769,61 @@
     let currentSession = JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION) || "null");
     let supabaseClient = null;
 
+    /**
+     * =================================================================
+     * LỚP 1: LƯU TRỮ INDEXEDDB (KHÔNG GIỚI HẠN 5MB NHƯ LOCALSTORAGE)
+     * =================================================================
+     */
+    const ClanIDB = {
+      dbName: "GiaPhaTocTra_DB_v1",
+      storeName: "kv_store",
+      _dbPromise: null,
+      open() {
+        if (this._dbPromise) return this._dbPromise;
+        this._dbPromise = new Promise((resolve) => {
+          if (!window.indexedDB) return resolve(null);
+          const req = indexedDB.open(this.dbName, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(this.storeName)) {
+              db.createObjectStore(this.storeName);
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        });
+        return this._dbPromise;
+      },
+      async set(key, val) {
+        const db = await this.open();
+        if (!db) return false;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(this.storeName, "readwrite");
+            tx.objectStore(this.storeName).put(val, key);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          } catch (e) {
+            resolve(false);
+          }
+        });
+      },
+      async get(key) {
+        const db = await this.open();
+        if (!db) return null;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(this.storeName, "readonly");
+            const req = tx.objectStore(this.storeName).get(key);
+            req.onsuccess = () => resolve(req.result ?? null);
+            req.onerror = () => resolve(null);
+          } catch (e) {
+            resolve(null);
+          }
+        });
+      }
+    };
+
     // Khôi phục dữ liệu thành viên đã lưu cục bộ nếu có
     const savedMembers = localStorage.getItem(STORAGE_KEYS.MEMBERS);
     if (savedMembers) {
@@ -3779,17 +3836,148 @@
     }
 
     function persistLocalState() {
-      localStorage.setItem(STORAGE_KEYS.MEMBERS, JSON.stringify(membersData));
-      localStorage.setItem(STORAGE_KEYS.ACCOUNTS, JSON.stringify(accountsConfig));
-      localStorage.setItem(STORAGE_KEYS.LOGS, JSON.stringify(systemLogs.slice(0, 200)));
-      localStorage.setItem(STORAGE_KEYS.EVENTS, JSON.stringify(clanEvents));
-      localStorage.setItem(STORAGE_KEYS.PENDING_TREE, JSON.stringify(pendingTreeEdits));
-      localStorage.setItem(STORAGE_KEYS.SUPABASE, JSON.stringify(supabaseConfig));
-      if (currentSession) {
-        localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(currentSession));
-      } else {
-        localStorage.removeItem(STORAGE_KEYS.SESSION);
+      // Lưu song song vào IndexedDB (không giới hạn dung lượng)
+      ClanIDB.set("state_v1", {
+        membersData,
+        accountsConfig,
+        systemLogs: systemLogs.slice(0, 200),
+        clanEvents,
+        pendingTreeEdits,
+        deletedMemberIds: deletedMemberIds.slice(-500),
+        resolvedEditIds: resolvedEditIds.slice(-500),
+        savedAt: new Date().toISOString()
+      });
+
+      // Đồng bộ dự phòng vào localStorage (bọc try/catch chống lỗi QuotaExceededError)
+      try {
+        localStorage.setItem(STORAGE_KEYS.MEMBERS, JSON.stringify(membersData));
+        localStorage.setItem(STORAGE_KEYS.ACCOUNTS, JSON.stringify(accountsConfig));
+        localStorage.setItem(STORAGE_KEYS.LOGS, JSON.stringify(systemLogs.slice(0, 200)));
+        localStorage.setItem(STORAGE_KEYS.EVENTS, JSON.stringify(clanEvents));
+        localStorage.setItem(STORAGE_KEYS.PENDING_TREE, JSON.stringify(pendingTreeEdits));
+        localStorage.setItem("giapha_deleted_ids_v1", JSON.stringify(deletedMemberIds.slice(-500)));
+        localStorage.setItem("giapha_resolved_edits_v1", JSON.stringify(resolvedEditIds.slice(-500)));
+      } catch (e) {
+        console.warn("LocalStorage đã đầy, hệ thống đang dùng IndexedDB làm kho chính.");
       }
+      try {
+        localStorage.setItem(STORAGE_KEYS.SUPABASE, JSON.stringify(supabaseConfig));
+        if (currentSession) {
+          localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(currentSession));
+        } else {
+          localStorage.removeItem(STORAGE_KEYS.SESSION);
+        }
+      } catch (e) {}
+    }
+
+    /**
+     * =================================================================
+     * HỆ THỐNG 10 BẢN SNAPSHOT TỰ ĐỘNG & XUẤT/NHẬP FILE JSON DỰ PHÒNG
+     * =================================================================
+     */
+    let lastSnapshotTimeMs = 0;
+
+    async function saveAutoSnapshot(reason = "Tự động sao lưu", force = false) {
+      const now = Date.now();
+      if (!force && now - lastSnapshotTimeMs < 120000) return; // Tối đa 1 bản mỗi 2 phút trừ khi ép buộc
+      if (!Array.isArray(membersData) || membersData.length === 0) return;
+      lastSnapshotTimeMs = now;
+
+      const list = (await ClanIDB.get("snapshots_v1")) || [];
+      const snap = {
+        id: now,
+        timeStr: new Date().toLocaleString("vi-VN"),
+        reason,
+        memberCount: membersData.length,
+        membersData: JSON.parse(JSON.stringify(membersData)),
+        accountsConfig: JSON.parse(JSON.stringify(accountsConfig)),
+        clanEvents: JSON.parse(JSON.stringify(clanEvents)),
+        pendingTreeEdits: JSON.parse(JSON.stringify(pendingTreeEdits))
+      };
+      list.unshift(snap);
+      await ClanIDB.set("snapshots_v1", list.slice(0, 10));
+    }
+
+    async function restoreClanSnapshot(snapId) {
+      const list = (await ClanIDB.get("snapshots_v1")) || [];
+      const snap = list.find(s => s.id === snapId);
+      if (!snap) {
+        showToast("⚠️ Không tìm thấy bản sao lưu này.");
+        return;
+      }
+      if (!confirm(`Khôi phục dữ liệu về bản lưu lúc ${snap.timeStr} (${snap.memberCount} thành viên)?
+Hệ thống sẽ tự lưu trạng thái hiện tại trước khi khôi phục.`)) {
+        return;
+      }
+      await saveAutoSnapshot("Trước khi khôi phục Snapshot", true);
+      membersData = snap.membersData || membersData;
+      if (snap.accountsConfig) accountsConfig = normalizeAccountsStructure(snap.accountsConfig);
+      if (Array.isArray(snap.clanEvents)) clanEvents = snap.clanEvents;
+      if (Array.isArray(snap.pendingTreeEdits)) pendingTreeEdits = snap.pendingTreeEdits;
+
+      syncAllClanData(`Khôi phục bản sao lưu lúc ${snap.timeStr}`);
+      applySessionUI();
+      renderAdminTab("cloud");
+      showToast(`✅ Đã khôi phục ${membersData.length} thành viên từ bản lưu ${snap.timeStr}!`);
+    }
+
+    function exportClanBackupJSON() {
+      const payload = {
+        app: "GiaPhaTocTra_Nhanh1_2",
+        exportedAt: new Date().toISOString(),
+        memberCount: membersData.length,
+        membersData,
+        accountsConfig,
+        clanEvents,
+        pendingTreeEdits,
+        systemLogs: systemLogs.slice(0, 200)
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const dateTag = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `GiaPha_TocTra_Backup_${dateTag}_${membersData.length}TV.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`📥 Đã tải xuống file sao lưu (${membersData.length} thành viên)!`);
+    }
+
+    async function importClanBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const importedMembers = Array.isArray(parsed) ? parsed : parsed.membersData;
+          if (!Array.isArray(importedMembers) || importedMembers.length === 0) {
+            alert("❌ File JSON không hợp lệ hoặc không có danh sách thành viên.");
+            return;
+          }
+          if (!confirm(`Xác nhận khôi phục ${importedMembers.length} thành viên từ file "${file.name}"?
+Dữ liệu hiện tại sẽ được sao lưu tự động trước khi ghi đè.`)) {
+            return;
+          }
+          await saveAutoSnapshot("Trước khi nhập file JSON", true);
+          membersData = importedMembers;
+          if (parsed.accountsConfig) {
+            accountsConfig = normalizeAccountsStructure(parsed.accountsConfig);
+          }
+          if (Array.isArray(parsed.clanEvents)) clanEvents = parsed.clanEvents;
+          if (Array.isArray(parsed.pendingTreeEdits)) pendingTreeEdits = parsed.pendingTreeEdits;
+
+          syncAllClanData(`Khôi phục dữ liệu từ file JSON (${importedMembers.length} thành viên)`);
+          applySessionUI();
+          renderAdminTab("cloud");
+          showToast(`✅ Đã khôi phục ${importedMembers.length} thành viên & đồng bộ Cloud!`);
+        } catch (err) {
+          alert("❌ Lỗi đọc file JSON: " + err.message);
+        }
+      };
+      reader.readAsText(file);
     }
 
     // Lưu giữ & khôi phục chính xác tọa độ khung nhìn (pan + zoom + vị trí thẻ đang chọn trên màn hình)
@@ -4503,13 +4691,14 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
       } else {
         const isConnected = Boolean(supabaseConfig.url && supabaseConfig.anonKey);
         container.innerHTML = `
-          <div style="margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;">
+          <div style="margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
             <span class="sync-badge ${isConnected ? 'cloud' : 'local'}">
-              ${isConnected ? '🟢 Đã cấu hình Supabase Cloud' : '🟡 Đang lưu trữ cục bộ (LocalStorage)'}
+              ${isConnected ? '🟢 Đã cấu hình Supabase Cloud (Smart Merge)' : '🟡 Đang lưu trữ IndexedDB cục bộ'}
             </span>
+            <span style="font-size:11px; color:var(--text-muted);">Hiện có: <strong>${membersData.length}</strong> thành viên</span>
           </div>
           <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
-            Nhập <strong>Supabase Project URL</strong> và <strong>Anon Public Key</strong> để đồng bộ dữ liệu thành viên, mật khẩu và nhật ký lên đám mây cho toàn thể dòng tộc truy cập.
+            Hệ thống tự động <strong>Gộp thông minh (Pull ➔ Merge ➔ Push)</strong> để tránh ghi đè chéo khi nhiều người cùng cập nhật, kết hợp nén ảnh WebP ≤ 15KB lên kho Storage.
           </p>
           <form onsubmit="saveSupabaseSettings(event)">
             <div class="form-group" style="margin-bottom:8px;">
@@ -4531,11 +4720,55 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
               </div>
             </div>
             <div class="form-actions">
-              <button type="button" class="btn-cancel" onclick="pullFromSupabase()">⬇️ Tải từ Cloud về</button>
+              <button type="button" class="btn-cancel" onclick="pullFromSupabase()">⬇️ Tải & Gộp từ Cloud</button>
               <button type="submit" class="btn-save">☁️ Lưu & Đồng bộ lên Cloud</button>
             </div>
           </form>
+
+          <hr style="border:none; border-top:1px dashed #d8c3a5; margin:14px 0;" />
+          <div style="background:#fdf8f0; border:1px solid #e6d5b8; border-radius:10px; padding:10px 12px;">
+            <div style="font-weight:700; color:#6b1d1d; font-size:13px; margin-bottom:6px;">
+              🛡️ Sao lưu & Khôi phục Dữ liệu (10 bản tự động & File JSON)
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+              <button type="button" class="btn-save" style="padding:6px 10px; font-size:12px;" onclick="exportClanBackupJSON()">
+                📥 Tải về file .JSON dự phòng
+              </button>
+              <label class="btn-cancel" style="padding:6px 10px; font-size:12px; cursor:pointer; margin:0; display:inline-flex; align-items:center;">
+                📤 Khôi phục từ file .JSON
+                <input type="file" accept=".json,application/json" style="display:none;" onchange="importClanBackupJSON(event)" />
+              </label>
+            </div>
+            <div id="autoSnapshotsListBox" style="font-size:11.5px; color:var(--text-muted);">
+              ⏳ Đang tải danh sách 10 bản sao lưu tự động...
+            </div>
+          </div>
         `;
+        setTimeout(async () => {
+          const box = document.getElementById("autoSnapshotsListBox");
+          if (!box) return;
+          const snaps = (await ClanIDB.get("snapshots_v1")) || [];
+          if (snaps.length === 0) {
+            box.innerHTML = `<span style="color:#888;">Chưa có bản sao lưu tự động nào. Hệ thống sẽ tự tạo mỗi khi đồng bộ dữ liệu.</span>`;
+            return;
+          }
+          box.innerHTML = `
+            <div style="font-weight:600; color:#444; margin-bottom:5px;">Các mốc khôi phục nhanh gần nhất (${snaps.length}/10):</div>
+            <div style="max-height:140px; overflow-y:auto; display:flex; flex-direction:column; gap:5px;">
+              ${snaps.map(s => `
+                <div style="display:flex; justify-content:space-between; align-items:center; background:#fff; border:1px solid #eadbc5; border-radius:6px; padding:5px 8px;">
+                  <div>
+                    <strong style="color:#2c1e16;">${s.timeStr}</strong> · <span>${s.memberCount} TV</span>
+                    <div style="font-size:10.5px; color:#777;">${s.reason || "Tự động"}</div>
+                  </div>
+                  <button type="button" class="btn-cancel" style="padding:3px 8px; font-size:11px;" onclick="restoreClanSnapshot(${s.id})">
+                    ↩️ Khôi phục
+                  </button>
+                </div>
+              `).join("")}
+            </div>
+          `;
+        }, 30);
       }
     }
 
@@ -4651,16 +4884,164 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
       }
     }
 
-    async function syncToSupabaseIfConfigured(showFeedback = false) {
+    /**
+     * =================================================================
+     * GỘP THÔNG MINH (SMART MERGE) & GIÃN NHỊP GỬI (JITTER 0.5–3 GIÂY)
+     * =================================================================
+     */
+    let smartPushTimer = null;
+    let isCloudSyncRunning = false;
+
+    function mergeRemoteAndLocalState(data, preferRemoteOnEqual = true) {
+      if (!data) return false;
+      let changed = false;
+
+      // 1. Gộp danh sách ID thành viên đã xóa & ID đề xuất đã xử lý
+      const remoteAcc = (data.accounts_json && typeof data.accounts_json === "object") ? { ...data.accounts_json } : null;
+      const remoteDeletedIds = (remoteAcc && Array.isArray(remoteAcc._deletedMemberIds)) ? remoteAcc._deletedMemberIds : [];
+      const remoteResolvedIds = (remoteAcc && Array.isArray(remoteAcc._resolvedEditIds)) ? remoteAcc._resolvedEditIds : [];
+
+      deletedMemberIds = Array.from(new Set([...deletedMemberIds, ...remoteDeletedIds])).slice(-500);
+      resolvedEditIds = Array.from(new Set([...resolvedEditIds, ...remoteResolvedIds])).slice(-500);
+      const deletedSet = new Set(deletedMemberIds);
+      const resolvedSet = new Set(resolvedEditIds);
+
+      // 2. Gộp membersData theo ID và dấu thời gian updated_at (không làm mất sửa đổi của nhau)
+      if (Array.isArray(data.members_json) && data.members_json.length > 0) {
+        const mergedMap = new Map();
+        membersData.forEach(m => {
+          if (m && !deletedSet.has(m.id)) mergedMap.set(m.id, m);
+        });
+
+        data.members_json.forEach(rm => {
+          if (!rm || deletedSet.has(rm.id)) return;
+          const lm = mergedMap.get(rm.id);
+          if (!lm) {
+            mergedMap.set(rm.id, rm);
+            changed = true;
+          } else {
+            const rTime = rm.updated_at ? Date.parse(rm.updated_at) : 0;
+            const lTime = lm.updated_at ? Date.parse(lm.updated_at) : 0;
+            if (rTime > lTime || (rTime === lTime && preferRemoteOnEqual)) {
+              if (JSON.stringify(lm) !== JSON.stringify(rm)) {
+                mergedMap.set(rm.id, rm);
+                changed = true;
+              }
+            }
+          }
+        });
+
+        const nextMembers = Array.from(mergedMap.values());
+        if (nextMembers.length !== membersData.length || changed) {
+          membersData = nextMembers;
+          changed = true;
+        }
+      }
+
+      // 3. Gộp accountsConfig, clanEvents & pendingTreeEdits
+      if (remoteAcc && Object.keys(remoteAcc).length > 0) {
+        const remoteEvents = Array.isArray(remoteAcc._clanEvents) ? remoteAcc._clanEvents : (Array.isArray(data.events_json) ? data.events_json : []);
+        const remotePending = Array.isArray(remoteAcc._pendingTreeEdits) ? remoteAcc._pendingTreeEdits : (Array.isArray(data.pending_tree_edits_json) ? data.pending_tree_edits_json : []);
+
+        // Gộp bảng tin hiếu hỉ theo ID
+        const evMap = new Map();
+        clanEvents.forEach(ev => { if (ev) evMap.set(ev.id, ev); });
+        remoteEvents.forEach(rev => {
+          if (!rev) return;
+          const lev = evMap.get(rev.id);
+          if (!lev || (rev.status === "approved" && lev.status !== "approved")) {
+            evMap.set(rev.id, rev);
+          }
+        });
+        clanEvents = Array.from(evMap.values());
+
+        // Gộp hàng chờ duyệt chỉnh sửa cây theo ID (loại bỏ các mục đã duyệt/từ chối)
+        const pendMap = new Map();
+        pendingTreeEdits.forEach(p => { if (p && !resolvedSet.has(p.id)) pendMap.set(p.id, p); });
+        remotePending.forEach(rp => { if (rp && !resolvedSet.has(rp.id)) pendMap.set(rp.id, rp); });
+        pendingTreeEdits = Array.from(pendMap.values());
+
+        // Gộp tài khoản đại diện Chi
+        const localReps = Array.isArray(accountsConfig.branchReps) ? accountsConfig.branchReps : [];
+        const remoteReps = Array.isArray(remoteAcc.branchReps) ? remoteAcc.branchReps : [];
+        const repMap = new Map();
+        localReps.forEach(r => { if (r) repMap.set(r.id, r); });
+        remoteReps.forEach(rr => {
+          if (!rr) return;
+          const lr = repMap.get(rr.id);
+          if (!lr || (rr.status === "approved" && lr.status !== "approved")) {
+            repMap.set(rr.id, rr);
+          }
+        });
+
+        delete remoteAcc._clanEvents;
+        delete remoteAcc._pendingTreeEdits;
+        delete remoteAcc._deletedMemberIds;
+        delete remoteAcc._resolvedEditIds;
+        const mergedAcc = normalizeAccountsStructure(remoteAcc);
+        mergedAcc.branchReps = Array.from(repMap.values());
+        accountsConfig = mergedAcc;
+        applySessionUI();
+      }
+
+      // 4. Gộp nhật ký hệ thống (tránh trùng lặp ID)
+      if (Array.isArray(data.logs_json)) {
+        const logMap = new Map();
+        [...systemLogs, ...data.logs_json].forEach(l => {
+          if (l && l.id) logMap.set(l.id, l);
+        });
+        systemLogs = Array.from(logMap.values())
+          .sort((a, b) => (b.id || 0) - (a.id || 0))
+          .slice(0, 200);
+      }
+
+      return changed;
+    }
+
+    async function executeSmartPullMergeAndPush(showFeedback = false) {
       if (!supabaseClient) {
         if (showFeedback) showToast("⚠️ Chưa nhập đủ URL và Anon Key của Supabase.");
         return { ok: false, message: "Chưa cấu hình Supabase" };
       }
+      if (isCloudSyncRunning) {
+        // Nếu đang có tiến trình chạy, hẹn lại sau 1.2s
+        setTimeout(() => executeSmartPullMergeAndPush(showFeedback), 1200);
+        return { ok: true, queued: true };
+      }
+      isCloudSyncRunning = true;
       try {
+        // BƯỚC 1 (PULL): Kéo bản mới nhất từ Cloud về trước
+        const { data: remoteRow, error: pullErr } = await supabaseClient
+          .from("giapha_state")
+          .select("*")
+          .eq("id", 1)
+          .maybeSingle();
+
+        if (!pullErr && remoteRow) {
+          // BƯỚC 2 (MERGE): Gộp thông minh thay đổi của người khác vào dữ liệu hiện tại
+          const hasRemoteUpdates = mergeRemoteAndLocalState(remoteRow, false);
+          if (hasRemoteUpdates) {
+            const snap = captureTreeAnchorPosition(null);
+            renderTree(membersData);
+            restoreTreeAnchorPosition(snap);
+            renderDirectory();
+            if (clanMapInstance) renderClanMapMarkers();
+            if (typeof renderAnniversaryTable === "function") renderAnniversaryTable();
+            updateTreeApprovalBadge();
+          }
+        }
+
+        // Lưu bản Snapshot dự phòng tự động vào IndexedDB
+        await saveAutoSnapshot("Trước khi đồng bộ Cloud", showFeedback);
+        persistLocalState();
+
+        // BƯỚC 3 (PUSH): Đẩy bản đã gộp hoàn chỉnh lên Cloud
         const accountsPayload = {
           ...accountsConfig,
           _clanEvents: clanEvents,
-          _pendingTreeEdits: pendingTreeEdits
+          _pendingTreeEdits: pendingTreeEdits,
+          _deletedMemberIds: deletedMemberIds.slice(-500),
+          _resolvedEditIds: resolvedEditIds.slice(-500)
         };
         const { error } = await supabaseClient
           .from("giapha_state")
@@ -4680,14 +5061,34 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
           return { ok: false, message: errMsg };
         }
         if (showFeedback) {
-          showToast("✅ Đã đẩy toàn bộ dữ liệu lên Supabase thành công!");
+          showToast("✅ Đã gộp thông minh & đồng bộ lên Supabase thành công!");
         }
         return { ok: true };
       } catch (e) {
         const msg = e && e.message ? e.message : "Lỗi mạng / không thể kết nối Supabase";
         if (showFeedback) alert("❌ Lỗi kết nối Supabase: " + msg);
         return { ok: false, message: msg };
+      } finally {
+        isCloudSyncRunning = false;
       }
+    }
+
+    function syncToSupabaseIfConfigured(showFeedback = false) {
+      if (!supabaseClient) {
+        if (showFeedback) showToast("⚠️ Chưa nhập đủ URL và Anon Key của Supabase.");
+        return Promise.resolve({ ok: false, message: "Chưa cấu hình Supabase" });
+      }
+      if (showFeedback) {
+        clearTimeout(smartPushTimer);
+        return executeSmartPullMergeAndPush(true);
+      }
+      // Giãn nhịp gửi ngẫu nhiên (Jitter 500ms – 3000ms) để chống xung đột khi nhiều người cùng lưu
+      clearTimeout(smartPushTimer);
+      const jitterMs = 500 + Math.floor(Math.random() * 2500);
+      smartPushTimer = setTimeout(() => {
+        executeSmartPullMergeAndPush(false);
+      }, jitterMs);
+      return Promise.resolve({ ok: true, scheduledInMs: jitterMs });
     }
 
     async function pullFromSupabase(isAutoOnLoad = false) {
@@ -4714,40 +5115,21 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
           }
           return;
         }
-        if (Array.isArray(data.members_json) && data.members_json.length > 0) {
-          membersData = data.members_json;
-        }
-        if (data.accounts_json && Object.keys(data.accounts_json).length > 0) {
-          const clonedAcc = { ...data.accounts_json };
-          if (Array.isArray(clonedAcc._clanEvents)) {
-            clanEvents = clonedAcc._clanEvents;
-          }
-          if (Array.isArray(clonedAcc._pendingTreeEdits)) {
-            pendingTreeEdits = clonedAcc._pendingTreeEdits;
-          }
-          delete clonedAcc._clanEvents;
-          delete clonedAcc._pendingTreeEdits;
-          accountsConfig = normalizeAccountsStructure(clonedAcc);
-          applySessionUI();
-        }
-        if (Array.isArray(data.events_json)) {
-          clanEvents = data.events_json;
-        }
-        if (Array.isArray(data.pending_tree_edits_json)) {
-          pendingTreeEdits = data.pending_tree_edits_json;
-        }
-        if (Array.isArray(data.logs_json)) {
-          systemLogs = data.logs_json;
-        }
+
+        mergeRemoteAndLocalState(data, true);
+        await saveAutoSnapshot("Tải dữ liệu từ Cloud", !isAutoOnLoad);
         persistLocalState();
+
+        const snap = captureTreeAnchorPosition(null);
         renderTree(membersData);
+        restoreTreeAnchorPosition(snap);
         renderDirectory();
         if (clanMapInstance) renderClanMapMarkers();
         purgeExpiredClanEvents(true);
         if (typeof renderClanEventsBoard === "function") renderClanEventsBoard();
         if (typeof renderAnniversaryTable === "function") renderAnniversaryTable();
         updateTreeApprovalBadge();
-        if (!isAutoOnLoad) showToast("☁️ Đã tải dữ liệu mới nhất từ Supabase!");
+        if (!isAutoOnLoad) showToast("☁️ Đã tải & gộp dữ liệu mới nhất từ Supabase!");
       } catch (e) {
         if (!isAutoOnLoad) showToast("⚠️ Lỗi kết nối Supabase: " + (e.message || ""));
       }
@@ -5469,6 +5851,9 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
       const tempOrder = siblings[idx].sort_order;
       siblings[idx].sort_order = siblings[swapIdx].sort_order;
       siblings[swapIdx].sort_order = tempOrder;
+      const nowIso = new Date().toISOString();
+      siblings[idx].updated_at = nowIso;
+      siblings[swapIdx].updated_at = nowIso;
       return true;
     }
 
@@ -6193,7 +6578,7 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
         return;
       }
 
-      Object.assign(m, updatedFields);
+      Object.assign(m, updatedFields, { updated_at: new Date().toISOString() });
       if (m.address) {
         geocodeAddressForMember(m);
       }
@@ -6393,6 +6778,7 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
 
       person.spouse = nextSpouse;
       person.notes = nextNotes;
+      person.updated_at = new Date().toISOString();
 
       syncAllClanData(`Thêm Dâu/Rể (${inlawName}) cho ${person.full_name}`, baseId);
       openMemberModal(baseId);
@@ -6434,7 +6820,8 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
         address: document.getElementById("newAddress").value.trim(),
         avatar_url: "",
         thumb_url: "",
-        notes: ""
+        notes: "",
+        updated_at: new Date().toISOString()
       };
 
       // Nếu người thực hiện không phải Trưởng Chi phụ trách hoặc Admin Tổng -> Gửi chờ duyệt
@@ -6486,6 +6873,7 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
       if (!confirm(`Bạn có chắc muốn xóa "${m.full_name}" khỏi danh sách?`)) return;
 
       const parentAnchorId = m.parent_id;
+      if (!deletedMemberIds.includes(id)) deletedMemberIds.push(id);
       membersData = membersData.filter(item => item.id !== id);
       syncAllClanData(`Xóa thành viên: ${m.full_name}`, parentAnchorId);
       closeModal();
@@ -6493,59 +6881,118 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
     }
 
     /**
-     * XỬ LÝ ẢNH CHÂN DUNG 2 LỚP NGẦM KHI UPLOAD
+     * NÉN ẢNH CHÂN DUNG CHUẨN WEBP 200x200PX (<= 15 KB) & ĐẨY LÊN SUPABASE STORAGE
      */
-    function resizeSquareLayer(img, targetSize, quality) {
-      const canvas = document.createElement("canvas");
-      canvas.width = targetSize;
-      canvas.height = targetSize;
-      const ctx = canvas.getContext("2d");
+    function compressAvatarToWebPBlob(img, targetSize = 200, maxBytes = 15360) {
+      return new Promise((resolve) => {
+        const canvas = document.createElement("canvas");
+        canvas.width = targetSize;
+        canvas.height = targetSize;
+        const ctx = canvas.getContext("2d");
 
-      const minSide = Math.min(img.width, img.height);
-      const sx = (img.width - minSide) / 2;
-      const sy = img.height > img.width ? (img.height - minSide) * 0.15 : 0;
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = img.height > img.width ? (img.height - minSide) * 0.15 : 0;
 
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = "high";
-      ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, targetSize, targetSize);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, targetSize, targetSize);
 
-      return canvas.toDataURL("image/jpeg", quality);
+        let quality = 0.80;
+        const tryEncode = () => {
+          canvas.toBlob((blob) => {
+            if (!blob) {
+              canvas.toBlob((jpgBlob) => {
+                resolve({ blob: jpgBlob, ext: "jpg", mime: "image/jpeg" });
+              }, "image/jpeg", 0.65);
+              return;
+            }
+            if (blob.size <= maxBytes || quality <= 0.35) {
+              resolve({ blob, ext: "webp", mime: "image/webp" });
+            } else {
+              quality = Math.max(0.35, quality - 0.12);
+              tryEncode();
+            }
+          }, "image/webp", quality);
+        };
+        tryEncode();
+      });
     }
 
-    function handleDualLayerUpload(event, memberId) {
+    function blobToDataURL(blob) {
+      return new Promise((resolve) => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result);
+        r.readAsDataURL(blob);
+      });
+    }
+
+    async function handleDualLayerUpload(event, memberId) {
       const file = event.target.files[0];
       if (!file) return;
+
+      const member = membersData.find(m => m.id === memberId);
+      if (!member) return;
+
+      showToast("⏳ Đang nén ảnh chuẩn WebP ≤ 15KB & tải lên...");
 
       const reader = new FileReader();
       reader.onload = function(e) {
         const img = new Image();
-        img.onload = function() {
-          const layer1Avatar = resizeSquareLayer(img, 400, 0.85);
-          const layer2Thumb  = resizeSquareLayer(img, 96, 0.80);
+        img.onload = async function() {
+          const { blob, ext, mime } = await compressAvatarToWebPBlob(img, 200, 15360);
+          let finalAvatarUrl = "";
 
-          const member = membersData.find(m => m.id === memberId);
-          if (member) {
-            if (!canApplyDirectTreeChange(member.branch)) {
-              queuePendingTreeEdit({
-                actionType: "update_photo",
-                memberId: member.id,
-                memberName: member.full_name,
-                branch: member.branch || "Gốc",
-                generation: member.generation,
-                avatar_url: layer1Avatar,
-                thumb_url: layer2Thumb
+          // Ưu tiên đẩy thẳng lên Supabase Storage (bucket 'avatars')
+          if (supabaseClient) {
+            const filePath = `member_${memberId}_${Date.now()}.${ext}`;
+            const { error: upErr } = await supabaseClient.storage
+              .from("avatars")
+              .upload(filePath, blob, {
+                contentType: mime,
+                cacheControl: "31536000",
+                upsert: true
               });
-              openMemberModal(memberId);
-              return;
+
+            if (!upErr) {
+              const { data: pubData } = supabaseClient.storage
+                .from("avatars")
+                .getPublicUrl(filePath);
+              if (pubData && pubData.publicUrl) {
+                finalAvatarUrl = pubData.publicUrl;
+              }
+            } else {
+              console.warn("Lỗi upload Storage, chuyển sang lưu dự phòng:", upErr.message);
             }
-
-            member.avatar_url = layer1Avatar;
-            member.thumb_url = layer2Thumb;
-
-            syncAllClanData(`Cập nhật ảnh chân dung: ${member.full_name}`, memberId);
-            openMemberModal(memberId);
-            showToast("📷 Đã cập nhật & đồng bộ ảnh chân dung!");
           }
+
+          // Dự phòng khi offline hoặc chưa tạo bucket avatars: lưu chuỗi WebP siêu nhẹ (~12KB)
+          if (!finalAvatarUrl) {
+            finalAvatarUrl = await blobToDataURL(blob);
+          }
+
+          if (!canApplyDirectTreeChange(member.branch)) {
+            queuePendingTreeEdit({
+              actionType: "update_photo",
+              memberId: member.id,
+              memberName: member.full_name,
+              branch: member.branch || "Gốc",
+              generation: member.generation,
+              avatar_url: finalAvatarUrl,
+              thumb_url: finalAvatarUrl
+            });
+            openMemberModal(memberId);
+            return;
+          }
+
+          member.avatar_url = finalAvatarUrl;
+          member.thumb_url = finalAvatarUrl;
+          member.updated_at = new Date().toISOString();
+
+          syncAllClanData(`Cập nhật ảnh chân dung: ${member.full_name}`, memberId);
+          openMemberModal(memberId);
+          const kbSize = Math.max(1, Math.round(blob.size / 1024));
+          showToast(`📷 Đã cập nhật ảnh (${kbSize} KB) & đồng bộ Cloud!`);
         };
         img.src = e.target.result;
       };
@@ -6767,15 +7214,16 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
         return;
       }
 
+      const nowIso = new Date().toISOString();
       if (item.actionType === "edit_member") {
         const m = membersData.find(x => x.id === item.memberId);
         if (m && item.newData) {
-          Object.assign(m, item.newData);
+          Object.assign(m, item.newData, { updated_at: nowIso });
           if (m.address) geocodeAddressForMember(m);
         }
       } else if (item.actionType === "add_member" && item.newData) {
         const freshId = membersData.reduce((max, m) => Math.max(max, m.id), 0) + 1;
-        const memberToAdd = { ...item.newData, id: freshId };
+        const memberToAdd = { ...item.newData, id: freshId, updated_at: nowIso };
         membersData.push(memberToAdd);
         if (memberToAdd.address) geocodeAddressForMember(memberToAdd);
       } else if (item.actionType === "add_inlaw") {
@@ -6783,17 +7231,20 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
         if (m) {
           m.spouse = item.newSpouse;
           m.notes = item.newNotes;
+          m.updated_at = nowIso;
         }
       } else if (item.actionType === "update_photo") {
         const m = membersData.find(x => x.id === item.memberId);
         if (m) {
           m.avatar_url = item.avatar_url;
           m.thumb_url = item.thumb_url;
+          m.updated_at = nowIso;
         }
       } else if (item.actionType === "move_sibling") {
         applySiblingMoveDirect(item.memberId, item.direction);
       }
 
+      if (!resolvedEditIds.includes(editId)) resolvedEditIds.push(editId);
       pendingTreeEdits.splice(idx, 1);
       syncAllClanData(`Duyệt chỉnh sửa phả hệ: ${item.memberName} (đề xuất bởi ${item.authorName})`);
       showToast(`✅ Đã duyệt & hiển thị thay đổi cho ${item.memberName} lên trang chủ!`);
@@ -6814,6 +7265,7 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
         showToast("🔒 Bạn không có quyền từ chối mục này.");
         return;
       }
+      if (!resolvedEditIds.includes(editId)) resolvedEditIds.push(editId);
       pendingTreeEdits.splice(idx, 1);
       persistLocalState();
       syncToSupabaseIfConfigured(false);
@@ -8306,11 +8758,29 @@ Nam mô A Di Đà Phật! (3 lần)`
 
     setupPwaManifestAndIcons();
 
-    // Khởi chạy ban đầu & tự động đồng bộ từ Supabase nếu đã cấu hình
+    // Khởi chạy ban đầu: nạp từ IndexedDB trước, sau đó tự động tải & gộp từ Supabase
     initSupabaseClient();
-    if (supabaseClient) {
-      pullFromSupabase(true).catch(() => {});
-    }
+    (async function bootClanStorageAndCloud() {
+      try {
+        const idbState = await ClanIDB.get("state_v1");
+        if (idbState && Array.isArray(idbState.membersData) && idbState.membersData.length > 0) {
+          membersData = idbState.membersData;
+          if (idbState.accountsConfig) accountsConfig = normalizeAccountsStructure(idbState.accountsConfig);
+          if (Array.isArray(idbState.systemLogs)) systemLogs = idbState.systemLogs;
+          if (Array.isArray(idbState.clanEvents)) clanEvents = idbState.clanEvents;
+          if (Array.isArray(idbState.pendingTreeEdits)) pendingTreeEdits = idbState.pendingTreeEdits;
+          if (Array.isArray(idbState.deletedMemberIds)) deletedMemberIds = idbState.deletedMemberIds;
+          if (Array.isArray(idbState.resolvedEditIds)) resolvedEditIds = idbState.resolvedEditIds;
+          renderTree(membersData);
+          renderDirectory();
+          if (typeof renderAnniversaryTable === "function") renderAnniversaryTable();
+          updateTreeApprovalBadge();
+        }
+      } catch (e) {}
+      if (supabaseClient) {
+        pullFromSupabase(true).catch(() => {});
+      }
+    })();
     switchLoginRole("member");
     if (currentSession) {
       applySessionUI();
