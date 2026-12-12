@@ -2,7 +2,14 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#6e1414" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Gia Phả Tộc TRÀ" />
+  <link rel="apple-touch-icon" id="appleTouchIcon" />
+  <link rel="manifest" id="dynamicManifest" />
   <title>Gia Phả Tộc TRÀ — Sơ Đồ Phả Hệ & Danh Bạ Dòng Tộc</title>
   <!-- Thư viện Panzoom hỗ trợ kéo thả & thu phóng mượt trên cả Mobile và PC -->
   <script src="https://unpkg.com/@panzoom/panzoom@4.5.1/dist/panzoom.min.js"></script>
@@ -52,6 +59,7 @@
       background-color: var(--bg-paper);
       color: var(--text-dark);
       height: 100vh;
+      height: 100dvh;
       overflow: hidden;
       display: flex;
       flex-direction: column;
@@ -61,7 +69,7 @@
     .topbar {
       background: linear-gradient(135deg, #6e1414 0%, #8b1e1e 100%);
       color: #fff;
-      padding: 8px 14px;
+      padding: calc(8px + env(safe-area-inset-top, 0px)) 14px 8px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -413,6 +421,389 @@
       0% { transform: scale(1); }
       50% { transform: scale(1.05); }
       100% { transform: scale(1); }
+    }
+
+
+    /* --- BỘ TÍNH NĂNG TỔNG QUAN SƠ ĐỒ CÂY (COMPACT, FILTER, MINIMAP, DESCENDANT COUNT) --- */
+    .toggle-branch-btn {
+      width: auto;
+      min-width: 26px;
+      height: 24px;
+      padding: 0 7px;
+      border-radius: 12px;
+      gap: 3px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .toggle-branch-btn .desc-count {
+      font-size: 10.5px;
+      font-weight: 800;
+      background: #fdf3d7;
+      color: #6e1414;
+      padding: 0 5px;
+      border-radius: 8px;
+      border: 1px solid #e2c06d;
+    }
+
+    .toggle-branch-btn:hover .desc-count {
+      background: #ffe89e;
+      color: #4a0d0d;
+    }
+
+    /* Chế độ thẻ gọn (Compact Mode) để bao quát toàn cây */
+    .tree.compact-mode ul {
+      padding-top: 16px;
+    }
+
+    .tree.compact-mode li {
+      padding: 16px 5px 0 5px;
+    }
+
+    .tree.compact-mode li::before,
+    .tree.compact-mode li::after,
+    .tree.compact-mode ul ul::before {
+      height: 16px;
+    }
+
+    .tree.compact-mode .member-card {
+      min-width: 108px;
+      max-width: 126px;
+      padding: 6px 7px;
+      border-radius: 9px;
+    }
+
+    .tree.compact-mode .member-card.ancestor {
+      min-width: 128px;
+    }
+
+    .tree.compact-mode .portrait-ring {
+      width: 34px;
+      height: 34px;
+      margin-bottom: 4px;
+    }
+
+    .tree.compact-mode .ancestor .portrait-ring {
+      width: 40px;
+      height: 40px;
+    }
+
+    .tree.compact-mode .portrait-placeholder {
+      font-size: 11px;
+    }
+
+    .tree.compact-mode .portrait-cam-badge,
+    .tree.compact-mode .member-dates,
+    .tree.compact-mode .member-spouse,
+    .tree.compact-mode .branch-tag,
+    .tree.compact-mode .card-quick-move {
+      display: none !important;
+    }
+
+    .tree.compact-mode .gen-badge {
+      font-size: 9px;
+      padding: 1px 5px;
+    }
+
+    .tree.compact-mode .member-name {
+      font-size: 11.5px;
+      line-height: 1.2;
+      margin-bottom: 0;
+    }
+
+    /* Thanh lọc tổng quan nổi phía trên cây & Menu đa cấp (Nested Droplist) */
+    .tree-overview-bar {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 120;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(4px);
+      border: 1px solid #dfd2bc;
+      border-radius: 10px;
+      padding: 6px 10px;
+      box-shadow: var(--shadow-sm);
+      max-width: calc(100vw - 190px);
+    }
+
+    .tree-overview-pill {
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid #d5c5ab;
+      background: #faf6ee;
+      color: var(--text-dark);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: all 0.15s;
+      user-select: none;
+    }
+
+    .tree-overview-pill:hover {
+      background: var(--gold-light);
+      border-color: var(--primary-gold);
+    }
+
+    .tree-overview-pill.active {
+      background: var(--primary-red);
+      color: #ffe89e;
+      border-color: var(--primary-gold);
+    }
+
+    .tree-lineage-banner {
+      background: #fdf3d7;
+      border: 1px solid var(--primary-gold);
+      color: #5c1010;
+      padding: 4px 9px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nested-nav-wrap {
+      position: relative;
+      display: inline-block;
+    }
+
+    .nested-nav-panel {
+      position: fixed;
+      top: 104px;
+      left: 12px;
+      display: none;
+      align-items: flex-start;
+      gap: 6px;
+      z-index: 350;
+      width: max-content;
+      max-width: calc(100vw - 24px);
+      overflow-x: auto;
+      padding: 2px 6px 10px 2px;
+      pointer-events: auto;
+    }
+
+    .nested-nav-panel.open {
+      display: flex;
+      flex-wrap: nowrap;
+    }
+
+    .nested-col {
+      background: #fffdf9;
+      border: 1.5px solid var(--primary-gold);
+      border-radius: 10px;
+      box-shadow: 0 12px 32px rgba(44, 34, 30, 0.28);
+      min-width: 195px;
+      max-width: 245px;
+      max-height: calc(100dvh - 135px);
+      overflow-y: auto;
+      padding: 5px;
+      flex-shrink: 0;
+    }
+
+    .nested-drag-handle {
+      display: none;
+    }
+
+    @media (max-width: 760px) {
+      .nested-nav-panel {
+        left: 8px;
+        right: 8px;
+        width: auto;
+        max-width: calc(100vw - 16px);
+        padding: 0 2px 84px 2px;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
+        touch-action: pan-y;
+      }
+      .nested-nav-panel.open {
+        flex-direction: column;
+        flex-wrap: nowrap;
+        max-height: calc(100dvh - 118px);
+        overflow-y: auto;
+        overflow-x: hidden;
+      }
+      .nested-drag-handle {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        background: linear-gradient(135deg, #6e1414, #8b1e1e);
+        color: #ffe89e;
+        border: 1.5px solid var(--primary-gold);
+        border-radius: 10px;
+        padding: 8px 12px;
+        font-size: 12px;
+        font-weight: 700;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        touch-action: none;
+        cursor: ns-resize;
+        user-select: none;
+      }
+      .nested-col {
+        width: 100%;
+        min-width: 100%;
+        max-width: 100%;
+        max-height: none;
+        overflow-y: visible;
+      }
+      .nested-item {
+        padding: 9px 10px;
+        font-size: 13px;
+      }
+      .nested-item-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+      .nested-jump-chip {
+        background: var(--primary-red);
+        color: #ffe89e;
+        border: 1px solid var(--primary-gold);
+        border-radius: 6px;
+        padding: 3px 8px;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+    }
+
+    .member-card.selected-object {
+      box-shadow: 0 0 0 4px #d97706, 0 0 0 8px rgba(217, 119, 6, 0.25), var(--shadow-md) !important;
+      transform: translateY(-2px) scale(1.03);
+    }
+
+    .nested-col-header {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 4px 8px 5px 8px;
+      border-bottom: 1px solid #eee4d2;
+      margin-bottom: 4px;
+      letter-spacing: 0.3px;
+    }
+
+    .nested-item {
+      padding: 7px 9px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-dark);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: background 0.14s;
+      user-select: none;
+    }
+
+    .nested-item:hover {
+      background: var(--gold-light);
+    }
+
+    .nested-item.active {
+      background: #fdf2d4;
+      color: var(--primary-red);
+      font-weight: 800;
+      border: 1px solid #e6c67c;
+    }
+
+    .nested-item-sub {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .nested-person-male {
+      color: #b91c1c !important;
+      font-weight: 700;
+    }
+
+    .nested-person-female {
+      color: #1d4ed8 !important;
+      font-weight: 700;
+    }
+
+    .nested-hint-bar {
+      font-size: 10px;
+      color: var(--text-muted);
+      padding: 4px 8px 2px 8px;
+      border-top: 1px dashed #e6d8c3;
+      margin-top: 4px;
+      line-height: 1.35;
+    }
+
+    /* Minimap điều hướng góc phải trên */
+    .tree-minimap-box {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 164px;
+      height: 110px;
+      background: rgba(255, 253, 248, 0.94);
+      backdrop-filter: blur(4px);
+      border: 1.5px solid var(--primary-gold);
+      border-radius: 10px;
+      box-shadow: var(--shadow-md);
+      z-index: 84;
+      overflow: hidden;
+      cursor: crosshair;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .tree-minimap-box canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .minimap-label {
+      position: absolute;
+      bottom: 3px;
+      left: 6px;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.85);
+      padding: 1px 5px;
+      border-radius: 4px;
+      pointer-events: none;
+    }
+
+    @media (max-width: 760px) {
+      .tree-overview-bar {
+        top: 8px;
+        left: 8px;
+        padding: 5px 7px;
+        gap: 5px;
+        max-width: calc(100vw - 142px);
+      }
+      .tree-overview-select,
+      .tree-overview-pill {
+        font-size: 11px;
+        padding: 4px 6px;
+      }
+      .tree-minimap-box {
+        top: 8px;
+        right: 8px;
+        width: 126px;
+        height: 86px;
+      }
     }
 
     /* Nút touch di chuyển trái/phải nhanh ngay trên thẻ thành viên (khi hover hoặc touch) */
@@ -1440,7 +1831,7 @@
     /* Toast thông báo thao tác thành công */
     .toast-msg {
       position: fixed;
-      top: 62px;
+      top: calc(62px + env(safe-area-inset-top, 0px));
       left: 50%;
       transform: translateX(-50%);
       background: #2c221e;
@@ -1455,6 +1846,54 @@
       display: none;
     }
 
+
+
+    .btn-install-app {
+      background: linear-gradient(135deg, #ffe89e 0%, #f3c64f 100%);
+      color: #5c1010;
+      border: 1px solid #fff3c4;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.22);
+      transition: transform 0.15s, background 0.15s;
+    }
+
+    .btn-install-app:hover {
+      transform: translateY(-1px);
+      background: #fff2be;
+    }
+
+    .install-step-box {
+      background: #faf6ee;
+      border: 1px solid #e2d4bc;
+      border-radius: 10px;
+      padding: 11px 13px;
+      margin-bottom: 10px;
+    }
+
+    .install-step-title {
+      font-weight: 700;
+      color: var(--primary-red);
+      font-size: 13px;
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .install-step-list {
+      margin-left: 18px;
+      font-size: 12.5px;
+      color: var(--text-dark);
+      line-height: 1.55;
+    }
 
     /* --- HUY HIỆU TÀI KHOẢN & QUẢN TRỊ TRÊN TOPBAR --- */
     .auth-status-box {
@@ -1906,9 +2345,28 @@
       font-weight: 600;
     }
 
+    .mobile-prayer-back-btn {
+      display: none;
+    }
+
     @media (max-width: 860px) {
       .lunar-grid, .prayer-layout {
         grid-template-columns: 1fr;
+      }
+      .prayer-list-box {
+        max-height: 44vh;
+      }
+      .prayer-viewer-card {
+        padding: 14px 13px;
+        scroll-margin-top: 10px;
+      }
+      .prayer-content-area {
+        max-height: none;
+        padding: 14px;
+        font-size: 15px;
+      }
+      .mobile-prayer-back-btn {
+        display: inline-flex;
       }
       .prayer-customizer {
         grid-template-columns: 1fr;
@@ -1934,6 +2392,503 @@
       }
     }
 
+    
+    /* =================================================================
+       BẢNG TIN HIẾU HỈ, TANG GIA & SỰ KIỆN TỘC TRÀ
+       ================================================================= */
+    .board-main-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: linear-gradient(135deg, #6e1414 0%, #8b1e1e 100%);
+      color: #ffe89e;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: 1.5px solid var(--primary-gold);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .board-main-header h2 {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      margin: 0;
+    }
+
+    .btn-post-event {
+      background: linear-gradient(135deg, #ffe89e 0%, #f3c64f 100%);
+      color: #4a0d0d;
+      border: 1.5px solid #fff3c4;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.22);
+      transition: transform 0.15s, background 0.15s;
+    }
+
+    .btn-post-event:hover {
+      transform: translateY(-1px);
+      background: #fff2be;
+    }
+
+    .pending-box {
+      background: #fffbeb;
+      border: 1.5px dashed #d97706;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .pending-box-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #92400e;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .event-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 12px;
+    }
+
+    .event-card {
+      background: #fffdf9;
+      border: 1px solid #e4d5bc;
+      border-left: 4px solid var(--primary-red);
+      border-radius: 10px;
+      padding: 12px 14px;
+      box-shadow: 0 2px 6px rgba(44, 34, 30, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .event-card.cat-hieu_hi {
+      border-left-color: #d97706;
+      background: linear-gradient(180deg, #fffdf7 0%, #fef7e6 100%);
+    }
+
+    .event-card.cat-tang_gia {
+      border-left-color: #374151;
+      background: linear-gradient(180deg, #f9fafb 0%, #f3f4f6 100%);
+    }
+
+    .event-card.cat-hop_toc {
+      border-left-color: #8b1e1e;
+      background: linear-gradient(180deg, #fffafa 0%, #fdf2f2 100%);
+    }
+
+    .event-card.cat-khac {
+      border-left-color: #1f6feb;
+      background: linear-gradient(180deg, #f8fbff 0%, #eef5ff 100%);
+    }
+
+    .event-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .ev-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .ev-badge.hieu_hi { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .ev-badge.tang_gia { background: #e5e7eb; color: #1f2937; border: 1px solid #9ca3af; }
+    .ev-badge.hop_toc { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .ev-badge.khac { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+
+    .event-card-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text-dark);
+      line-height: 1.35;
+    }
+
+    .event-card-meta {
+      font-size: 12px;
+      color: #5c4b41;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .event-card-desc {
+      font-size: 12.5px;
+      color: var(--text-dark);
+      line-height: 1.5;
+      background: rgba(255, 255, 255, 0.75);
+      padding: 8px 10px;
+      border-radius: 7px;
+      border: 1px solid rgba(212, 194, 163, 0.5);
+      white-space: pre-line;
+    }
+
+    .event-card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+      padding-top: 6px;
+      border-top: 1px dashed #e2d5bf;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .btn-approve-ev {
+      background: #166534;
+      color: #fff;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-approve-ev:hover {
+      background: #14532d;
+    }
+
+    /* --- MENU RÚT GỌN & THANH ĐIỀU HƯỚNG ĐIỆN THOẠI (MOBILE RESPONSIVE) --- */
+    .mobile-menu-btn {
+      display: none;
+      background: rgba(255, 232, 158, 0.18);
+      border: 1.5px solid var(--primary-gold);
+      color: #ffe89e;
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .mobile-menu-btn:hover {
+      background: rgba(255, 232, 158, 0.3);
+    }
+
+    .mobile-drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(28, 20, 16, 0.48);
+      z-index: 190;
+    }
+
+    .mobile-drawer-backdrop.open {
+      display: block;
+    }
+
+    .mobile-nav-drawer {
+      display: none;
+      position: fixed;
+      top: calc(54px + env(safe-area-inset-top, 0px));
+      left: 8px;
+      right: 8px;
+      background: #fffdf9;
+      border: 2px solid var(--primary-gold);
+      border-radius: 14px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.32);
+      z-index: 200;
+      padding: 12px;
+      max-height: calc(100dvh - 72px - env(safe-area-inset-top, 0px));
+      overflow-y: auto;
+      animation: slideUp 0.18s ease;
+    }
+
+    .mobile-nav-drawer.open {
+      display: block;
+    }
+
+    .mobile-drawer-user {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: linear-gradient(135deg, #6e1414, #8b1e1e);
+      color: #ffe89e;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+
+    .mobile-drawer-user-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .mobile-drawer-user-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mobile-drawer-user-role {
+      font-size: 11px;
+      color: #f3d9d9;
+    }
+
+    .mobile-switch-acc-btn {
+      background: var(--primary-gold);
+      color: #4a0d0d;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .mobile-drawer-search {
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    .mobile-drawer-search input {
+      width: 100%;
+      padding: 8px 12px 8px 32px;
+      border-radius: 9px;
+      border: 1px solid #d5c5ab;
+      background: #faf6ee;
+      font-size: 13px;
+      color: var(--text-dark);
+      outline: none;
+    }
+
+    .mobile-drawer-search .m-search-icon {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .mobile-drawer-search-results {
+      background: #fff;
+      border: 1px solid #e2d6c3;
+      border-radius: 8px;
+      margin-top: 4px;
+      max-height: 170px;
+      overflow-y: auto;
+      display: none;
+    }
+
+    .mobile-drawer-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .mobile-drawer-item {
+      background: #faf6ee;
+      border: 1px solid #e2d4bc;
+      color: var(--text-dark);
+      padding: 9px 10px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      text-align: left;
+      transition: all 0.15s;
+    }
+
+    .mobile-drawer-item.active {
+      background: var(--primary-red);
+      color: #ffe89e;
+      border-color: var(--primary-gold);
+    }
+
+    .mobile-drawer-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      padding-top: 8px;
+      border-top: 1px dashed #e2d4bc;
+    }
+
+    .mobile-drawer-action-btn {
+      padding: 9px 10px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      border: 1px solid #d5c5ab;
+      background: #fff;
+      color: var(--text-dark);
+    }
+
+    .mobile-drawer-action-btn.install {
+      background: linear-gradient(135deg, #ffe89e 0%, #f3c64f 100%);
+      color: #5c1010;
+      border-color: #d9a927;
+    }
+
+    .mobile-drawer-action-btn.admin {
+      background: var(--primary-red);
+      color: #ffe89e;
+      border-color: var(--primary-gold);
+    }
+
+    .mobile-bottom-nav {
+      display: none;
+    }
+
+    @media (max-width: 960px) {
+      .topbar {
+        padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 8px 10px;
+        gap: 6px;
+        max-width: 100vw;
+      }
+      .brand {
+        gap: 6px;
+        padding: 2px 2px;
+        min-width: 0;
+        flex: 1;
+      }
+      .brand-crest {
+        width: 28px;
+        height: 28px;
+        font-size: 11px;
+        flex-shrink: 0;
+      }
+      .brand-title {
+        min-width: 0;
+      }
+      .brand-title h1 {
+        font-size: 13px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .brand-title p {
+        display: none;
+      }
+      .nav-tabs,
+      .search-wrapper,
+      .quick-actions,
+      #btnOpenAdmin {
+        display: none !important;
+      }
+      #btnInstallApp {
+        display: inline-flex !important;
+        padding: 5px 8px;
+        font-size: 11px;
+        border-radius: 8px;
+      }
+      .auth-status-box {
+        gap: 5px;
+        flex-shrink: 0;
+      }
+      .user-role-badge {
+        padding: 5px 7px;
+        font-size: 11px;
+        max-width: 96px;
+      }
+      .user-role-badge span {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: inline-block;
+        max-width: 66px;
+      }
+      .mobile-menu-btn {
+        display: inline-flex;
+        padding: 5px 9px;
+        font-size: 12px;
+      }
+      .mobile-bottom-nav {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        background: linear-gradient(135deg, #6e1414 0%, #8b1e1e 100%);
+        border-top: 2px solid var(--primary-gold);
+        padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px)) 4px;
+        flex-shrink: 0;
+        z-index: 95;
+      }
+      .m-bottom-btn {
+        background: transparent;
+        border: none;
+        color: #f5dada;
+        padding: 5px 2px;
+        border-radius: 8px;
+        font-size: 10.5px;
+        font-weight: 600;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        cursor: pointer;
+      }
+      .m-bottom-btn .m-ico {
+        font-size: 15px;
+        line-height: 1.1;
+      }
+      .m-bottom-btn.active {
+        background: var(--primary-gold);
+        color: #4a0d0d;
+        font-weight: 800;
+      }
+      .legend-box {
+        left: 8px;
+        bottom: 64px;
+        padding: 5px 9px;
+        gap: 7px;
+        font-size: 10.5px;
+      }
+      .zoom-controls {
+        right: 10px;
+        bottom: 64px;
+        gap: 6px;
+      }
+      .ctrl-btn {
+        padding: 7px 10px;
+        font-size: 13px;
+      }
+      .ctrl-btn.primary-root {
+        padding: 7px 10px;
+        font-size: 11px;
+      }
+    }
+
     @media (max-width: 760px) {
       .brand-title p, .legend-hint { display: none; }
       .search-wrapper { display: none; }
@@ -1942,6 +2897,163 @@
       .legend-box { left: 10px; bottom: 12px; padding: 6px 10px; gap: 8px; }
       .form-grid { grid-template-columns: 1fr; }
     }
+
+    /* --- BANNER & MODAL DUYỆT CHỈNH SỬA CÂY PHẢ HỆ (TRƯỞNG CHI & ADMIN) --- */
+    .tree-pending-banner {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 85;
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 1.5px solid #d97706;
+      border-radius: 12px;
+      padding: 8px 14px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      max-width: calc(100vw - 24px);
+      font-size: 12.5px;
+      color: #78350f;
+    }
+
+    .btn-review-tree-pending {
+      background: #b45309;
+      color: #fff;
+      border: none;
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+    }
+
+    .btn-review-tree-pending:hover {
+      background: #92400e;
+    }
+
+    .tree-diff-list {
+      margin-top: 6px;
+      background: #faf6ee;
+      border: 1px solid #e6d8c3;
+      border-radius: 7px;
+      padding: 7px 10px;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .tree-diff-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: baseline;
+      line-height: 1.4;
+    }
+
+    .diff-old {
+      color: #991b1b;
+      text-decoration: line-through;
+      background: #fee2e2;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .diff-new {
+      color: #166534;
+      font-weight: 700;
+      background: #dcfce7;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    /* Khung thông báo chờ Admin Trà Quang Kiên phê duyệt (In đậm, chữ to, nổi bật trên Mobile & PC) */
+    .branch-pending-notice-box {
+      background: linear-gradient(135deg, #fff5f5 0%, #ffe4e6 100%);
+      border: 2.5px solid #b91c1c;
+      border-radius: 12px;
+      padding: 14px 15px;
+      margin-top: 10px;
+      margin-bottom: 6px;
+      color: #7f1d1d;
+      box-shadow: 0 6px 18px rgba(185, 28, 28, 0.22);
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    .branch-pending-notice-box .notice-big-title {
+      font-size: 16.5px;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: #991b1b;
+      letter-spacing: 0.3px;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .branch-pending-notice-box .notice-big-body {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #450a0a;
+      display: block;
+    }
+
+    .branch-submode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #f5ede0;
+      padding: 4px;
+      border-radius: 9px;
+      border: 1px solid #e0d1b8;
+    }
+
+    .branch-submode-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 8px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .branch-submode-btn.active {
+      background: var(--primary-red);
+      color: #ffe89e;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.16);
+    }
+
+    .rep-role-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #fdf3d7;
+      color: #7c2d12;
+      border: 1px solid #e6c67c;
+    }
+
+    .toast-undo-btn {
+      margin-left: 8px;
+      background: var(--primary-gold);
+      color: #4a0d0d;
+      border: none;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
   </style>
 </head>
 <body>
@@ -1974,21 +3086,86 @@
 
     <div class="quick-actions" id="treeQuickActions">
       <button class="btn-top" onclick="expandAll()" title="Mở rộng toàn bộ các nhánh">📂 <span>Mở hết</span></button>
-      <button class="btn-top" onclick="collapseToGen(2)" title="Thu gọn về cấp Trưởng Chi">📁 <span>Gọn theo Chi</span></button>
+      <button class="btn-top" onclick="activateCompactByBranchView()" title="Thu gọn về cấp Trưởng Chi">📁 <span>Tinh gọn theo chi</span></button>
     </div>
 
     <div class="auth-status-box">
+      <button class="btn-install-app" id="btnInstallApp" onclick="triggerInstallApp()" title="Thêm biểu tượng ra màn hình chính điện thoại như App">📲 Cài App</button>
+      <button class="btn-admin-panel" id="btnOpenTreeApprovals" style="display:none; background:#d97706; color:#fff;" onclick="openTreeApprovalModal()" title="Duyệt các chỉnh sửa trên cây phả hệ">⏳ Duyệt cây (<span id="topPendingTreeCount">0</span>)</button>
       <button class="btn-admin-panel" id="btnOpenAdmin" style="display:none;" onclick="openAdminModal()">⚙️ Quản trị</button>
       <div class="user-role-badge" id="userRoleBadge" onclick="openLoginModal()" title="Bấm để chuyển tài khoản hoặc đăng xuất">
         👤 <span id="currentUserLabel">Khách xem</span>
       </div>
+      <button class="mobile-menu-btn" id="mobileMenuBtn" onclick="toggleMobileMenu()" aria-label="Mở menu">
+        ☰ <span>Menu</span>
+      </button>
     </div>
   </header>
+
+  <!-- MENU RÚT GỌN DÀNH CHO ĐIỆN THOẠI -->
+  <div class="mobile-drawer-backdrop" id="mobileDrawerBackdrop" onclick="closeMobileMenu()"></div>
+  <div class="mobile-nav-drawer" id="mobileNavDrawer">
+    <div class="mobile-drawer-user">
+      <div class="mobile-drawer-user-info">
+        <span class="mobile-drawer-user-name" id="mobileUserNameLabel">👤 Khách xem</span>
+        <span class="mobile-drawer-user-role" id="mobileUserRoleLabel">Chế độ chỉ xem</span>
+      </div>
+      <button type="button" class="mobile-switch-acc-btn" onclick="closeMobileMenu(); openLoginModal();">Đổi tài khoản</button>
+    </div>
+
+    <div class="mobile-drawer-search">
+      <span class="m-search-icon">🔍</span>
+      <input type="text" id="mobileSearchInput" placeholder="Tìm nhanh thành viên trong họ..." autocomplete="off" oninput="handleMobileSearch(this.value)" />
+      <div class="mobile-drawer-search-results" id="mobileSearchResults"></div>
+    </div>
+
+    <div class="mobile-drawer-grid">
+      <button type="button" class="mobile-drawer-item active" id="mDrawerTabTree" onclick="switchTab('tree'); closeMobileMenu();">🌳 Sơ đồ Phả hệ</button>
+      <button type="button" class="mobile-drawer-item" id="mDrawerTabDir" onclick="switchTab('directory'); closeMobileMenu();">📇 Danh bạ</button>
+      <button type="button" class="mobile-drawer-item" id="mDrawerTabMap" onclick="switchTab('map'); closeMobileMenu();">📍 Bản đồ Tộc họ</button>
+      <button type="button" class="mobile-drawer-item" id="mDrawerTabRitual" onclick="switchTab('ritual'); closeMobileMenu();">🕯️ Văn khấn & Âm lịch</button>
+    </div>
+
+    <div class="mobile-drawer-grid" id="mobileTreeOpsGroup" style="margin-bottom:8px;">
+      <button type="button" class="mobile-drawer-item" onclick="activateCompactByBranchView(); closeMobileMenu();">📁 Tinh gọn theo chi</button>
+      <button type="button" class="mobile-drawer-item" onclick="closeMobileMenu(); openQuickTreeLocatorMobile();">🧭 Xác định nhanh cây phả hệ</button>
+      <button type="button" class="mobile-drawer-item" onclick="expandAll(); closeMobileMenu();">📂 Mở hết nhánh</button>
+      <button type="button" class="mobile-drawer-item" onclick="resetTreeOverviewFilters(); closeMobileMenu();">🔄 Xem toàn bộ họ</button>
+    </div>
+
+    <div class="mobile-drawer-actions">
+      <button type="button" class="mobile-drawer-action-btn install" onclick="closeMobileMenu(); triggerInstallApp();">📲 Cài App</button>
+      <button type="button" class="mobile-drawer-action-btn" id="mDrawerTreeApprovalBtn" style="display:none; background:#d97706; color:#fff; border-color:#f59e0b;" onclick="closeMobileMenu(); openTreeApprovalModal();">⏳ Duyệt cây (<span id="mPendingTreeCount">0</span>)</button>
+      <button type="button" class="mobile-drawer-action-btn admin" id="mDrawerAdminBtn" style="display:none;" onclick="closeMobileMenu(); openAdminModal();">⚙️ Quản trị</button>
+    </div>
+  </div>
 
   <!-- =================================================================
        PHẦN 1: SƠ ĐỒ CÂY PHẢ HỆ
        ================================================================= -->
   <section class="view-section active" id="sectionTree">
+    <div id="treePendingBannerContainer"></div>
+
+    <!-- Thanh điều khiển góc trên bên trái: Tinh gọn theo chi & Xác định nhanh cây phả hệ của tôi -->
+    <div class="tree-overview-bar" id="treeOverviewBar">
+      <button type="button" class="tree-overview-pill active" id="pillCompactBranch" onclick="activateCompactByBranchView()" title="Hiển thị sơ đồ phả hệ tinh gọn theo từng Chi">
+        📁 Tinh gọn theo chi
+      </button>
+      <div class="nested-nav-wrap" id="nestedNavWrap" onmouseenter="handleQuickLocatorHoverOpen()" onmouseleave="handleQuickLocatorHoverLeave()">
+        <button type="button" class="tree-overview-pill" id="btnQuickTreeLocator" onclick="toggleQuickTreeLocator(event)" title="Di chuột (hoặc chạm trên điện thoại) vào từng Chi và từng người để mở tiếp các đời sau; kích đôi chuột để đi tới vị trí trên bản đồ">
+          🧭 <span id="quickLocatorBtnLabel">Xác định nhanh cây phả hệ của tôi</span> ▾
+        </button>
+        <div class="nested-nav-panel" id="nestedNavPanel" onmouseenter="handleQuickLocatorHoverOpen()" onmouseleave="handleQuickLocatorHoverLeave()" onclick="event.stopPropagation()"></div>
+      </div>
+      <span id="activeLineageTag" style="display:none;"></span>
+    </div>
+
+    <!-- Bản đồ thu nhỏ (Minimap) góc trên bên phải -->
+    <div class="tree-minimap-box" id="treeMinimapBox" title="Chạm hoặc kéo trên bản đồ nhỏ để di chuyển nhanh khung nhìn">
+      <canvas id="treeMinimapCanvas" width="328" height="220"></canvas>
+      <span class="minimap-label">Toàn cảnh cây</span>
+    </div>
+
     <main class="viewport" id="viewport">
       <div class="tree-canvas" id="treeCanvas">
         <div class="tree" id="treeRoot"></div>
@@ -2110,7 +3287,7 @@
         <div class="ritual-subtabs">
           <button class="ritual-sub-btn active" id="rSubPrayers" onclick="switchRitualSubTab('prayers')">📜 16 Mẫu Văn Khấn Tộc Họ</button>
           <button class="ritual-sub-btn" id="rSubCalendar" onclick="switchRitualSubTab('calendar')">📅 Chuyển Đổi Lịch Âm Dương & Can Chi</button>
-          <button class="ritual-sub-btn" id="rSubAnniv" onclick="switchRitualSubTab('anniv')">🕯️ Lịch Giỗ Kỵ & Lễ Tộc TRÀ</button>
+          <button class="ritual-sub-btn" id="rSubAnniv" onclick="switchRitualSubTab('anniv')">📢 Bảng Tin Hiếu Hỉ & Lịch Giỗ</button>
         </div>
 
         <!-- SUB-TAB A: 16 MẪU VĂN KHẤN -->
@@ -2121,12 +3298,13 @@
               <div id="prayerListContainer"></div>
             </div>
 
-            <div class="prayer-viewer-card">
+            <div class="prayer-viewer-card" id="prayerViewerCard">
               <div class="ritual-card-title">
                 <span id="activePrayerTitle">1. Văn khấn Cúng Rằm & Mồng Một (Gia tiên)</span>
                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                  <button class="act-btn" onclick="copyCurrentPrayer()">📋 Sao chép</button>
-                  <button class="act-btn primary-edit" onclick="window.print()">🖨️ In văn khấn</button>
+                  <button type="button" class="act-btn mobile-prayer-back-btn" onclick="scrollToPrayerList()">⬆️ Danh sách bài khấn</button>
+                  <button type="button" class="act-btn" onclick="copyCurrentPrayer()">📋 Sao chép</button>
+                  <button type="button" class="act-btn primary-edit" onclick="window.print()">🖨️ In văn khấn</button>
                 </div>
               </div>
 
@@ -2205,44 +3383,96 @@
           </div>
         </div>
 
-        <!-- SUB-TAB C: LỊCH GIỖ KỴ & LỄ TỘC TRÀ -->
+        <!-- SUB-TAB C: BẢNG TIN SỰ KIỆN, HIẾU HỈ & LỊCH GIỖ KỴ TỘC TRÀ -->
         <div id="ritualPaneAnniv" style="display:none;">
-          <div class="ritual-card">
-            <div class="ritual-card-title">
-              <span>🕯️ Lịch Giỗ Kỵ & Ngày Lễ Tộc TRÀ (Tự động quy đổi ra Dương lịch năm nay)</span>
-              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-                <select id="annivBranchFilter" class="filter-select" style="padding:5px 9px; font-size:12px;" onchange="renderAnniversaryTable()">
-                  <option value="all">Tất cả các Chi</option>
-                </select>
-                <select id="annivSortBy" class="filter-select" style="padding:5px 9px; font-size:12px;" onchange="renderAnniversaryTable()">
-                  <option value="lunarDate">Sắp xếp: Ngày Âm lịch (Tháng 1 → 12)</option>
-                  <option value="upcoming">Sắp xếp: Sắp tới gần nhất</option>
-                  <option value="generation">Sắp xếp: Theo Đời (1 → 5)</option>
-                  <option value="branch">Sắp xếp: Theo Chi phái</option>
-                </select>
-              </div>
+          <div style="display:flex; flex-direction:column; gap:16px;">
+            <!-- Tiêu đề thống nhất toàn mục -->
+            <div class="board-main-header">
+              <h2>📢 Bảng Tin Sự Kiện, Hiếu Hỉ & Lịch Giỗ Kỵ Tộc TRÀ</h2>
+              <button type="button" class="btn-post-event" onclick="openSubmitEventModal()">
+                ➕ Gửi thông báo Hiếu hỉ / Sự kiện
+              </button>
             </div>
 
-            <div class="table-wrapper">
-              <table class="dir-table" style="min-width:780px;">
-                <thead>
-                  <tr>
-                    <th>Ngày Kỵ / Lễ (Âm lịch)</th>
-                    <th>Ngày Dương lịch năm nay</th>
-                    <th>Đếm ngược</th>
-                    <th>Người được cúng / Sự kiện</th>
-                    <th>Đời / Chi</th>
-                    <th>Thao tác nhanh</th>
-                  </tr>
-                </thead>
-                <tbody id="anniversaryTableBody"></tbody>
-              </table>
+            <!-- KHU VỰC 1 (NỔI BẬT TRÊN CÙNG): TIN HIẾU HỈ & SỰ KIỆN MỚI -->
+            <div class="ritual-card" style="border: 1.5px solid var(--primary-gold); background: #fffdf9;">
+              <div class="ritual-card-title">
+                <span>🎊 Tin Hiếu Hỉ & Sự Kiện Mới</span>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                  <select id="eventCategoryFilter" class="filter-select" style="padding:5px 9px; font-size:12px;" onchange="renderClanEventsBoard()">
+                    <option value="all">Tất cả loại thông báo</option>
+                    <option value="hieu_hi">🎊 Hiếu hỉ / Cưới hỏi</option>
+                    <option value="tang_gia">🕯️ Tang gia / Báo hiếu</option>
+                    <option value="hop_toc">🏮 Họp tộc / Sự kiện họ</option>
+                    <option value="khac">📢 Thông báo quan trọng khác</option>
+                  </select>
+                  <select id="eventBranchFilter" class="filter-select" style="padding:5px 9px; font-size:12px;" onchange="renderClanEventsBoard()">
+                    <option value="all">Tất cả các Chi</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Khu vực duyệt bài dành riêng cho Admin & Trưởng Chi -->
+              <div id="pendingEventsContainer"></div>
+
+              <!-- Danh sách tin Hiếu hỉ / Tang gia / Sự kiện đã duyệt -->
+              <div id="approvedEventsContainer"></div>
+            </div>
+
+            <!-- KHU VỰC 2 (BÊN DƯỚI): LỊCH GIỖ KỴ HẰNG NĂM -->
+            <div class="ritual-card">
+              <div class="ritual-card-title">
+                <span>🕯️ Lịch Giỗ Kỵ Hằng Năm (Tự động quy đổi ra Dương lịch năm nay)</span>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                  <select id="annivBranchFilter" class="filter-select" style="padding:5px 9px; font-size:12px;" onchange="renderAnniversaryTable()">
+                    <option value="all">Tất cả các Chi</option>
+                  </select>
+                  <select id="annivSortBy" class="filter-select" style="padding:5px 9px; font-size:12px;" onchange="renderAnniversaryTable()">
+                    <option value="lunarDate">Sắp xếp: Ngày Âm lịch (Tháng 1 → 12)</option>
+                    <option value="upcoming">Sắp xếp: Sắp tới gần nhất</option>
+                    <option value="generation">Sắp xếp: Theo Đời (1 → 5)</option>
+                    <option value="branch">Sắp xếp: Theo Chi phái</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="table-wrapper">
+                <table class="dir-table" style="min-width:780px;">
+                  <thead>
+                    <tr>
+                      <th>Ngày Kỵ (Âm lịch)</th>
+                      <th>Ngày Dương lịch năm nay</th>
+                      <th>Đếm ngược</th>
+                      <th>Người được cúng</th>
+                      <th>Đời / Chi</th>
+                      <th>Thao tác nhanh</th>
+                    </tr>
+                  </thead>
+                  <tbody id="anniversaryTableBody"></tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>
       </div>
     </div>
   </section>
+
+  <!-- THANH ĐIỀU HƯỚNG NHANH DƯỚI CÙNG TRÊN ĐIỆN THOẠI -->
+  <nav class="mobile-bottom-nav" aria-label="Điều hướng nhanh">
+    <button type="button" class="m-bottom-btn active" id="mBotTree" onclick="switchTab('tree')">
+      <span class="m-ico">🌳</span><span>Sơ đồ</span>
+    </button>
+    <button type="button" class="m-bottom-btn" id="mBotDir" onclick="switchTab('directory')">
+      <span class="m-ico">📇</span><span>Danh bạ</span>
+    </button>
+    <button type="button" class="m-bottom-btn" id="mBotMap" onclick="switchTab('map')">
+      <span class="m-ico">📍</span><span>Bản đồ</span>
+    </button>
+    <button type="button" class="m-bottom-btn" id="mBotRitual" onclick="switchTab('ritual')">
+      <span class="m-ico">🕯️</span><span>Văn khấn</span>
+    </button>
+  </nav>
 
   <!-- =================================================================
        MODAL CHI TIẾT THÀNH VIÊN, CẬP NHẬT & THÊM MỚI QUAN HỆ
@@ -2293,10 +3523,61 @@
       <div class="modal-body">
         <div class="admin-tabs">
           <button class="admin-tab-btn active" id="aTabAccounts" onclick="renderAdminTab('accounts')">🔑 Tài khoản & Mật khẩu</button>
+          <button class="admin-tab-btn" id="aTabTreeApprovals" onclick="renderAdminTab('tree_approvals')">⏳ Duyệt phả hệ <span id="admTabPendingBadge"></span></button>
           <button class="admin-tab-btn" id="aTabLogs" onclick="renderAdminTab('logs')">📜 Nhật ký hoạt động</button>
           <button class="admin-tab-btn" id="aTabCloud" onclick="renderAdminTab('cloud')">☁️ Đồng bộ Supabase</button>
         </div>
         <div id="adminTabContent"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL HƯỚNG DẪN ĐƯA BIỂU TƯỢNG RA MÀN HÌNH CHÍNH ĐIỆN THOẠI (APP ICON) -->
+  <div class="modal-backdrop" id="installAppModal" onclick="if(event.target===this) closeInstallModal()">
+    <div class="modal-card" style="max-width:460px;" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h3>📲 Đưa Gia Phả Ra Màn Hình Chính</h3>
+        <button class="close-modal" onclick="closeInstallModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex; align-items:center; gap:12px; background:linear-gradient(135deg,#fffdf7,#fdf3d7); border:1.5px solid var(--primary-gold); border-radius:12px; padding:11px 13px; margin-bottom:12px;">
+          <div style="width:52px; height:52px; border-radius:13px; background:linear-gradient(135deg,#8b1e1e,#5c1010); border:2px solid #c59b27; color:#ffe89e; font-weight:800; font-size:13px; display:flex; flex-direction:column; align-items:center; justify-content:center; flex-shrink:0; box-shadow:0 3px 8px rgba(0,0,0,0.2);">
+            <span style="font-size:9px; opacity:0.85;">GIA PHẢ</span>
+            <span>TỘC TRÀ</span>
+          </div>
+          <div style="font-size:12.5px; line-height:1.45;">
+            <strong>Mở nhanh 1 chạm như Ứng dụng!</strong><br/>
+            <span style="color:var(--text-muted);">Tạo biểu tượng ngay trên màn hình chính điện thoại để lần sau không cần mở trình duyệt hay tìm lại đường link.</span>
+          </div>
+        </div>
+
+        <div id="nativeInstallPromptWrap" style="display:none; margin-bottom:12px;">
+          <button type="button" class="btn-save" style="width:100%; padding:11px; font-size:13.5px;" onclick="runNativeInstallPrompt()">
+            ✨ Cài Đặt Ngay Biểu Tượng Lên Màn Hình Chính
+          </button>
+        </div>
+
+        <div class="install-step-box">
+          <div class="install-step-title">🍎 Đối với iPhone / iPad (Trình duyệt Safari)</div>
+          <ol class="install-step-list">
+            <li>Bấm vào nút <strong>Chia sẻ</strong> (biểu tượng ô vuông có mũi tên chỉ lên <span style="font-weight:700;">⬆️</span>) ở thanh dưới cùng màn hình.</li>
+            <li>Kéo xuống dưới và chọn mục <strong>"Thêm vào MH chính"</strong> (<em>Add to Home Screen</em>).</li>
+            <li>Bấm chữ <strong>"Thêm"</strong> (<em>Add</em>) ở góc trên bên phải là xong.</li>
+          </ol>
+        </div>
+
+        <div class="install-step-box">
+          <div class="install-step-title">🤖 Đối với Điện thoại Android (Chrome / Samsung)</div>
+          <ol class="install-step-list">
+            <li>Bấm vào biểu tượng <strong>dấu 3 chấm (⋮)</strong> ở góc trên bên phải trình duyệt.</li>
+            <li>Chọn <strong>"Thêm vào màn hình chính"</strong> hoặc <strong>"Cài đặt ứng dụng"</strong> (<em>Install app</em>).</li>
+            <li>Bấm <strong>"Cài đặt / Thêm"</strong> để đưa biểu tượng ra màn hình điện thoại.</li>
+          </ol>
+        </div>
+
+        <div class="form-actions" style="margin-top:10px;">
+          <button type="button" class="btn-save" onclick="closeInstallModal()">Đã hiểu</button>
+        </div>
       </div>
     </div>
   </div>
@@ -2407,9 +3688,18 @@
       MEMBERS: "giapha_toctra_members_v10",
       ACCOUNTS: "giapha_toctra_accounts_v10",
       LOGS: "giapha_toctra_logs_v10",
+      EVENTS: "giapha_toctra_events_v10",
+      PENDING_TREE: "giapha_toctra_pending_tree_v10",
       SUPABASE: "giapha_toctra_supabase_v10",
       SESSION: "giapha_toctra_session_v10"
     };
+
+    const MAX_REPS_PER_BRANCH = 3;
+    const BRANCH_REP_ROLES = [
+      "Trưởng chi",
+      "Phó chi",
+      "Ban tổ chức (Hỗ trợ điều hành)"
+    ];
 
     const defaultAccounts = {
       admin: {
@@ -2418,16 +3708,62 @@
         password: "admin123",
         roleLabel: "Admin Tổng"
       },
-      branches: {
-        "Chi 1": { leaderName: "Ông Trà Quang Minh", password: "chi1@123" },
-        "Chi 2": { leaderName: "Ông Trà Văn Thái", password: "chi2@123" },
-        "Chi 3": { leaderName: "Ông Trà Đình Khoa", password: "chi3@123" }
-      }
+      // Danh sách đại diện từng Chi mở động (tối đa 3 người/Chi: Trưởng chi, Phó chi, Ban tổ chức), không set cứng tên cố định
+      branchReps: []
     };
 
-    let accountsConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.ACCOUNTS) || "null") || defaultAccounts;
+    function getAvailableBranchesList() {
+      const fromMembers = membersData.map(m => m.branch).filter(b => b && b !== "Gốc");
+      const fromReps = (accountsConfig && Array.isArray(accountsConfig.branchReps))
+        ? accountsConfig.branchReps.map(r => r.branch).filter(b => b && b !== "Gốc")
+        : [];
+      const combined = Array.from(new Set(["Chi 1", "Chi 2", "Chi 3", ...fromMembers, ...fromReps]));
+      return combined;
+    }
+
+    function normalizeAccountsStructure(rawAcc) {
+      const cfg = (rawAcc && typeof rawAcc === "object") ? { ...rawAcc } : { ...defaultAccounts };
+      if (!cfg.admin || typeof cfg.admin !== "object") {
+        cfg.admin = { ...defaultAccounts.admin };
+      }
+      if (!Array.isArray(cfg.branchReps)) {
+        cfg.branchReps = [];
+      }
+      // Loại bỏ các tên set cứng cũ (như Trà Quang Ân hoặc tài khoản mặc định chưa đăng ký SĐT)
+      cfg.branchReps = cfg.branchReps.filter(rep => {
+        if (!rep || !rep.fullName || !rep.phone) return false;
+        const cleanName = rep.fullName.replace(/^(Ông|Bà|Cụ)\s+/i, "").trim().toLowerCase();
+        if (cleanName === "trà quang ân") return false;
+        return true;
+      });
+      // Xóa cấu trúc branches set cứng cũ nếu còn sót lại
+      if (cfg.branches) {
+        delete cfg.branches;
+      }
+      return cfg;
+    }
+
+    let rawStoredAccounts = JSON.parse(localStorage.getItem(STORAGE_KEYS.ACCOUNTS) || "null") || defaultAccounts;
+    if (rawStoredAccounts && rawStoredAccounts._clanEvents) {
+      delete rawStoredAccounts._clanEvents;
+    }
+    if (rawStoredAccounts && rawStoredAccounts._pendingTreeEdits) {
+      delete rawStoredAccounts._pendingTreeEdits;
+    }
+    let accountsConfig = normalizeAccountsStructure(rawStoredAccounts);
     let systemLogs = JSON.parse(localStorage.getItem(STORAGE_KEYS.LOGS) || "[]");
-    let supabaseConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.SUPABASE) || '{"url":"https://ztghijhmgeyfhpugczqp.supabase.co","anonKey":"sb_publishable_TmNK-H-8w3iAkuwrsDkAlQ_xEcESRiQ"}');
+    let clanEvents = JSON.parse(localStorage.getItem(STORAGE_KEYS.EVENTS) || "[]");
+    let pendingTreeEdits = JSON.parse(localStorage.getItem(STORAGE_KEYS.PENDING_TREE) || "[]");
+    const DEFAULT_SUPABASE_URL = "https://ztghijhmgeyfhpugczqp.supabase.co";
+    const DEFAULT_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_TmNK-H-8w3iAkuwrsDkAlQ_xEcESRiQ";
+    const DEFAULT_SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp0Z2hpamhtZ2V5ZmhwdWdjenFwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NzM3MDQsImV4cCI6MjExMjI0OTcwNH0.UgDALzsWRGsmrpqRNlBdx7LTUTELy25TFWHmuCporac";
+
+    const storedSupabase = JSON.parse(localStorage.getItem(STORAGE_KEYS.SUPABASE) || "null") || {};
+    let supabaseConfig = {
+      url: (storedSupabase.url || DEFAULT_SUPABASE_URL).trim(),
+      publishableKey: (storedSupabase.publishableKey || DEFAULT_SUPABASE_PUBLISHABLE_KEY).trim(),
+      anonKey: (storedSupabase.anonKey || DEFAULT_SUPABASE_ANON_KEY).trim()
+    };
     let currentSession = JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION) || "null");
     let supabaseClient = null;
 
@@ -2446,11 +3782,68 @@
       localStorage.setItem(STORAGE_KEYS.MEMBERS, JSON.stringify(membersData));
       localStorage.setItem(STORAGE_KEYS.ACCOUNTS, JSON.stringify(accountsConfig));
       localStorage.setItem(STORAGE_KEYS.LOGS, JSON.stringify(systemLogs.slice(0, 200)));
+      localStorage.setItem(STORAGE_KEYS.EVENTS, JSON.stringify(clanEvents));
+      localStorage.setItem(STORAGE_KEYS.PENDING_TREE, JSON.stringify(pendingTreeEdits));
       localStorage.setItem(STORAGE_KEYS.SUPABASE, JSON.stringify(supabaseConfig));
       if (currentSession) {
         localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(currentSession));
       } else {
         localStorage.removeItem(STORAGE_KEYS.SESSION);
+      }
+    }
+
+    // Lưu giữ & khôi phục chính xác tọa độ khung nhìn (pan + zoom + vị trí thẻ đang chọn trên màn hình)
+    function captureTreeAnchorPosition(anchorMemberId = null) {
+      if (typeof panzoomInstance === "undefined" || !viewport) return null;
+      const scale = panzoomInstance.getScale();
+      const pan = panzoomInstance.getPan();
+      let anchorScreenX = null;
+      let anchorScreenY = null;
+      if (anchorMemberId !== null) {
+        const card = document.getElementById(`card-${anchorMemberId}`);
+        if (card && card.offsetParent !== null) {
+          const rect = card.getBoundingClientRect();
+          anchorScreenX = rect.left + rect.width / 2;
+          anchorScreenY = rect.top + rect.height / 2;
+        }
+      }
+      return { scale, panX: pan.x, panY: pan.y, anchorMemberId, anchorScreenX, anchorScreenY };
+    }
+
+    function restoreTreeAnchorPosition(snapshot) {
+      if (!snapshot || typeof panzoomInstance === "undefined") return;
+      panzoomInstance.zoom(snapshot.scale, { animate: false });
+      panzoomInstance.pan(snapshot.panX, snapshot.panY, { animate: false });
+
+      if (snapshot.anchorMemberId !== null && snapshot.anchorScreenX !== null && snapshot.anchorScreenY !== null) {
+        const card = document.getElementById(`card-${snapshot.anchorMemberId}`);
+        if (card && card.offsetParent !== null) {
+          const rect = card.getBoundingClientRect();
+          const curCenterX = rect.left + rect.width / 2;
+          const curCenterY = rect.top + rect.height / 2;
+          const dx = (snapshot.anchorScreenX - curCenterX) / snapshot.scale;
+          const dy = (snapshot.anchorScreenY - curCenterY) / snapshot.scale;
+          const curPan = panzoomInstance.getPan();
+          panzoomInstance.pan(curPan.x + dx, curPan.y + dy, { animate: false });
+        }
+      }
+      scheduleMinimapDraw();
+    }
+
+    // Đồng bộ toàn bộ giao diện (Cây phả hệ trang chủ, Danh bạ, Bản đồ, Lịch giỗ) & Lưu trữ Cloud mà KHÔNG làm nhảy/thu nhỏ màn hình
+    function syncAllClanData(logActionText = "", anchorMemberId = null) {
+      const snap = captureTreeAnchorPosition(anchorMemberId);
+      persistLocalState();
+      renderTree(membersData);
+      restoreTreeAnchorPosition(snap);
+      renderDirectory();
+      if (clanMapInstance) renderClanMapMarkers();
+      if (typeof renderAnniversaryTable === "function") renderAnniversaryTable();
+      updateTreeApprovalBadge();
+      if (logActionText) {
+        addSystemLog("edit", currentSession?.displayName || "Hệ thống", logActionText);
+      } else {
+        syncToSupabaseIfConfigured(false);
       }
     }
 
@@ -2469,16 +3862,37 @@
       syncToSupabaseIfConfigured();
     }
 
-    // Kiểm tra quyền chỉnh sửa đối với từng thành viên
+    // Kiểm tra quyền mở form chỉnh sửa / đề xuất cập nhật trên cây
     function canEditMember(member) {
       if (!currentSession) return false;
       if (currentSession.role === "admin") return true;
       if (currentSession.role === "branch") {
-        return member.branch === currentSession.branch;
+        return member.branch === currentSession.branch || member.branch === "Gốc";
       }
       if (currentSession.role === "member") {
-        // Con cháu được tự cập nhật thông tin & ảnh của chính mình hoặc con ruột
-        return member.id === currentSession.memberId || member.parent_id === currentSession.memberId;
+        // Con cháu có thể gửi đề xuất chỉnh sửa cho bản thân, con ruột hoặc thành viên cùng Chi (chờ Trưởng Chi / Admin duyệt)
+        return member.id === currentSession.memberId ||
+               member.parent_id === currentSession.memberId ||
+               (currentSession.branch && member.branch === currentSession.branch);
+      }
+      return false;
+    }
+
+    // Chỉ Admin Tổng và Trưởng Chi phụ trách mới được hiển thị trực tiếp lên trang chủ mà không qua hàng chờ duyệt
+    function canApplyDirectTreeChange(targetBranch) {
+      if (!currentSession) return false;
+      if (currentSession.role === "admin") return true;
+      if (currentSession.role === "branch") {
+        return !targetBranch || targetBranch === "Gốc" || targetBranch === currentSession.branch;
+      }
+      return false;
+    }
+
+    function canModerateTreeEdit(item) {
+      if (!currentSession) return false;
+      if (currentSession.role === "admin") return true;
+      if (currentSession.role === "branch") {
+        return !item.branch || item.branch === "Gốc" || item.branch === currentSession.branch;
       }
       return false;
     }
@@ -2504,6 +3918,40 @@
       }
     }
 
+    let branchAuthSubMode = "login"; // 'login' | 'register'
+
+    function switchBranchAuthSubMode(mode) {
+      branchAuthSubMode = mode;
+      switchLoginRole("branch");
+    }
+
+    function getApprovedRepsByBranch(branchName) {
+      return (accountsConfig.branchReps || []).filter(
+        r => r.branch === branchName && r.status === "approved"
+      );
+    }
+
+    function getPendingBranchReps() {
+      return (accountsConfig.branchReps || []).filter(r => r.status === "pending");
+    }
+
+    function showBigPendingApprovalPopup(fullName, branchName, roleTitle) {
+      document.getElementById("modalName").textContent = "⏳ ĐANG ĐỢI ADMIN TRÀ QUANG KIÊN PHÊ DUYỆT";
+      document.getElementById("modalBody").innerHTML = `
+        <div class="branch-pending-notice-box" style="margin-top:0; padding:18px 16px;">
+          <span class="notice-big-title">⏳ ĐĂNG KÝ TÀI KHOẢN ĐẠI DIỆN CHI THÀNH CÔNG!</span>
+          <span class="notice-big-body">
+            MỤC NÀY ĐANG ĐỢI ADMIN TRÀ QUANG KIÊN PHÊ DUYỆT.<br/><br/>
+            Tài khoản của <u>${escapeHtmlSafe(fullName)}</u> (${escapeHtmlSafe(roleTitle)} — ${escapeHtmlSafe(branchName)}) sẽ có đầy đủ quyền xác nhận, phê duyệt và điều hành ngay sau khi Admin Trà Quang Kiên phê duyệt.
+          </span>
+        </div>
+        <div class="form-actions" style="justify-content:center; margin-top:14px;">
+          <button type="button" class="btn-save" style="padding:10px 22px; font-size:14px;" onclick="closeModal()">Đã hiểu</button>
+        </div>
+      `;
+      document.getElementById("memberModal").style.display = "flex";
+    }
+
     function switchLoginRole(role) {
       selectedLoginRole = role;
       document.getElementById("lTabMember").classList.toggle("active", role === "member");
@@ -2512,8 +3960,10 @@
 
       const container = document.getElementById("loginFieldsContainer");
       const hint = document.getElementById("loginHintText");
+      const submitBtn = document.querySelector("#loginForm button[type='submit']");
 
       if (role === "member") {
+        if (submitBtn) submitBtn.innerHTML = "🔐 Truy cập Gia Phả";
         hint.textContent = "Con cháu đăng nhập bằng Họ tên & SĐT trong danh bạ";
         container.innerHTML = `
           <div class="form-group">
@@ -2526,25 +3976,87 @@
           </div>
         `;
       } else if (role === "branch") {
-        hint.textContent = "Trưởng Chi toàn quyền cập nhật nhánh thuộc Chi mình";
-        const branchOpts = Object.keys(accountsConfig.branches)
-          .map(b => `<option value="${b}">${b} (${accountsConfig.branches[b].leaderName})</option>`)
-          .join("");
-        container.innerHTML = `
-          <div class="form-group">
-            <label>Chọn Chi quản lý *</label>
-            <select class="form-control" id="loginBranchSelect">${branchOpts}</select>
-          </div>
-          <div class="form-group">
-            <label>Mật khẩu Trưởng Chi *</label>
-            <div class="pw-input-wrap">
-              <input type="password" class="form-control" id="loginBranchPw" placeholder="Nhập mật khẩu Chi..." required />
-              <button type="button" class="pw-eye-btn" onclick="togglePasswordVisibility('loginBranchPw', this)">👁️</button>
-            </div>
+        const allBranches = getAvailableBranchesList();
+        const branchOpts = allBranches.map(b => {
+          const approvedCount = getApprovedRepsByBranch(b).length;
+          return `<option value="${escapeHtmlSafe(b)}">${escapeHtmlSafe(b)} (${approvedCount}/${MAX_REPS_PER_BRANCH} đại diện đang hoạt động)</option>`;
+        }).join("");
+
+        const subTabsHTML = `
+          <div class="branch-submode-tabs">
+            <button type="button" class="branch-submode-btn ${branchAuthSubMode === 'login' ? 'active' : ''}" onclick="switchBranchAuthSubMode('login')">
+              🔐 Đăng nhập Điều hành Chi
+            </button>
+            <button type="button" class="branch-submode-btn ${branchAuthSubMode === 'register' ? 'active' : ''}" onclick="switchBranchAuthSubMode('register')">
+              📝 Đăng ký Đại diện Chi
+            </button>
           </div>
         `;
+
+        if (branchAuthSubMode === "login") {
+          if (submitBtn) submitBtn.innerHTML = "🔐 Đăng nhập Trưởng Chi / Ban điều hành";
+          hint.textContent = "Mỗi Chi có tối đa 3 đại diện (Trưởng chi, Phó chi, Ban tổ chức) cùng quyền hạn";
+          container.innerHTML = `
+            ${subTabsHTML}
+            <div class="form-group">
+              <label>Chọn Chi quản lý *</label>
+              <select class="form-control" id="loginBranchSelect">${branchOpts}</select>
+            </div>
+            <div class="form-group">
+              <label>Số điện thoại đã đăng ký *</label>
+              <input type="tel" class="form-control" id="loginBranchPhone" placeholder="Nhập SĐT đã đăng ký đại diện Chi..." required />
+            </div>
+            <div class="form-group">
+              <label>Mật khẩu *</label>
+              <div class="pw-input-wrap">
+                <input type="password" class="form-control" id="loginBranchPw" placeholder="Nhập mật khẩu..." required />
+                <button type="button" class="pw-eye-btn" onclick="togglePasswordVisibility('loginBranchPw', this)">👁️</button>
+              </div>
+            </div>
+            <div id="branchPendingStatusArea"></div>
+          `;
+        } else {
+          if (submitBtn) submitBtn.innerHTML = "📨 Gửi đăng ký chờ Admin Trà Quang Kiên duyệt";
+          hint.textContent = "Mỗi Chi mở rộng tối đa 3 người (1 Trưởng chi, 1 Phó chi, 1 Ban tổ chức online)";
+          const roleOpts = BRANCH_REP_ROLES.map(r => `<option value="${escapeHtmlSafe(r)}">${escapeHtmlSafe(r)}</option>`).join("");
+          container.innerHTML = `
+            ${subTabsHTML}
+            <div style="background:#fdf8e8; border:1px solid #e6d29c; border-radius:8px; padding:7px 10px; font-size:11.5px; color:#6b4408; line-height:1.45;">
+              ℹ️ Mỗi Chi được đăng ký tối đa <strong>3 người đại diện</strong> (Trưởng chi, Phó chi, Ban tổ chức) có quyền phê duyệt tương đương Trưởng chi. Sau khi đăng ký, tài khoản cần được <strong>Admin Trà Quang Kiên</strong> phê duyệt.
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Chọn Chi đại diện *</label>
+                <select class="form-control" id="regBranchSelect">${branchOpts}</select>
+              </div>
+              <div class="form-group">
+                <label>Chức vụ / Vai trò *</label>
+                <select class="form-control" id="regBranchRole">${roleOpts}</select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Họ và tên người đại diện *</label>
+              <input type="text" class="form-control" id="regBranchFullName" placeholder="Nhập đầy đủ họ và tên..." required />
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Số điện thoại đăng nhập *</label>
+                <input type="tel" class="form-control" id="regBranchPhone" placeholder="VD: 0905123456" required />
+              </div>
+              <div class="form-group">
+                <label>Tạo mật khẩu *</label>
+                <div class="pw-input-wrap">
+                  <input type="password" class="form-control" id="regBranchPw" placeholder="Tạo mật khẩu..." required />
+                  <button type="button" class="pw-eye-btn" onclick="togglePasswordVisibility('regBranchPw', this)">👁️</button>
+                </div>
+              </div>
+            </div>
+            <div id="branchPendingStatusArea"></div>
+          `;
+        }
       } else {
-        hint.textContent = "Admin Tổng quản trị toàn bộ phả hệ, mật khẩu & Supabase";
+        if (submitBtn) submitBtn.innerHTML = "🔐 Truy cập Admin Tổng";
+        hint.textContent = "Admin Tổng quản trị toàn bộ phả hệ, phê duyệt đại diện Chi & Supabase";
         container.innerHTML = `
           <div class="form-group">
             <label>Tài khoản Quản trị viên</label>
@@ -2574,7 +4086,7 @@
         );
 
         if (!matched) {
-          alert("Không tìm thấy thành viên khớp Họ tên và Số điện thoại trong Danh bạ! Vui lòng kiểm tra lại hoặc liên hệ Trưởng Chi / Admin.");
+          alert("Không tìm thấy thành viên khớp Họ tên và Số điện thoại trong Danh bạ! Vui lòng kiểm tra lại hoặc liên hệ Đại diện Chi / Admin.");
           return;
         }
         currentSession = {
@@ -2585,19 +4097,125 @@
           branch: matched.branch
         };
       } else if (selectedLoginRole === "branch") {
-        const branch = document.getElementById("loginBranchSelect").value;
-        const pw = document.getElementById("loginBranchPw").value;
-        const acc = accountsConfig.branches[branch];
-        if (!acc || acc.password !== pw) {
-          alert("Mật khẩu Trưởng Chi không chính xác!");
+        if (branchAuthSubMode === "register") {
+          const branch = document.getElementById("regBranchSelect").value;
+          const roleTitle = document.getElementById("regBranchRole").value;
+          const fullName = document.getElementById("regBranchFullName").value.trim();
+          const phone = document.getElementById("regBranchPhone").value.replace(/\s+/g, "").trim();
+          const password = document.getElementById("regBranchPw").value;
+
+          if (!fullName || phone.length < 8 || !password) {
+            alert("Vui lòng nhập đầy đủ Họ tên, Số điện thoại hợp lệ (ít nhất 8 số) và Mật khẩu!");
+            return;
+          }
+
+          const approvedInBranch = getApprovedRepsByBranch(branch);
+          if (approvedInBranch.length >= MAX_REPS_PER_BRANCH) {
+            alert(`${branch} hiện đã đủ tối đa ${MAX_REPS_PER_BRANCH} người đại diện đang hoạt động. Vui lòng liên hệ Admin Trà Quang Kiên để cập nhật lại danh sách đại diện của Chi.`);
+            return;
+          }
+
+          const existingSamePhone = (accountsConfig.branchReps || []).find(
+            r => r.branch === branch && (r.phone || "").replace(/\s+/g, "") === phone
+          );
+          if (existingSamePhone) {
+            if (existingSamePhone.status === "pending") {
+              const statusArea = document.getElementById("branchPendingStatusArea");
+              if (statusArea) {
+                statusArea.innerHTML = `
+                  <div class="branch-pending-notice-box">
+                    <span class="notice-big-title">⏳ TÀI KHOẢN ĐÃ ĐĂNG KÝ TRƯỚC ĐÓ</span>
+                    <span class="notice-big-body">MỤC NÀY ĐANG ĐỢI ADMIN TRÀ QUANG KIÊN PHÊ DUYỆT.</span>
+                  </div>
+                `;
+              }
+              showBigPendingApprovalPopup(existingSamePhone.fullName, branch, existingSamePhone.roleTitle);
+              return;
+            } else {
+              alert("Số điện thoại này đã được đăng ký và phê duyệt cho " + branch + ". Vui lòng chuyển sang tab 'Đăng nhập Điều hành Chi'!");
+              switchBranchAuthSubMode("login");
+              return;
+            }
+          }
+
+          const now = new Date();
+          const createdAt = now.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) + " " + now.toLocaleDateString("vi-VN");
+          const newRep = {
+            id: Date.now(),
+            branch,
+            roleTitle,
+            fullName,
+            phone,
+            password,
+            status: "pending",
+            createdAt,
+            approvedAt: ""
+          };
+
+          accountsConfig.branchReps.push(newRep);
+          persistLocalState();
+          syncToSupabaseIfConfigured(false);
+          addSystemLog("edit", `${fullName} (${phone})`, `Đăng ký tài khoản đại diện ${branch} (${roleTitle}) — Chờ Admin Trà Quang Kiên phê duyệt`);
+
+          const statusArea = document.getElementById("branchPendingStatusArea");
+          if (statusArea) {
+            statusArea.innerHTML = `
+              <div class="branch-pending-notice-box">
+                <span class="notice-big-title">⏳ ĐĂNG KÝ THÀNH CÔNG!</span>
+                <span class="notice-big-body">MỤC NÀY ĐANG ĐỢI ADMIN TRÀ QUANG KIÊN PHÊ DUYỆT.</span>
+              </div>
+            `;
+          }
+          document.getElementById("regBranchFullName").value = "";
+          document.getElementById("regBranchPhone").value = "";
+          document.getElementById("regBranchPw").value = "";
+
+          showBigPendingApprovalPopup(fullName, branch, roleTitle);
           return;
+        } else {
+          const branch = document.getElementById("loginBranchSelect").value;
+          const phone = document.getElementById("loginBranchPhone").value.replace(/\s+/g, "").trim();
+          const pw = document.getElementById("loginBranchPw").value;
+
+          const matchedRep = (accountsConfig.branchReps || []).find(
+            r => r.branch === branch && (r.phone || "").replace(/\s+/g, "") === phone
+          );
+
+          if (!matchedRep) {
+            alert(`Không tìm thấy tài khoản đại diện nào của ${branch} với số điện thoại này.
+
+Nếu bạn là người đại diện mới được bình chọn của ${branch}, hãy bấm sang mục "📝 Đăng ký Đại diện Chi" để đăng ký!`);
+            return;
+          }
+
+          if (matchedRep.password !== pw) {
+            alert("Mật khẩu không chính xác! Vui lòng kiểm tra lại.");
+            return;
+          }
+
+          if (matchedRep.status === "pending") {
+            const statusArea = document.getElementById("branchPendingStatusArea");
+            if (statusArea) {
+              statusArea.innerHTML = `
+                <div class="branch-pending-notice-box">
+                  <span class="notice-big-title">⏳ CHƯA THỂ ĐĂNG NHẬP</span>
+                  <span class="notice-big-body">MỤC NÀY ĐANG ĐỢI ADMIN TRÀ QUANG KIÊN PHÊ DUYỆT.</span>
+                </div>
+              `;
+            }
+            showBigPendingApprovalPopup(matchedRep.fullName, branch, matchedRep.roleTitle);
+            return;
+          }
+
+          currentSession = {
+            role: "branch",
+            displayName: matchedRep.fullName,
+            roleLabel: `${matchedRep.roleTitle} (${branch})`,
+            branch: branch,
+            repId: matchedRep.id,
+            phone: matchedRep.phone
+          };
         }
-        currentSession = {
-          role: "branch",
-          displayName: acc.leaderName,
-          roleLabel: `Trưởng ${branch}`,
-          branch: branch
-        };
       } else {
         const pw = document.getElementById("loginAdminPw").value;
         if (pw !== accountsConfig.admin.password) {
@@ -2617,7 +4235,6 @@
       addSystemLog("login", `${currentSession.displayName} (${currentSession.roleLabel})`, "Đăng nhập hệ thống");
       showToast(`👋 Xin chào ${currentSession.displayName} (${currentSession.roleLabel})`);
     }
-
     function loginAsGuest() {
       currentSession = {
         role: "guest",
@@ -2638,14 +4255,83 @@
     function applySessionUI() {
       const label = document.getElementById("currentUserLabel");
       const adminBtn = document.getElementById("btnOpenAdmin");
+      const mName = document.getElementById("mobileUserNameLabel");
+      const mRole = document.getElementById("mobileUserRoleLabel");
+      const mAdminBtn = document.getElementById("mDrawerAdminBtn");
+
+      const pendingRepsCount = getPendingBranchReps().length;
+      const adminBtnText = pendingRepsCount > 0 ? `⚙️ Quản trị (${pendingRepsCount})` : `⚙️ Quản trị`;
+
       if (!currentSession) {
         label.textContent = "Đăng nhập";
         adminBtn.style.display = "none";
+        if (mName) mName.textContent = "👤 Chưa đăng nhập";
+        if (mRole) mRole.textContent = "Bấm Đổi tài khoản để đăng nhập";
+        if (mAdminBtn) mAdminBtn.style.display = "none";
         return;
       }
-      label.textContent = `${currentSession.displayName} • ${currentSession.roleLabel}`;
-      adminBtn.style.display = currentSession.role === "admin" ? "inline-block" : "none";
+      const isMobileView = window.innerWidth <= 960;
+      label.textContent = isMobileView
+        ? currentSession.displayName
+        : `${currentSession.displayName} • ${currentSession.roleLabel}`;
+      const isAdmin = currentSession.role === "admin";
+      adminBtn.textContent = adminBtnText;
+      adminBtn.style.display = isAdmin ? "inline-block" : "none";
+      if (mName) mName.textContent = `👤 ${currentSession.displayName}`;
+      if (mRole) mRole.textContent = `Vai trò: ${currentSession.roleLabel}${currentSession.branch ? " (" + currentSession.branch + ")" : ""}`;
+      if (mAdminBtn) {
+        mAdminBtn.textContent = adminBtnText;
+        mAdminBtn.style.display = isAdmin ? "flex" : "none";
+      }
+      updateTreeApprovalBadge();
     }
+    function toggleMobileMenu() {
+      const drawer = document.getElementById("mobileNavDrawer");
+      const backdrop = document.getElementById("mobileDrawerBackdrop");
+      const isOpen = drawer.classList.contains("open");
+      if (isOpen) {
+        closeMobileMenu();
+      } else {
+        drawer.classList.add("open");
+        backdrop.classList.add("open");
+      }
+    }
+
+    function closeMobileMenu() {
+      const drawer = document.getElementById("mobileNavDrawer");
+      const backdrop = document.getElementById("mobileDrawerBackdrop");
+      if (drawer) drawer.classList.remove("open");
+      if (backdrop) backdrop.classList.remove("open");
+    }
+
+    function handleMobileSearch(rawVal) {
+      const kw = removeAccents((rawVal || "").trim());
+      const box = document.getElementById("mobileSearchResults");
+      if (!kw) {
+        box.style.display = "none";
+        return;
+      }
+      const matches = membersData.filter(m =>
+        removeAccents(m.full_name).includes(kw) ||
+        (m.spouse && removeAccents(m.spouse).includes(kw))
+      );
+      if (matches.length === 0) {
+        box.innerHTML = `<div class="search-item" style="color:#888;">Không tìm thấy thành viên phù hợp</div>`;
+      } else {
+        box.innerHTML = matches.map(m => `
+          <div class="search-item" onclick="closeMobileMenu(); focusMemberOnTree(${m.id});">
+            <span><strong>${m.full_name}</strong></span>
+            <small>Đời ${m.generation} • ${m.gender === 'female' ? 'Nữ' : 'Đinh'}</small>
+          </div>
+        `).join("");
+      }
+      box.style.display = "block";
+    }
+
+    window.addEventListener("resize", () => {
+      applySessionUI();
+      if (window.innerWidth > 960) closeMobileMenu();
+    });
 
     /**
      * PANEL QUẢN TRỊ ADMIN (TÀI KHOẢN & MẬT KHẨU / NHẬT KÝ / SUPABASE)
@@ -2662,53 +4348,137 @@
 
     function renderAdminTab(tab) {
       document.getElementById("aTabAccounts").classList.toggle("active", tab === "accounts");
+      const tAppBtn = document.getElementById("aTabTreeApprovals");
+      if (tAppBtn) tAppBtn.classList.toggle("active", tab === "tree_approvals");
       document.getElementById("aTabLogs").classList.toggle("active", tab === "logs");
       document.getElementById("aTabCloud").classList.toggle("active", tab === "cloud");
 
       const container = document.getElementById("adminTabContent");
 
       if (tab === "accounts") {
-        const branchRows = Object.entries(accountsConfig.branches).map(([bName, info], i) => `
-          <div class="form-grid" style="background:#faf6ee; padding:10px; border-radius:8px; border:1px solid #e6d8c3; margin-bottom:8px;">
-            <div class="form-group">
-              <label>Trưởng ${bName}</label>
-              <input type="text" class="form-control" id="admBranchLeader-${i}" value="${info.leaderName}" />
+        const pendingReps = getPendingBranchReps();
+        const pendingSectionHTML = pendingReps.length > 0 ? `
+          <div style="background:#fff5f5; border:2px solid #dc2626; border-radius:10px; padding:11px 12px; margin-bottom:14px;">
+            <div style="font-weight:800; color:#991b1b; font-size:13.5px; margin-bottom:8px;">
+              ⏳ Yêu cầu đăng ký Đại diện Chi đang đợi Admin ${escapeHtmlSafe(accountsConfig.admin.username)} phê duyệt (${pendingReps.length})
             </div>
-            <div class="form-group">
-              <label>Mật khẩu ${bName}</label>
-              <div class="pw-input-wrap">
-                <input type="password" class="form-control" id="admBranchPw-${i}" value="${info.password}" />
-                <button type="button" class="pw-eye-btn" onclick="togglePasswordVisibility('admBranchPw-${i}', this)">👁️</button>
-              </div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              ${pendingReps.map(rep => `
+                <div style="background:#fff; border:1px solid #fca5a5; border-radius:8px; padding:9px 11px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <div>
+                    <div style="font-weight:800; font-size:13.5px; color:var(--text-dark);">
+                      ${escapeHtmlSafe(rep.fullName)} — <span class="rep-role-pill">${escapeHtmlSafe(rep.branch)} • ${escapeHtmlSafe(rep.roleTitle)}</span>
+                    </div>
+                    <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">
+                      📞 SĐT: <strong>${escapeHtmlSafe(rep.phone)}</strong> • Gửi lúc: ${escapeHtmlSafe(rep.createdAt || "")}
+                    </div>
+                  </div>
+                  <div style="display:flex; gap:6px;">
+                    <button type="button" class="btn-approve-ev" onclick="approveBranchRep(${rep.id})">✅ Phê duyệt</button>
+                    <button type="button" class="btn-danger" style="padding:5px 9px; font-size:11.5px;" onclick="rejectBranchRep(${rep.id})">❌ Từ chối</button>
+                  </div>
+                </div>
+              `).join("")}
             </div>
           </div>
-        `).join("");
+        ` : `
+          <div style="background:#faf6ee; border:1px dashed #d8c7ab; border-radius:8px; padding:8px 11px; margin-bottom:12px; font-size:12px; color:var(--text-muted);">
+            ✅ Hiện không có yêu cầu đăng ký tài khoản Đại diện Chi nào đang chờ phê duyệt.
+          </div>
+        `;
+
+        const allBranches = getAvailableBranchesList();
+        const branchBlocksHTML = allBranches.map(bName => {
+          const reps = getApprovedRepsByBranch(bName);
+          const repCards = reps.length === 0
+            ? `<div style="font-size:12px; color:var(--text-muted); padding:6px 2px;">Chưa có đại diện nào được duyệt (Còn trống ${MAX_REPS_PER_BRANCH}/${MAX_REPS_PER_BRANCH} vị trí).</div>`
+            : reps.map(rep => `
+                <div style="background:#fff; border:1px solid #e2d4bc; border-radius:8px; padding:8px 10px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <div>
+                    <div style="font-weight:700; font-size:13px; color:var(--text-dark);">
+                      ${escapeHtmlSafe(rep.fullName)} <span class="rep-role-pill">${escapeHtmlSafe(rep.roleTitle)}</span>
+                    </div>
+                    <div style="font-size:11.5px; color:var(--text-muted);">
+                      📞 SĐT: <strong>${escapeHtmlSafe(rep.phone)}</strong> • Mật khẩu: <code>${escapeHtmlSafe(rep.password)}</code>
+                    </div>
+                  </div>
+                  <button type="button" class="btn-danger" style="padding:4px 9px; font-size:11px;" onclick="removeApprovedBranchRep(${rep.id})" title="Gỡ quyền đại diện khi thay đổi nhân sự">🗑️ Gỡ quyền</button>
+                </div>
+              `).join("");
+
+          return `
+            <div style="background:#faf6ee; padding:10px 12px; border-radius:9px; border:1px solid #e6d8c3; margin-bottom:10px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <strong style="color:var(--primary-red); font-size:13px;">🏮 ${escapeHtmlSafe(bName)} (${reps.length}/${MAX_REPS_PER_BRANCH} đại diện điều hành)</strong>
+              </div>
+              ${repCards}
+            </div>
+          `;
+        }).join("");
 
         container.innerHTML = `
-          <form onsubmit="saveAdminPasswords(event)">
+          ${pendingSectionHTML}
+
+          <form onsubmit="saveAdminPasswords(event)" style="margin-bottom:14px;">
             <div style="font-weight:700; color:var(--primary-red); margin-bottom:6px;">1. Tài khoản Admin Tổng</div>
-            <div class="form-grid" style="background:#fdf3d7; padding:10px; border-radius:8px; border:1px solid var(--primary-gold); margin-bottom:12px;">
+            <div class="form-grid" style="background:#fdf3d7; padding:10px; border-radius:8px; border:1px solid var(--primary-gold); margin-bottom:8px;">
               <div class="form-group">
                 <label>Tên Admin Tổng</label>
-                <input type="text" class="form-control" id="admRootName" value="${accountsConfig.admin.username}" required />
+                <input type="text" class="form-control" id="admRootName" value="${escapeHtmlSafe(accountsConfig.admin.username)}" required />
               </div>
               <div class="form-group">
                 <label>Mật khẩu Admin Tổng</label>
                 <div class="pw-input-wrap">
-                  <input type="password" class="form-control" id="admRootPw" value="${accountsConfig.admin.password}" required />
+                  <input type="password" class="form-control" id="admRootPw" value="${escapeHtmlSafe(accountsConfig.admin.password)}" required />
                   <button type="button" class="pw-eye-btn" onclick="togglePasswordVisibility('admRootPw', this)">👁️</button>
                 </div>
               </div>
             </div>
+            <div class="form-actions" style="margin-top:6px;">
+              <button type="submit" class="btn-save">💾 Lưu tài khoản Admin</button>
+            </div>
+          </form>
 
-            <div style="font-weight:700; color:var(--primary-red); margin-bottom:6px;">2. Cấp & Khôi phục Mật khẩu Trưởng các Chi</div>
-            ${branchRows}
+          <div style="font-weight:700; color:var(--primary-red); margin-bottom:6px;">
+            2. Ban điều hành các Chi (Tối đa ${MAX_REPS_PER_BRANCH} người/Chi • Quyền hạn như Trưởng chi)
+          </div>
+          ${branchBlocksHTML}
 
-            <div class="form-actions">
-              <button type="submit" class="btn-save">💾 Lưu cấu hình mật khẩu</button>
+          <form onsubmit="adminAddBranchRepDirect(event)" style="background:#fffdf8; border:1.5px dashed var(--primary-gold); border-radius:9px; padding:10px 12px; margin-top:8px;">
+            <div style="font-weight:700; font-size:12.5px; color:var(--primary-red); margin-bottom:8px;">➕ Admin cấp trực tiếp tài khoản Đại diện Chi</div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Chọn Chi *</label>
+                <select class="form-control" id="admNewRepBranch">
+                  ${allBranches.map(b => `<option value="${escapeHtmlSafe(b)}">${escapeHtmlSafe(b)}</option>`).join("")}
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Vai trò *</label>
+                <select class="form-control" id="admNewRepRole">
+                  ${BRANCH_REP_ROLES.map(r => `<option value="${escapeHtmlSafe(r)}">${escapeHtmlSafe(r)}</option>`).join("")}
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Họ và tên *</label>
+                <input type="text" class="form-control" id="admNewRepName" placeholder="Họ tên đại diện..." required />
+              </div>
+              <div class="form-group">
+                <label>Số điện thoại *</label>
+                <input type="tel" class="form-control" id="admNewRepPhone" placeholder="SĐT đăng nhập..." required />
+              </div>
+              <div class="form-group full">
+                <label>Mật khẩu *</label>
+                <input type="text" class="form-control" id="admNewRepPw" placeholder="Nhập mật khẩu..." required />
+              </div>
+            </div>
+            <div class="form-actions" style="margin-top:8px;">
+              <button type="submit" class="btn-save">✅ Thêm & Kích hoạt ngay</button>
             </div>
           </form>
         `;
+      } else if (tab === "tree_approvals") {
+        container.innerHTML = buildPendingTreeApprovalsHTML();
       } else if (tab === "logs") {
         const rows = systemLogs.length === 0
           ? `<div style="padding:18px; text-align:center; color:var(--text-muted);">Chưa có nhật ký hoạt động nào.</div>`
@@ -2743,12 +4513,22 @@
           </p>
           <form onsubmit="saveSupabaseSettings(event)">
             <div class="form-group" style="margin-bottom:8px;">
-              <label>Supabase Project URL</label>
+              <label>Supabase Project URL (Data API)</label>
               <input type="url" class="form-control" id="sbUrlInput" value="${supabaseConfig.url || ''}" placeholder="https://xxxx.supabase.co" />
             </div>
+            <div class="form-group" style="margin-bottom:8px;">
+              <label>Supabase Publishable API Key</label>
+              <div class="pw-input-wrap">
+                <input type="password" class="form-control" id="sbPubKeyInput" value="${supabaseConfig.publishableKey || ''}" placeholder="sb_publishable_..." />
+                <button type="button" class="pw-eye-btn" onclick="togglePasswordVisibility('sbPubKeyInput', this)">👁️</button>
+              </div>
+            </div>
             <div class="form-group" style="margin-bottom:10px;">
-              <label>Supabase Anon Key</label>
-              <input type="password" class="form-control" id="sbKeyInput" value="${supabaseConfig.anonKey || ''}" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." />
+              <label>Supabase Anon Public Key</label>
+              <div class="pw-input-wrap">
+                <input type="password" class="form-control" id="sbKeyInput" value="${supabaseConfig.anonKey || ''}" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." />
+                <button type="button" class="pw-eye-btn" onclick="togglePasswordVisibility('sbKeyInput', this)">👁️</button>
+              </div>
             </div>
             <div class="form-actions">
               <button type="button" class="btn-cancel" onclick="pullFromSupabase()">⬇️ Tải từ Cloud về</button>
@@ -2759,21 +4539,98 @@
       }
     }
 
+    function approveBranchRep(repId) {
+      if (!currentSession || currentSession.role !== "admin") return;
+      const rep = (accountsConfig.branchReps || []).find(r => r.id === repId);
+      if (!rep) return;
+
+      const approvedInBranch = getApprovedRepsByBranch(rep.branch);
+      if (approvedInBranch.length >= MAX_REPS_PER_BRANCH) {
+        alert(`${rep.branch} đã đủ tối đa ${MAX_REPS_PER_BRANCH} người đại diện. Vui lòng gỡ bớt 1 người cũ trước khi phê duyệt thêm!`);
+        return;
+      }
+
+      rep.status = "approved";
+      rep.approvedAt = new Date().toLocaleDateString("vi-VN");
+      persistLocalState();
+      applySessionUI();
+      addSystemLog("edit", currentSession.displayName, `Phê duyệt đại diện ${rep.branch}: ${rep.fullName} (${rep.roleTitle})`);
+      renderAdminTab("accounts");
+      showToast(`✅ Đã phê duyệt ${rep.fullName} làm ${rep.roleTitle} (${rep.branch})!`);
+    }
+
+    function rejectBranchRep(repId) {
+      if (!currentSession || currentSession.role !== "admin") return;
+      const rep = (accountsConfig.branchReps || []).find(r => r.id === repId);
+      if (!rep) return;
+      if (!confirm(`Từ chối và xóa yêu cầu đăng ký của "${rep.fullName}" (${rep.branch})?`)) return;
+
+      accountsConfig.branchReps = accountsConfig.branchReps.filter(r => r.id !== repId);
+      persistLocalState();
+      applySessionUI();
+      addSystemLog("edit", currentSession.displayName, `Từ chối đăng ký đại diện ${rep.branch}: ${rep.fullName}`);
+      renderAdminTab("accounts");
+      showToast(`❌ Đã từ chối đăng ký của ${rep.fullName}.`);
+    }
+
+    function removeApprovedBranchRep(repId) {
+      if (!currentSession || currentSession.role !== "admin") return;
+      const rep = (accountsConfig.branchReps || []).find(r => r.id === repId);
+      if (!rep) return;
+      if (!confirm(`Gỡ quyền điều hành ${rep.branch} của "${rep.fullName}"?`)) return;
+
+      accountsConfig.branchReps = accountsConfig.branchReps.filter(r => r.id !== repId);
+      persistLocalState();
+      applySessionUI();
+      addSystemLog("edit", currentSession.displayName, `Gỡ quyền đại diện ${rep.branch}: ${rep.fullName}`);
+      renderAdminTab("accounts");
+      showToast(`🗑️ Đã gỡ quyền đại diện của ${rep.fullName}.`);
+    }
+
+    function adminAddBranchRepDirect(e) {
+      e.preventDefault();
+      if (!currentSession || currentSession.role !== "admin") return;
+      const branch = document.getElementById("admNewRepBranch").value;
+      const roleTitle = document.getElementById("admNewRepRole").value;
+      const fullName = document.getElementById("admNewRepName").value.trim();
+      const phone = document.getElementById("admNewRepPhone").value.replace(/\s+/g, "").trim();
+      const password = document.getElementById("admNewRepPw").value;
+
+      const approvedInBranch = getApprovedRepsByBranch(branch);
+      if (approvedInBranch.length >= MAX_REPS_PER_BRANCH) {
+        alert(`${branch} đã đủ tối đa ${MAX_REPS_PER_BRANCH} người đại diện. Hãy gỡ bớt 1 người cũ trước khi thêm mới.`);
+        return;
+      }
+
+      accountsConfig.branchReps.push({
+        id: Date.now(),
+        branch,
+        roleTitle,
+        fullName,
+        phone,
+        password,
+        status: "approved",
+        createdAt: new Date().toLocaleDateString("vi-VN"),
+        approvedAt: new Date().toLocaleDateString("vi-VN")
+      });
+
+      persistLocalState();
+      applySessionUI();
+      addSystemLog("edit", currentSession.displayName, `Cấp trực tiếp đại diện ${branch}: ${fullName} (${roleTitle})`);
+      renderAdminTab("accounts");
+      showToast(`✅ Đã thêm ${fullName} (${roleTitle} - ${branch})!`);
+    }
+
     function saveAdminPasswords(e) {
       e.preventDefault();
       accountsConfig.admin.username = document.getElementById("admRootName").value.trim();
       accountsConfig.admin.password = document.getElementById("admRootPw").value;
 
-      Object.keys(accountsConfig.branches).forEach((bName, i) => {
-        accountsConfig.branches[bName].leaderName = document.getElementById(`admBranchLeader-${i}`).value.trim();
-        accountsConfig.branches[bName].password = document.getElementById(`admBranchPw-${i}`).value;
-      });
-
       persistLocalState();
-      addSystemLog("edit", currentSession.displayName, "Cập nhật mật khẩu quản trị / Trưởng Chi");
-      showToast("✅ Đã lưu cấu hình tài khoản & mật khẩu!");
+      applySessionUI();
+      addSystemLog("edit", currentSession.displayName, "Cập nhật thông tin tài khoản Admin Tổng");
+      showToast("✅ Đã lưu cấu hình tài khoản Admin Tổng!");
     }
-
     function clearSystemLogs() {
       if (!confirm("Xóa toàn bộ nhật ký hệ thống?")) return;
       systemLogs = [];
@@ -2782,62 +4639,133 @@
     }
 
     function initSupabaseClient() {
-      if (supabaseConfig.url && supabaseConfig.anonKey && window.supabase) {
+      supabaseClient = null;
+      const cleanUrl = (supabaseConfig.url || "").trim().replace(/\/$/, "");
+      const cleanKey = (supabaseConfig.anonKey || supabaseConfig.publishableKey || "").trim();
+      if (cleanUrl && cleanKey && window.supabase) {
         try {
-          supabaseClient = window.supabase.createClient(supabaseConfig.url, supabaseConfig.anonKey);
+          supabaseClient = window.supabase.createClient(cleanUrl, cleanKey);
         } catch (e) {
           supabaseClient = null;
         }
       }
     }
 
-    async function syncToSupabaseIfConfigured() {
-      if (!supabaseClient) return;
+    async function syncToSupabaseIfConfigured(showFeedback = false) {
+      if (!supabaseClient) {
+        if (showFeedback) showToast("⚠️ Chưa nhập đủ URL và Anon Key của Supabase.");
+        return { ok: false, message: "Chưa cấu hình Supabase" };
+      }
       try {
-        await supabaseClient.from("giapha_state").upsert({
-          id: 1,
-          members_json: membersData,
-          accounts_json: accountsConfig,
-          logs_json: systemLogs.slice(0, 200),
-          updated_at: new Date().toISOString()
-        });
-      } catch (e) {}
+        const accountsPayload = {
+          ...accountsConfig,
+          _clanEvents: clanEvents,
+          _pendingTreeEdits: pendingTreeEdits
+        };
+        const { error } = await supabaseClient
+          .from("giapha_state")
+          .upsert({
+            id: 1,
+            members_json: membersData,
+            accounts_json: accountsPayload,
+            logs_json: systemLogs.slice(0, 200),
+            updated_at: new Date().toISOString()
+          }, { onConflict: "id" });
+
+        if (error) {
+          const errMsg = `${error.message || "Lỗi Supabase"}${error.code ? " (" + error.code + ")" : ""}`;
+          if (showFeedback) {
+            alert("❌ Đồng bộ lên Supabase thất bại:\n" + errMsg + "\n\nGợi ý kiểm tra:\n1. Đúng Project URL & Anon Public Key chưa?\n2. Đã chạy lệnh tạo bảng giapha_state & mở RLS Policies chưa?");
+          }
+          return { ok: false, message: errMsg };
+        }
+        if (showFeedback) {
+          showToast("✅ Đã đẩy toàn bộ dữ liệu lên Supabase thành công!");
+        }
+        return { ok: true };
+      } catch (e) {
+        const msg = e && e.message ? e.message : "Lỗi mạng / không thể kết nối Supabase";
+        if (showFeedback) alert("❌ Lỗi kết nối Supabase: " + msg);
+        return { ok: false, message: msg };
+      }
     }
 
-    async function pullFromSupabase() {
+    async function pullFromSupabase(isAutoOnLoad = false) {
       if (!supabaseClient) {
-        showToast("⚠️ Vui lòng nhập URL và Anon Key trước.");
+        if (!isAutoOnLoad) showToast("⚠️ Vui lòng nhập URL và Anon Key trước.");
         return;
       }
       try {
-        const { data, error } = await supabaseClient.from("giapha_state").select("*").eq("id", 1).single();
-        if (error || !data) {
-          showToast("⚠️ Chưa có dữ liệu trên Supabase hoặc bảng giapha_state chưa tạo.");
+        const { data, error } = await supabaseClient
+          .from("giapha_state")
+          .select("*")
+          .eq("id", 1)
+          .maybeSingle();
+
+        if (error) {
+          if (!isAutoOnLoad) {
+            alert("❌ Lỗi khi tải dữ liệu từ Supabase:\n" + error.message + (error.code ? " (" + error.code + ")" : ""));
+          }
+          return;
+        }
+        if (!data) {
+          if (!isAutoOnLoad) {
+            showToast("⚠️ Bảng giapha_state trên Supabase đang trống (chưa có dòng id=1). Hãy bấm 'Lưu & Đồng bộ lên Cloud' trước!");
+          }
           return;
         }
         if (Array.isArray(data.members_json) && data.members_json.length > 0) {
           membersData = data.members_json;
         }
-        if (data.accounts_json) accountsConfig = data.accounts_json;
-        if (Array.isArray(data.logs_json)) systemLogs = data.logs_json;
+        if (data.accounts_json && Object.keys(data.accounts_json).length > 0) {
+          const clonedAcc = { ...data.accounts_json };
+          if (Array.isArray(clonedAcc._clanEvents)) {
+            clanEvents = clonedAcc._clanEvents;
+          }
+          if (Array.isArray(clonedAcc._pendingTreeEdits)) {
+            pendingTreeEdits = clonedAcc._pendingTreeEdits;
+          }
+          delete clonedAcc._clanEvents;
+          delete clonedAcc._pendingTreeEdits;
+          accountsConfig = normalizeAccountsStructure(clonedAcc);
+          applySessionUI();
+        }
+        if (Array.isArray(data.events_json)) {
+          clanEvents = data.events_json;
+        }
+        if (Array.isArray(data.pending_tree_edits_json)) {
+          pendingTreeEdits = data.pending_tree_edits_json;
+        }
+        if (Array.isArray(data.logs_json)) {
+          systemLogs = data.logs_json;
+        }
         persistLocalState();
         renderTree(membersData);
         renderDirectory();
-        showToast("☁️ Đã tải dữ liệu mới nhất từ Supabase!");
+        if (clanMapInstance) renderClanMapMarkers();
+        purgeExpiredClanEvents(true);
+        if (typeof renderClanEventsBoard === "function") renderClanEventsBoard();
+        if (typeof renderAnniversaryTable === "function") renderAnniversaryTable();
+        updateTreeApprovalBadge();
+        if (!isAutoOnLoad) showToast("☁️ Đã tải dữ liệu mới nhất từ Supabase!");
       } catch (e) {
-        showToast("⚠️ Lỗi kết nối Supabase.");
+        if (!isAutoOnLoad) showToast("⚠️ Lỗi kết nối Supabase: " + (e.message || ""));
       }
     }
 
     async function saveSupabaseSettings(e) {
       e.preventDefault();
-      supabaseConfig.url = document.getElementById("sbUrlInput").value.trim();
+      supabaseConfig.url = document.getElementById("sbUrlInput").value.trim().replace(/\/$/, "");
+      const pubInp = document.getElementById("sbPubKeyInput");
+      if (pubInp) supabaseConfig.publishableKey = pubInp.value.trim();
       supabaseConfig.anonKey = document.getElementById("sbKeyInput").value.trim();
       persistLocalState();
       initSupabaseClient();
-      await syncToSupabaseIfConfigured();
+      const res = await syncToSupabaseIfConfigured(true);
       renderAdminTab("cloud");
-      showToast("☁️ Đã lưu cấu hình Supabase!");
+      if (res && res.ok) {
+        showToast("☁️ Đã lưu cấu hình và đẩy dữ liệu lên Supabase!");
+      }
     }
 
     function showToast(msg) {
@@ -2882,6 +4810,13 @@
       document.getElementById("tabBtnMap").classList.toggle("active", isMap);
       document.getElementById("tabBtnRitual").classList.toggle("active", isRitual);
 
+      ["mDrawerTabTree", "mBotTree"].forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle("active", isTree); });
+      ["mDrawerTabDir", "mBotDir"].forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle("active", isDir); });
+      ["mDrawerTabMap", "mBotMap"].forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle("active", isMap); });
+      ["mDrawerTabRitual", "mBotRitual"].forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle("active", isRitual); });
+      const mTreeOps = document.getElementById("mobileTreeOpsGroup");
+      if (mTreeOps) mTreeOps.style.display = isTree ? "grid" : "none";
+
       document.getElementById("sectionTree").classList.toggle("active", isTree);
       document.getElementById("sectionDirectory").classList.toggle("active", isDir);
       document.getElementById("sectionMap").classList.toggle("active", isMap);
@@ -2899,16 +4834,531 @@
     }
 
     /**
-     * 1. VẼ SƠ ĐỒ CÂY PHẢ HỆ
+     * 1. VẼ SƠ ĐỒ CÂY PHẢ HỆ & CÁC CHẾ ĐỘ XEM TỔNG QUAN + XÁC ĐỊNH NHANH CÂY PHẢ HỆ CỦA TÔI
      */
+    let treeBranchFilter = "all";
+    let treeLineageRootId = null;
+    let isCompactTreeMode = false;
+    let manualCompactOverride = null;
+    let isCompactByBranchActive = true;
+    let selectedTreeMemberId = null;
+
+    // Trạng thái droplist đa cấp:
+    // Cột 1: Danh sách các Chi (mặc định Chi 1 - Trưởng Chi 1, Chi 2 - Trưởng Chi 2, ...)
+    // Cột 2: Đời 3 thuộc Chi đang trỏ chuột/chạm (thứ tự từ Trưởng -> Thứ; Nam đỏ, Nữ xanh)
+    // Cột 3+: Khi di chuyển chuột/chạm vào từng người -> tự động mở tiếp đời con kế tiếp (Đời 4, Đời 5...)
+    // Kích đôi chuột (hoặc chạm/bấm Chọn trên điện thoại) -> di chuyển tới người đó trên bản đồ & chọn object
+    let quickLocatorState = {
+      open: false,
+      activeBranch: null,
+      hoveredChain: [],
+      closeTimer: null
+    };
+
+    function countSubtreeNodes(node) {
+      if (!node || !node.children || node.children.length === 0) return 0;
+      return node.children.reduce((sum, ch) => sum + 1 + countSubtreeNodes(ch), 0);
+    }
+
+    function getFilteredTreeMembers(rawList) {
+      if (treeLineageRootId !== null) {
+        const keepIds = new Set();
+        let cur = rawList.find(m => m.id === treeLineageRootId);
+        while (cur) {
+          keepIds.add(cur.id);
+          cur = cur.parent_id !== null ? rawList.find(m => m.id === cur.parent_id) : null;
+        }
+        const stack = [treeLineageRootId];
+        while (stack.length > 0) {
+          const pid = stack.pop();
+          rawList.forEach(m => {
+            if (m.parent_id === pid && !keepIds.has(m.id)) {
+              keepIds.add(m.id);
+              stack.push(m.id);
+            }
+          });
+        }
+        return rawList.filter(m => keepIds.has(m.id));
+      }
+
+      if (treeBranchFilter && treeBranchFilter !== "all") {
+        const keepIds = new Set();
+        rawList.forEach(m => {
+          if (m.is_ancestor || m.parent_id === null || m.branch === treeBranchFilter) {
+            keepIds.add(m.id);
+            let p = m.parent_id !== null ? rawList.find(x => x.id === m.parent_id) : null;
+            while (p) {
+              keepIds.add(p.id);
+              p = p.parent_id !== null ? rawList.find(x => x.id === p.parent_id) : null;
+            }
+          }
+        });
+        return rawList.filter(m => keepIds.has(m.id));
+      }
+
+      return rawList;
+    }
+
+    function syncTreeOverviewControlsUI() {
+      const pillBranch = document.getElementById("pillCompactBranch");
+      if (pillBranch) {
+        pillBranch.classList.toggle("active", isCompactByBranchActive && !quickLocatorState.open);
+      }
+
+      const btnLocator = document.getElementById("btnQuickTreeLocator");
+      if (btnLocator) {
+        btnLocator.classList.toggle("active", quickLocatorState.open || selectedTreeMemberId !== null);
+      }
+
+      const treeRootEl = document.getElementById("treeRoot");
+      if (treeRootEl) treeRootEl.classList.toggle("compact-mode", isCompactTreeMode);
+
+      const lineageTag = document.getElementById("activeLineageTag");
+      if (lineageTag) {
+        if (treeLineageRootId !== null) {
+          const target = membersData.find(m => m.id === treeLineageRootId);
+          lineageTag.style.display = "inline-flex";
+          lineageTag.innerHTML = `<span class="tree-lineage-banner">🧬 Mạch: ${target ? getShortDisplayName(target.full_name) : ""} <button type="button" style="border:none;background:none;color:#8b1e1e;font-weight:900;cursor:pointer;" onclick="clearLineageFilter()" title="Thoát lọc trực hệ">✕</button></span>`;
+        } else {
+          lineageTag.style.display = "none";
+          lineageTag.innerHTML = "";
+        }
+      }
+    }
+
+    // Chế độ mặc định khi mở app / click link: "Sơ đồ phả hệ" -> "Tinh gọn theo chi"
+    function activateCompactByBranchView(recenter = true) {
+      closeQuickTreeLocator();
+      treeBranchFilter = "all";
+      treeLineageRootId = null;
+      isCompactTreeMode = false;
+      manualCompactOverride = null;
+      isCompactByBranchActive = true;
+      renderTree(membersData);
+      collapseToGen(2, recenter);
+      syncTreeOverviewControlsUI();
+    }
+
+    function getOrderedBranchHeads() {
+      const gen2Heads = membersData
+        .filter(m => m.generation === 2 && m.branch && m.branch !== "Gốc")
+        .sort((a, b) => (a.sort_order ?? a.id) - (b.sort_order ?? b.id));
+
+      const seen = new Set();
+      const result = [];
+      gen2Heads.forEach(h => {
+        if (!seen.has(h.branch)) {
+          seen.add(h.branch);
+          result.push({
+            branch: h.branch,
+            headId: h.id,
+            headName: getShortDisplayName(h.full_name),
+            label: `${h.branch} - ${getShortDisplayName(h.full_name)}`
+          });
+        }
+      });
+
+      Array.from(new Set(membersData.map(m => m.branch).filter(b => b && b !== "Gốc"))).forEach(b => {
+        if (!seen.has(b)) {
+          seen.add(b);
+          const firstInBranch = membersData
+            .filter(m => m.branch === b)
+            .sort((a, b2) => (a.generation - b2.generation) || ((a.sort_order ?? a.id) - (b2.sort_order ?? b2.id)))[0];
+          const hName = firstInBranch ? getShortDisplayName(firstInBranch.full_name) : b;
+          result.push({
+            branch: b,
+            headId: firstInBranch ? firstInBranch.id : null,
+            headName: hName,
+            label: firstInBranch ? `${b} - ${hName}` : b
+          });
+        }
+      });
+
+      return result;
+    }
+
+    function getSortedChildrenOf(parentId) {
+      return membersData
+        .filter(m => m.parent_id === parentId)
+        .sort((a, b) => (a.sort_order ?? a.id) - (b.sort_order ?? b.id));
+    }
+
+    function getBranchGen3Members(branchName) {
+      const heads = membersData
+        .filter(m => m.generation === 2 && m.branch === branchName)
+        .sort((a, b) => (a.sort_order ?? a.id) - (b.sort_order ?? b.id));
+
+      if (heads.length > 0) {
+        let list = [];
+        heads.forEach(h => {
+          list = list.concat(getSortedChildrenOf(h.id));
+        });
+        if (list.length > 0) return list;
+      }
+
+      return membersData
+        .filter(m => m.branch === branchName && m.generation === 3)
+        .sort((a, b) => (a.sort_order ?? a.id) - (b.sort_order ?? b.id));
+    }
+
+    function handleQuickLocatorHoverOpen() {
+      if (window.matchMedia && !window.matchMedia("(hover: hover)").matches) return;
+      clearTimeout(quickLocatorState.closeTimer);
+      if (!quickLocatorState.open) {
+        openQuickTreeLocator();
+      }
+    }
+
+    function handleQuickLocatorHoverLeave() {
+      if (window.matchMedia && !window.matchMedia("(hover: hover)").matches) return;
+      clearTimeout(quickLocatorState.closeTimer);
+      quickLocatorState.closeTimer = setTimeout(() => {
+        closeQuickTreeLocator();
+      }, 450);
+    }
+
+    function toggleQuickTreeLocator(event) {
+      if (event) event.stopPropagation();
+      if (quickLocatorState.open) {
+        closeQuickTreeLocator();
+      } else {
+        openQuickTreeLocator();
+      }
+    }
+
+    function openQuickTreeLocatorMobile() {
+      openQuickTreeLocator();
+    }
+
+    let quickLocatorCustomTop = null;
+
+    function openQuickTreeLocator() {
+      clearTimeout(quickLocatorState.closeTimer);
+      quickLocatorState.open = true;
+      quickLocatorCustomTop = null;
+      const branches = getOrderedBranchHeads();
+      if (branches.length > 0 && (!quickLocatorState.activeBranch || !branches.some(b => b.branch === quickLocatorState.activeBranch))) {
+        quickLocatorState.activeBranch = branches[0].branch;
+        quickLocatorState.hoveredChain = [];
+      }
+      renderQuickTreeLocatorPanel(false);
+      syncTreeOverviewControlsUI();
+    }
+
+    function closeQuickTreeLocator() {
+      clearTimeout(quickLocatorState.closeTimer);
+      quickLocatorState.open = false;
+      quickLocatorCustomTop = null;
+      const panel = document.getElementById("nestedNavPanel");
+      if (panel) {
+        panel.classList.remove("open");
+        panel.style.maxHeight = "";
+      }
+      syncTreeOverviewControlsUI();
+    }
+
+    document.addEventListener("click", (e) => {
+      const wrap = document.getElementById("nestedNavWrap");
+      if (quickLocatorState.open && wrap && !wrap.contains(e.target)) {
+        closeQuickTreeLocator();
+      }
+    });
+
+    function onHoverQuickBranch(branchName, fromTouch = false) {
+      if (quickLocatorState.activeBranch === branchName && !fromTouch) return;
+      quickLocatorState.activeBranch = branchName;
+      quickLocatorState.hoveredChain = [];
+      renderQuickTreeLocatorPanel(fromTouch);
+    }
+
+    function onHoverQuickPerson(levelIdx, memberId, fromTouch = false) {
+      if (quickLocatorState.hoveredChain[levelIdx] === memberId && quickLocatorState.hoveredChain.length === levelIdx + 1 && !fromTouch) {
+        return;
+      }
+      const nextChain = quickLocatorState.hoveredChain.slice(0, levelIdx);
+      nextChain[levelIdx] = memberId;
+      quickLocatorState.hoveredChain = nextChain;
+      renderQuickTreeLocatorPanel(fromTouch);
+    }
+
+    let lastTouchTapInfo = { id: null, time: 0 };
+
+    function handleQuickPersonClick(event, levelIdx, memberId) {
+      if (event) event.stopPropagation();
+      const isTouchOnly = (window.matchMedia && !window.matchMedia("(hover: hover)").matches) || window.innerWidth <= 760;
+      const now = Date.now();
+      const isDoubleTap = (lastTouchTapInfo.id === memberId && (now - lastTouchTapInfo.time) < 420);
+      lastTouchTapInfo = { id: memberId, time: now };
+
+      if (isTouchOnly) {
+        if (isDoubleTap) {
+          selectAndJumpToMemberOnTree(memberId);
+          return;
+        }
+        const children = getSortedChildrenOf(memberId);
+        if (children.length > 0) {
+          onHoverQuickPerson(levelIdx, memberId, true);
+        } else {
+          onHoverQuickPerson(levelIdx, memberId, false);
+          showToast("👆 Chạm thêm lần nữa (hoặc bấm nút 'Tới vị trí') để chọn");
+        }
+      } else {
+        onHoverQuickPerson(levelIdx, memberId, false);
+      }
+    }
+
+    function moveQuickLocatorToTop() {
+      const panel = document.getElementById("nestedNavPanel");
+      if (!panel) return;
+      const topBar = document.querySelector(".topbar");
+      const minTop = topBar ? Math.round(topBar.getBoundingClientRect().bottom + 4) : 54;
+      quickLocatorCustomTop = minTop;
+      panel.style.top = minTop + "px";
+      panel.style.maxHeight = `calc(100dvh - ${minTop + 56}px)`;
+      panel.scrollTo({ top: panel.scrollHeight, behavior: "smooth" });
+    }
+
+    function selectAndJumpToMemberOnTree(memberId) {
+      const target = membersData.find(m => m.id === memberId);
+      if (!target) return;
+
+      closeQuickTreeLocator();
+      isCompactByBranchActive = false;
+      isCompactTreeMode = false;
+      manualCompactOverride = false;
+      treeLineageRootId = null;
+      treeBranchFilter = "all";
+      selectedTreeMemberId = memberId;
+
+      const btnLabel = document.getElementById("quickLocatorBtnLabel");
+      if (btnLabel) {
+        btnLabel.textContent = `${target.branch || "Gốc"} • ${getShortDisplayName(target.full_name)} (Đời ${target.generation})`;
+      }
+
+      renderTree(membersData);
+      setTimeout(() => {
+        focusMemberOnTree(memberId, false, true);
+        scheduleMinimapDraw();
+      }, 60);
+      showToast(`🎯 Đã định vị ${target.full_name} (${target.branch} • Đời ${target.generation})`);
+    }
+
+    function renderQuickTreeLocatorPanel(scrollToNewestCol = false) {
+      const panel = document.getElementById("nestedNavPanel");
+      if (!panel) return;
+
+      const branchItems = getOrderedBranchHeads();
+      if (branchItems.length === 0) {
+        panel.innerHTML = `<div class="nested-col"><div style="padding:10px; font-size:12px;">Chưa có dữ liệu Chi phái</div></div>`;
+        panel.classList.add("open");
+        return;
+      }
+
+      if (!quickLocatorState.activeBranch) {
+        quickLocatorState.activeBranch = branchItems[0].branch;
+      }
+
+      const isMobile = window.innerWidth <= 760;
+
+      const dragHeaderHTML = `
+        <div class="nested-drag-handle" id="nestedDragHandle" title="Chạm kéo lên/xuống để xem danh sách bên dưới">
+          <span>☰ Kéo lên/xuống để xem hết các đời</span>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button type="button" onclick="event.stopPropagation(); moveQuickLocatorToTop();" style="background:rgba(255,232,158,0.22); color:#ffe89e; border:1px solid #ffe89e; border-radius:6px; padding:2px 7px; font-size:11px; font-weight:700;">⬆️ Đẩy lên</button>
+            <button type="button" onclick="event.stopPropagation(); closeQuickTreeLocator();" style="background:#ffe89e; color:#5c1010; border:none; border-radius:6px; padding:2px 8px; font-size:11px; font-weight:800;">✕ Đóng</button>
+          </div>
+        </div>
+      `;
+
+      const col1HTML = `
+        <div class="nested-col" id="nestedColBranch">
+          <div class="nested-col-header">1. Chọn Chi (Đời 2)</div>
+          ${branchItems.map(b => {
+            const isSel = quickLocatorState.activeBranch === b.branch;
+            return `
+              <div class="nested-item ${isSel ? 'active' : ''}"
+                   onmouseenter="onHoverQuickBranch('${b.branch}', false)"
+                   onclick="onHoverQuickBranch('${b.branch}', true)"
+                   ondblclick="${b.headId ? `selectAndJumpToMemberOnTree(${b.headId})` : ''}"
+                   title="Di chuột/chạm để xem Đời 3 • Kích đôi để tới Trưởng Chi">
+                <span>🏮 ${escapeHtmlSafe(b.label)}</span>
+                <span class="nested-item-actions">
+                  ${(isMobile && b.headId) ? `<button type="button" class="nested-jump-chip" onclick="event.stopPropagation(); selectAndJumpToMemberOnTree(${b.headId});">Tới vị trí</button>` : ""}
+                  <span>▸</span>
+                </span>
+              </div>
+            `;
+          }).join("")}
+          <div class="nested-hint-bar">👆 Chạm Chi để mở Đời 3 • Chạm đôi (hoặc bấm Tới vị trí) để định vị</div>
+        </div>
+      `;
+
+      const gen3List = getBranchGen3Members(quickLocatorState.activeBranch);
+      let columnsHTML = dragHeaderHTML + col1HTML;
+
+      const renderPersonColumn = (headerTitle, peopleList, levelIdx, colDomId) => {
+        if (!peopleList || peopleList.length === 0) return "";
+        return `
+          <div class="nested-col" id="${colDomId}">
+            <div class="nested-col-header">${headerTitle}</div>
+            ${peopleList.map((person, idx) => {
+              const colorClass = person.gender === "female" ? "nested-person-female" : "nested-person-male";
+              const isHovered = quickLocatorState.hoveredChain[levelIdx] === person.id;
+              const kids = getSortedChildrenOf(person.id);
+              const orderLabel = idx === 0 ? "Trưởng" : `Thứ ${idx + 1}`;
+              return `
+                <div class="nested-item ${isHovered ? 'active' : ''}"
+                     onmouseenter="onHoverQuickPerson(${levelIdx}, ${person.id}, false)"
+                     onclick="handleQuickPersonClick(event, ${levelIdx}, ${person.id})"
+                     ondblclick="selectAndJumpToMemberOnTree(${person.id})"
+                     title="Di chuột/chạm để xem đời con • Kích đôi chuột để di chuyển tới ${escapeHtmlSafe(person.full_name)} trên bản đồ">
+                  <span class="${colorClass}">${idx + 1}. ${escapeHtmlSafe(person.full_name)}</span>
+                  <span class="nested-item-actions">
+                    <span class="nested-item-sub">${orderLabel}${kids.length > 0 ? ` (${kids.length} con) ▸` : ""}</span>
+                    ${isMobile ? `<button type="button" class="nested-jump-chip" onclick="event.stopPropagation(); selectAndJumpToMemberOnTree(${person.id});">Tới vị trí</button>` : ""}
+                  </span>
+                </div>
+              `;
+            }).join("")}
+            <div class="nested-hint-bar">🔴 Nam (Đỏ) • 🔵 Nữ (Xanh) • Kích đôi (hoặc bấm Tới vị trí) để chọn</div>
+          </div>
+        `;
+      };
+
+      let newestColId = "nestedColGen3";
+      columnsHTML += renderPersonColumn(
+        `2. ${escapeHtmlSafe(quickLocatorState.activeBranch)} • Đời 3 (Trưởng → Thứ)`,
+        gen3List,
+        0,
+        "nestedColGen3"
+      );
+
+      for (let lvl = 0; lvl < quickLocatorState.hoveredChain.length; lvl++) {
+        const hoveredPersonId = quickLocatorState.hoveredChain[lvl];
+        const hoveredPerson = membersData.find(m => m.id === hoveredPersonId);
+        if (!hoveredPerson) break;
+        const nextGenKids = getSortedChildrenOf(hoveredPersonId);
+        if (nextGenKids.length === 0) break;
+
+        const nextGenNum = hoveredPerson.generation + 1;
+        const colId = `nestedColLevel_${lvl + 1}`;
+        newestColId = colId;
+        columnsHTML += renderPersonColumn(
+          `${lvl + 3}. Đời ${nextGenNum} (Con của ${escapeHtmlSafe(getShortDisplayName(hoveredPerson.full_name))})`,
+          nextGenKids,
+          lvl + 1,
+          colId
+        );
+      }
+
+      const prevScrollTop = panel.scrollTop;
+      panel.innerHTML = columnsHTML;
+
+      const topBar = document.querySelector(".topbar");
+      const minTop = topBar ? Math.round(topBar.getBoundingClientRect().bottom + 4) : 54;
+      const barEl = document.getElementById("treeOverviewBar");
+      const defaultTop = barEl ? Math.round(barEl.getBoundingClientRect().bottom + 4) : 104;
+
+      if (isMobile) {
+        const appliedTop = quickLocatorCustomTop !== null ? quickLocatorCustomTop : defaultTop;
+        panel.style.top = appliedTop + "px";
+        panel.style.maxHeight = `calc(100dvh - ${appliedTop + 56}px)`;
+      } else {
+        panel.style.top = defaultTop + "px";
+        panel.style.maxHeight = "";
+      }
+
+      panel.classList.add("open");
+
+      // Gắn sự kiện chạm tay kéo lên/xuống thanh tiêu đề bảng trên điện thoại
+      const dragHandle = document.getElementById("nestedDragHandle");
+      if (dragHandle && isMobile) {
+        let startY = 0;
+        let startTop = 0;
+        dragHandle.addEventListener("touchstart", (ev) => {
+          if (ev.touches.length !== 1) return;
+          startY = ev.touches[0].clientY;
+          startTop = panel.getBoundingClientRect().top;
+        }, { passive: true });
+        dragHandle.addEventListener("touchmove", (ev) => {
+          if (ev.touches.length !== 1) return;
+          ev.preventDefault();
+          const dy = ev.touches[0].clientY - startY;
+          const maxTop = Math.round(window.innerHeight * 0.55);
+          const nextTop = Math.max(minTop, Math.min(maxTop, Math.round(startTop + dy)));
+          quickLocatorCustomTop = nextTop;
+          panel.style.top = nextTop + "px";
+          panel.style.maxHeight = `calc(100dvh - ${nextTop + 56}px)`;
+        }, { passive: false });
+      }
+
+      requestAnimationFrame(() => {
+        if (isMobile) {
+          if (scrollToNewestCol) {
+            const targetCol = document.getElementById(newestColId);
+            if (targetCol) {
+              targetCol.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            }
+          } else {
+            panel.scrollTop = prevScrollTop;
+          }
+        } else {
+          panel.scrollLeft = panel.scrollWidth;
+        }
+      });
+    }
+
+    function viewMemberLineage(memberId) {
+      treeLineageRootId = memberId;
+      treeBranchFilter = "all";
+      isCompactByBranchActive = false;
+      renderTree(membersData);
+      expandAll();
+      setTimeout(() => {
+        focusMemberOnTree(memberId, false);
+        scheduleMinimapDraw();
+      }, 60);
+      const m = membersData.find(x => x.id === memberId);
+      if (m) showToast(`🧬 Đang hiển thị riêng mạch trực hệ của ${m.full_name}`);
+    }
+
+    function clearLineageFilter() {
+      treeLineageRootId = null;
+      renderTree(membersData);
+      setTimeout(() => {
+        scheduleMinimapDraw();
+      }, 60);
+    }
+
+    function resetTreeOverviewFilters() {
+      treeBranchFilter = "all";
+      treeLineageRootId = null;
+      isCompactTreeMode = false;
+      manualCompactOverride = null;
+      selectedTreeMemberId = null;
+      const btnLabel = document.getElementById("quickLocatorBtnLabel");
+      if (btnLabel) btnLabel.textContent = "Xác định nhanh cây phả hệ của tôi";
+      activateCompactByBranchView(true);
+    }
+
     function buildHierarchy(flatList, parentId = null) {
       return flatList
         .filter(item => item.parent_id === parentId)
         .sort((a, b) => (a.sort_order ?? a.id) - (b.sort_order ?? b.id))
-        .map(item => ({
-          ...item,
-          children: buildHierarchy(flatList, item.id)
-        }));
+        .map(item => {
+          const children = buildHierarchy(flatList, item.id);
+          return {
+            ...item,
+            children
+          };
+        });
+    }
+
+    function renderToggleBtnInner(isCollapsed, descCount) {
+      if (isCollapsed) {
+        return `<span>+</span>${descCount > 0 ? `<span class="desc-count">${descCount}</span>` : ""}`;
+      }
+      return `<span>−</span>`;
     }
 
     function createTreeHTML(nodes) {
@@ -2916,6 +5366,7 @@
       let html = "<ul>";
       nodes.forEach((node, idx) => {
         const hasChildren = node.children && node.children.length > 0;
+        const descCount = hasChildren ? countSubtreeNodes(node) : 0;
         const isRootNode = node.is_ancestor || node.parent_id === null;
         const isFemale = node.gender === "female";
         const genderClass = isRootNode ? "ancestor" : (isFemale ? "female" : "male");
@@ -2953,7 +5404,7 @@
           </div>
         ` : "";
 
-        html += `<li id="node-li-${node.id}" data-gen="${node.generation}">`;
+        html += `<li id="node-li-${node.id}" data-gen="${node.generation}" data-desc="${descCount}">`;
         html += `
           <div class="member-card ${genderClass}" id="card-${node.id}" onclick="openMemberModal(${node.id})">
             ${moveControlsHTML}
@@ -2967,8 +5418,8 @@
 
         if (hasChildren) {
           html += `
-            <button class="toggle-branch-btn" onclick="toggleBranch(event, ${node.id})" title="Thu gọn / Mở rộng nhánh con">
-              −
+            <button class="toggle-branch-btn" onclick="toggleBranch(event, ${node.id})" title="Thu gọn / Mở rộng ${descCount} hậu duệ bên dưới">
+              ${renderToggleBtnInner(false, descCount)}
             </button>
           `;
           html += createTreeHTML(node.children);
@@ -2984,51 +5435,72 @@
       const collapsedIds = Array.from(document.querySelectorAll(".tree li.collapsed"))
         .map(li => li.id.replace("node-li-", ""));
 
-      const hierarchy = buildHierarchy(data, null);
+      syncTreeOverviewControlsUI();
+      const visibleList = getFilteredTreeMembers(data);
+      const hierarchy = buildHierarchy(visibleList, null);
       document.getElementById("treeRoot").innerHTML = createTreeHTML(hierarchy);
 
       collapsedIds.forEach(id => {
         const li = document.getElementById(`node-li-${id}`);
         if (li) {
           li.classList.add("collapsed");
+          const descCount = parseInt(li.getAttribute("data-desc") || "0", 10);
           const btn = li.querySelector(":scope > .toggle-branch-btn");
-          if (btn) btn.textContent = "+";
+          if (btn) btn.innerHTML = renderToggleBtnInner(true, descCount);
         }
       });
+
+      scheduleMinimapDraw();
     }
 
     /**
      * DI CHUYỂN THỨ TỰ ANH CHỊ EM TRÁI / PHẢI TRÊN CÂY PHẢ HỆ
      */
+    function applySiblingMoveDirect(memberId, direction) {
+      const target = membersData.find(m => m.id === memberId);
+      if (!target || target.parent_id === null) return false;
+      const siblings = membersData
+        .filter(m => m.parent_id === target.parent_id)
+        .sort((a, b) => (a.sort_order ?? a.id) - (b.sort_order ?? b.id));
+      siblings.forEach((s, i) => { s.sort_order = i + 1; });
+      const idx = siblings.findIndex(s => s.id === memberId);
+      const swapIdx = idx + direction;
+      if (swapIdx < 0 || swapIdx >= siblings.length) return false;
+      const tempOrder = siblings[idx].sort_order;
+      siblings[idx].sort_order = siblings[swapIdx].sort_order;
+      siblings[swapIdx].sort_order = tempOrder;
+      return true;
+    }
+
     function moveSibling(event, memberId, direction, reopenModal = false) {
       if (event) event.stopPropagation();
       const target = membersData.find(m => m.id === memberId);
       if (!target || target.parent_id === null) return;
       if (!canEditMember(target)) { showToast("🔒 Bạn không có quyền đổi vị trí nhánh này."); return; }
 
-      const siblings = membersData
-        .filter(m => m.parent_id === target.parent_id)
-        .sort((a, b) => (a.sort_order ?? a.id) - (b.sort_order ?? b.id));
+      if (!canApplyDirectTreeChange(target.branch)) {
+        queuePendingTreeEdit({
+          actionType: "move_sibling",
+          memberId: target.id,
+          memberName: target.full_name,
+          branch: target.branch || "Gốc",
+          generation: target.generation,
+          direction,
+          summaryText: direction < 0 ? "Chuyển thứ tự sang trái trên cây" : "Chuyển thứ tự sang phải trên cây"
+        });
+        if (reopenModal) openMemberModal(memberId);
+        return;
+      }
 
-      // Chuẩn hóa lại sort_order liên tiếp 1..n
-      siblings.forEach((s, i) => { s.sort_order = i + 1; });
+      if (!applySiblingMoveDirect(memberId, direction)) return;
 
-      const idx = siblings.findIndex(s => s.id === memberId);
-      const swapIdx = idx + direction;
-      if (swapIdx < 0 || swapIdx >= siblings.length) return;
-
-      const tempOrder = siblings[idx].sort_order;
-      siblings[idx].sort_order = siblings[swapIdx].sort_order;
-      siblings[swapIdx].sort_order = tempOrder;
-
-      renderTree(membersData);
+      syncAllClanData(`Đổi vị trí ${target.full_name} trên cây`, memberId);
       const card = document.getElementById(`card-${memberId}`);
       if (card) card.classList.add("highlighted");
 
       if (reopenModal) {
         openMemberModal(memberId);
       }
-      addSystemLog("edit", currentSession?.displayName, `Đổi vị trí ${target.full_name} trên cây`);
       showToast(direction < 0 ? `⬅️ Đã chuyển ${target.full_name} sang trái` : `➡️ Đã chuyển ${target.full_name} sang phải`);
     }
 
@@ -3174,30 +5646,43 @@
       event.stopPropagation();
       const li = document.getElementById(`node-li-${id}`);
       const btn = event.currentTarget;
-      li.classList.toggle("collapsed");
-      btn.textContent = li.classList.contains("collapsed") ? "+" : "−";
+      const isNowCollapsed = li.classList.toggle("collapsed");
+      const descCount = parseInt(li.getAttribute("data-desc") || "0", 10);
+      btn.innerHTML = renderToggleBtnInner(isNowCollapsed, descCount);
+      scheduleMinimapDraw();
     }
 
     function expandAll() {
       document.querySelectorAll(".tree li.collapsed").forEach(li => {
         li.classList.remove("collapsed");
+        const descCount = parseInt(li.getAttribute("data-desc") || "0", 10);
         const btn = li.querySelector(":scope > .toggle-branch-btn");
-        if (btn) btn.textContent = "−";
+        if (btn) btn.innerHTML = renderToggleBtnInner(false, descCount);
       });
+      scheduleMinimapDraw();
     }
 
-    function collapseToGen(maxGen) {
-      expandAll();
+    function collapseToGen(maxGen, recenter = true) {
+      document.querySelectorAll(".tree li.collapsed").forEach(li => {
+        li.classList.remove("collapsed");
+        const descCount = parseInt(li.getAttribute("data-desc") || "0", 10);
+        const btn = li.querySelector(":scope > .toggle-branch-btn");
+        if (btn) btn.innerHTML = renderToggleBtnInner(false, descCount);
+      });
       document.querySelectorAll(".tree li").forEach(li => {
         const gen = parseInt(li.getAttribute("data-gen"), 10);
         const hasSub = li.querySelector(":scope > ul");
         if (gen >= maxGen && hasSub) {
           li.classList.add("collapsed");
+          const descCount = parseInt(li.getAttribute("data-desc") || "0", 10);
           const btn = li.querySelector(":scope > .toggle-branch-btn");
-          if (btn) btn.textContent = "+";
+          if (btn) btn.innerHTML = renderToggleBtnInner(true, descCount);
         }
       });
-      setTimeout(() => centerOnAncestor(false), 80);
+      scheduleMinimapDraw();
+      if (recenter) {
+        setTimeout(() => centerOnAncestor(false), 80);
+      }
     }
 
     /**
@@ -3220,13 +5705,164 @@
     }, { passive: false });
 
     treeCanvas.addEventListener("panzoomchange", (e) => {
-      zoomPercentLabel.textContent = Math.round(e.detail.scale * 100) + "%";
+      const sc = e.detail.scale;
+      zoomPercentLabel.textContent = Math.round(sc * 100) + "%";
+      if (manualCompactOverride === null) {
+        const shouldAutoCompact = sc < 0.62;
+        if (shouldAutoCompact !== isCompactTreeMode) {
+          isCompactTreeMode = shouldAutoCompact;
+          syncTreeOverviewControlsUI();
+        }
+      }
+      scheduleMinimapDraw();
     });
+
+    /**
+     * MINIMAP ĐIỀU HƯỚNG TOÀN CẢNH CÂY PHẢ HỆ
+     */
+    let minimapState = null;
+
+    function scheduleMinimapDraw() {
+      cancelAnimationFrame(window._minimapRaf);
+      window._minimapRaf = requestAnimationFrame(drawTreeMinimap);
+    }
+
+    function drawTreeMinimap() {
+      const box = document.getElementById("treeMinimapBox");
+      const canvas = document.getElementById("treeMinimapCanvas");
+      if (!box || !canvas || !document.getElementById("sectionTree").classList.contains("active")) return;
+
+      const ctx = canvas.getContext("2d");
+      const cw = canvas.width;
+      const ch = canvas.height;
+      ctx.clearRect(0, 0, cw, ch);
+
+      const scale = panzoomInstance.getScale();
+      const canvasRect = treeCanvas.getBoundingClientRect();
+      const unscaledW = Math.max(1, treeCanvas.scrollWidth);
+      const unscaledH = Math.max(1, treeCanvas.scrollHeight);
+
+      const pad = 10;
+      const fitScale = Math.min((cw - pad * 2) / unscaledW, (ch - pad * 2) / unscaledH);
+      const offsetX = (cw - unscaledW * fitScale) / 2;
+      const offsetY = (ch - unscaledH * fitScale) / 2;
+
+      minimapState = { fitScale, offsetX, offsetY, unscaledW, unscaledH };
+
+      // Vẽ khung nền sơ đồ
+      ctx.fillStyle = "rgba(239, 231, 214, 0.55)";
+      ctx.fillRect(offsetX, offsetY, unscaledW * fitScale, unscaledH * fitScale);
+
+      // Vẽ từng thẻ thành viên đang hiển thị trên Minimap
+      const cards = treeCanvas.querySelectorAll(".member-card");
+      cards.forEach(card => {
+        if (card.offsetParent === null) return;
+        const r = card.getBoundingClientRect();
+        const x = (r.left - canvasRect.left) / scale;
+        const y = (r.top - canvasRect.top) / scale;
+        const w = r.width / scale;
+        const h = r.height / scale;
+
+        if (card.classList.contains("ancestor")) {
+          ctx.fillStyle = "#c59b27";
+        } else if (card.classList.contains("female")) {
+          ctx.fillStyle = "#336699";
+        } else {
+          ctx.fillStyle = "#9e2b47";
+        }
+        ctx.fillRect(
+          offsetX + x * fitScale,
+          offsetY + y * fitScale,
+          Math.max(3, w * fitScale),
+          Math.max(2.5, h * fitScale)
+        );
+      });
+
+      // Vẽ khung chữ nhật đỏ thể hiện vùng màn hình đang xem
+      const vpRect = viewport.getBoundingClientRect();
+      const viewX = (vpRect.left - canvasRect.left) / scale;
+      const viewY = (vpRect.top - canvasRect.top) / scale;
+      const viewW = vpRect.width / scale;
+      const viewH = vpRect.height / scale;
+
+      const rx = offsetX + viewX * fitScale;
+      const ry = offsetY + viewY * fitScale;
+      const rw = viewW * fitScale;
+      const rh = viewH * fitScale;
+
+      ctx.fillStyle = "rgba(217, 43, 43, 0.14)";
+      ctx.fillRect(rx, ry, rw, rh);
+      ctx.strokeStyle = "#d92b2b";
+      ctx.lineWidth = 2.2;
+      ctx.strokeRect(rx, ry, rw, rh);
+    }
+
+    function navigateFromMinimapClientPos(clientX, clientY) {
+      if (!minimapState) return;
+      const canvas = document.getElementById("treeMinimapCanvas");
+      const rect = canvas.getBoundingClientRect();
+      const px = (clientX - rect.left) * (canvas.width / rect.width);
+      const py = (clientY - rect.top) * (canvas.height / rect.height);
+
+      const targetUnscaledX = (px - minimapState.offsetX) / minimapState.fitScale;
+      const targetUnscaledY = (py - minimapState.offsetY) / minimapState.fitScale;
+
+      const scale = panzoomInstance.getScale();
+      const vpRect = viewport.getBoundingClientRect();
+      const canvasRect = treeCanvas.getBoundingClientRect();
+      const currentPan = panzoomInstance.getPan();
+
+      const desiredScreenX = vpRect.left + vpRect.width / 2;
+      const desiredScreenY = vpRect.top + vpRect.height / 2;
+      const currentScreenX = canvasRect.left + targetUnscaledX * scale;
+      const currentScreenY = canvasRect.top + targetUnscaledY * scale;
+
+      const dx = (desiredScreenX - currentScreenX) / scale;
+      const dy = (desiredScreenY - currentScreenY) / scale;
+      panzoomInstance.pan(currentPan.x + dx, currentPan.y + dy, { animate: false });
+    }
+
+    (function bindMinimapInteractions() {
+      const box = document.getElementById("treeMinimapBox");
+      if (!box) return;
+      let dragging = false;
+      box.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+        dragging = true;
+        box.setPointerCapture(e.pointerId);
+        navigateFromMinimapClientPos(e.clientX, e.clientY);
+      });
+      box.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        e.stopPropagation();
+        navigateFromMinimapClientPos(e.clientX, e.clientY);
+      });
+      box.addEventListener("pointerup", (e) => {
+        dragging = false;
+        try { box.releasePointerCapture(e.pointerId); } catch (err) {}
+      });
+    })();
 
     function zoomIn() { panzoomInstance.zoomIn(); }
     function zoomOut() { panzoomInstance.zoomOut(); }
 
     function centerOnAncestor(highlight = false) {
+      // Khi người dùng bấm nút "Trọng tâm Ông Tổ" (highlight=true), tự động khôi phục hiển thị gốc để luôn thấy Ông Tổ và các Chi
+      if (highlight) {
+        if (treeBranchFilter !== "all" || treeLineageRootId !== null) {
+          treeBranchFilter = "all";
+          treeLineageRootId = null;
+          renderTree(membersData);
+        }
+        const rootLi = document.querySelector(".tree > ul > li");
+        if (rootLi && rootLi.classList.contains("collapsed")) {
+          rootLi.classList.remove("collapsed");
+          const descCount = parseInt(rootLi.getAttribute("data-desc") || "0", 10);
+          const btn = rootLi.querySelector(":scope > .toggle-branch-btn");
+          if (btn) btn.innerHTML = renderToggleBtnInner(false, descCount);
+        }
+      }
+
       const ancestorCard = document.querySelector(".member-card.ancestor") || document.querySelector(".member-card");
       if (!ancestorCard) return;
 
@@ -3238,9 +5874,10 @@
       const currentPan = panzoomInstance.getPan();
 
       const dx = (vpRect.left + vpRect.width / 2) - (cardRect.left + cardRect.width / 2);
-      const dy = (vpRect.top + 28) - cardRect.top;
+      const dy = (vpRect.top + 56) - cardRect.top;
 
-      panzoomInstance.pan(currentPan.x + dx / targetScale, currentPan.y + dy / targetScale, { animate: highlight });
+      panzoomInstance.pan(currentPan.x + dx / targetScale, currentPan.y + dy / targetScale, { animate: false });
+      scheduleMinimapDraw();
 
       if (highlight) {
         document.querySelectorAll(".member-card.highlighted").forEach(el => el.classList.remove("highlighted"));
@@ -3300,27 +5937,45 @@
       searchResults.style.display = "block";
     });
 
-    function focusMemberOnTree(id) {
+    function focusMemberOnTree(id, resetFilterIfHidden = true, keepSelectedObject = false) {
       searchResults.style.display = "none";
       switchTab("tree");
+
+      if (resetFilterIfHidden && (treeBranchFilter !== "all" || treeLineageRootId !== null)) {
+        const visibleIds = new Set(getFilteredTreeMembers(membersData).map(x => x.id));
+        if (!visibleIds.has(id)) {
+          treeBranchFilter = "all";
+          treeLineageRootId = null;
+          renderTree(membersData);
+        }
+      }
 
       let current = membersData.find(m => m.id === id);
       while (current && current.parent_id) {
         const parentLi = document.getElementById(`node-li-${current.parent_id}`);
         if (parentLi && parentLi.classList.contains("collapsed")) {
           parentLi.classList.remove("collapsed");
+          const descCount = parseInt(parentLi.getAttribute("data-desc") || "0", 10);
           const btn = parentLi.querySelector(":scope > .toggle-branch-btn");
-          if (btn) btn.textContent = "−";
+          if (btn) btn.innerHTML = renderToggleBtnInner(false, descCount);
         }
         current = membersData.find(m => m.id === current.parent_id);
       }
 
-      document.querySelectorAll(".member-card.highlighted").forEach(el => el.classList.remove("highlighted"));
+      document.querySelectorAll(".member-card.highlighted, .member-card.selected-object").forEach(el => {
+        el.classList.remove("highlighted");
+        el.classList.remove("selected-object");
+      });
       const targetCard = document.getElementById(`card-${id}`);
       if (!targetCard) return;
       targetCard.classList.add("highlighted");
+      if (keepSelectedObject) {
+        selectedTreeMemberId = id;
+        targetCard.classList.add("selected-object");
+      }
 
-      panzoomInstance.zoom(1, { animate: false });
+      const targetScale = panzoomInstance.getScale() < 0.75 ? 0.95 : panzoomInstance.getScale();
+      panzoomInstance.zoom(targetScale, { animate: false });
       const vpRect = viewport.getBoundingClientRect();
       const cardRect = targetCard.getBoundingClientRect();
       const currentPan = panzoomInstance.getPan();
@@ -3328,7 +5983,8 @@
       const dx = (vpRect.left + vpRect.width / 2) - (cardRect.left + cardRect.width / 2);
       const dy = (vpRect.top + vpRect.height / 2) - (cardRect.top + cardRect.height / 2);
 
-      panzoomInstance.pan(currentPan.x + dx, currentPan.y + dy, { animate: true });
+      panzoomInstance.pan(currentPan.x + dx / targetScale, currentPan.y + dy / targetScale, { animate: false });
+      scheduleMinimapDraw();
     }
 
     /**
@@ -3364,7 +6020,7 @@
         ${canEditMember(m) ? `
         <div class="member-action-toolbar">
           <div class="toolbar-top-row">
-            <div class="toolbar-title">Thao tác phả hệ & Cập nhật dữ liệu</div>
+            <div class="toolbar-title">Thao tác phả hệ ${canApplyDirectTreeChange(m.branch) ? "(Hiển thị ngay)" : "(Chờ Trưởng Chi / Admin duyệt)"}</div>
             ${m.parent_id !== null ? `
               <div class="toolbar-move-group">
                 <button class="act-btn" ${!canMoveLeft ? "disabled" : ""} onclick="moveSibling(null, ${m.id}, -1, true)" title="Đổi thứ tự sang trái trên cây">⬅️ Chuyển trái</button>
@@ -3407,8 +6063,9 @@
         <div class="modal-footer-actions">
           ${(!m.is_ancestor && children.length === 0 && canDeleteMember(m)) ? `<button class="btn-danger" onclick="deleteMember(${m.id})">🗑️ Xóa thành viên</button>` : `<span></span>`}
           <div class="modal-footer-right">
-            <button class="btn-locate-map" onclick="closeModal(); focusMemberOnMap(${m.id});">📍 Xem trên Bản đồ</button>
-            <button class="btn-locate-tree" onclick="closeModal(); focusMemberOnTree(${m.id});">🌳 Xem vị trí trên cây</button>
+            <button class="btn-cancel" style="padding:8px 11px; font-size:12px;" onclick="closeModal(); viewMemberLineage(${m.id});" title="Chỉ hiển thị từ Thủy Tổ đến người này và con cháu của họ">🧬 Mạch trực hệ</button>
+            <button class="btn-locate-map" onclick="closeModal(); focusMemberOnMap(${m.id});">📍 Bản đồ</button>
+            <button class="btn-locate-tree" onclick="closeModal(); focusMemberOnTree(${m.id});">🌳 Trên cây</button>
           </div>
         </div>
       `;
@@ -3491,29 +6148,63 @@
       const m = membersData.find(item => item.id === id);
       if (!m) return;
 
-      m.full_name = document.getElementById("editFullName").value.trim();
-      m.gender = document.getElementById("editGender").value;
-      m.branch = document.getElementById("editBranch").value.trim() || "Gốc";
-      m.generation = parseInt(document.getElementById("editGen").value, 10) || m.generation;
-      m.role = document.getElementById("editRole").value.trim();
-      m.is_branch_head = /trưởng chi/i.test(m.role);
-      m.birth_year = document.getElementById("editBirth").value.trim();
-      m.death_year = document.getElementById("editDeath").value.trim();
-      m.death_lunar = document.getElementById("editLunar").value.trim();
-      m.phone = document.getElementById("editPhone").value.trim();
-      m.spouse = document.getElementById("editSpouse").value.trim();
-      m.address = document.getElementById("editAddress").value.trim();
-      m.notes = document.getElementById("editNotes").value.trim();
+      const updatedFields = {
+        full_name: document.getElementById("editFullName").value.trim(),
+        gender: document.getElementById("editGender").value,
+        branch: document.getElementById("editBranch").value.trim() || "Gốc",
+        generation: parseInt(document.getElementById("editGen").value, 10) || m.generation,
+        role: document.getElementById("editRole").value.trim(),
+        birth_year: document.getElementById("editBirth").value.trim(),
+        death_year: document.getElementById("editDeath").value.trim(),
+        death_lunar: document.getElementById("editLunar").value.trim(),
+        phone: document.getElementById("editPhone").value.trim(),
+        spouse: document.getElementById("editSpouse").value.trim(),
+        address: document.getElementById("editAddress").value.trim(),
+        notes: document.getElementById("editNotes").value.trim()
+      };
+      updatedFields.is_branch_head = /trưởng chi/i.test(updatedFields.role);
 
+      // Nếu không phải Trưởng Chi phụ trách hoặc Admin Tổng -> Đưa vào hàng chờ duyệt
+      if (!canApplyDirectTreeChange(m.branch) || !canApplyDirectTreeChange(updatedFields.branch)) {
+        const oldSnapshot = {
+          full_name: m.full_name || "",
+          gender: m.gender || "male",
+          branch: m.branch || "Gốc",
+          generation: m.generation || 1,
+          role: m.role || "",
+          birth_year: m.birth_year || "",
+          death_year: m.death_year || "",
+          death_lunar: m.death_lunar || "",
+          phone: m.phone || "",
+          spouse: m.spouse || "",
+          address: m.address || "",
+          notes: m.notes || ""
+        };
+        queuePendingTreeEdit({
+          actionType: "edit_member",
+          memberId: m.id,
+          memberName: m.full_name,
+          branch: updatedFields.branch || m.branch || "Gốc",
+          generation: updatedFields.generation,
+          oldData: oldSnapshot,
+          newData: updatedFields
+        });
+        openMemberModal(id);
+        return;
+      }
+
+      Object.assign(m, updatedFields);
       if (m.address) {
         geocodeAddressForMember(m);
       }
-      renderTree(membersData);
-      renderDirectory();
-      if (clanMapInstance) renderClanMapMarkers();
+      syncAllClanData(`Cập nhật thông tin: ${m.full_name}`, id);
       openMemberModal(id);
-      addSystemLog("edit", currentSession?.displayName, `Cập nhật thông tin: ${m.full_name}`);
-      showToast("✅ Đã cập nhật thông tin thành viên!");
+      const editedCard = document.getElementById(`card-${id}`);
+      if (editedCard) {
+        document.querySelectorAll(".member-card.highlighted").forEach(el => el.classList.remove("highlighted"));
+        editedCard.classList.add("highlighted");
+      }
+      showToast("✅ Đã cập nhật & giữ nguyên vị trí trên Gia Phả!");
     }
 
     /**
@@ -3678,17 +6369,34 @@
       if (inlawBirth) detailParts.push(`SN ${inlawBirth}`);
       const formattedSpouse = detailParts.join(" (") + (inlawBirth ? ")" : "");
 
-      person.spouse = person.spouse ? `${person.spouse}; ${formattedSpouse}` : formattedSpouse;
+      const nextSpouse = person.spouse ? `${person.spouse}; ${formattedSpouse}` : formattedSpouse;
       const extraInfo = [inlawPhone ? `SĐT phối ngẫu: ${inlawPhone}` : "", inlawNote].filter(Boolean).join(" • ");
-      if (extraInfo) {
-        person.notes = person.notes ? `${person.notes}\n• Phối ngẫu ${inlawName}: ${extraInfo}` : `• Phối ngẫu ${inlawName}: ${extraInfo}`;
+      const nextNotes = extraInfo
+        ? (person.notes ? `${person.notes}\n• Phối ngẫu ${inlawName}: ${extraInfo}` : `• Phối ngẫu ${inlawName}: ${extraInfo}`)
+        : (person.notes || "");
+
+      if (!canApplyDirectTreeChange(person.branch)) {
+        queuePendingTreeEdit({
+          actionType: "add_inlaw",
+          memberId: person.id,
+          memberName: person.full_name,
+          inlawName: formattedSpouse,
+          branch: person.branch || "Gốc",
+          generation: person.generation,
+          oldSpouse: person.spouse || "(Chưa có)",
+          newSpouse: nextSpouse,
+          newNotes: nextNotes
+        });
+        openMemberModal(baseId);
+        return;
       }
 
-      renderTree(membersData);
-      renderDirectory();
+      person.spouse = nextSpouse;
+      person.notes = nextNotes;
+
+      syncAllClanData(`Thêm Dâu/Rể (${inlawName}) cho ${person.full_name}`, baseId);
       openMemberModal(baseId);
-      addSystemLog("edit", currentSession?.displayName, `Thêm Dâu/Rể (${inlawName}) cho ${person.full_name}`);
-      showToast(`💍 Đã thêm thông tin Dâu/Rể: ${inlawName}`);
+      showToast(`💍 Đã thêm & đồng bộ thông tin Dâu/Rể: ${inlawName}`);
     }
 
     function saveNewMember(event, baseId, relType) {
@@ -3703,6 +6411,7 @@
         parentId = parseInt(document.getElementById("newParentId").value, 10);
       }
 
+      const parentMember = membersData.find(m => m.id === parentId);
       const siblings = membersData.filter(m => m.parent_id === parentId);
       const maxOrder = siblings.reduce((max, s) => Math.max(max, s.sort_order ?? 0), 0);
       const newId = membersData.reduce((max, m) => Math.max(max, m.id), 0) + 1;
@@ -3728,17 +6437,42 @@
         notes: ""
       };
 
+      // Nếu người thực hiện không phải Trưởng Chi phụ trách hoặc Admin Tổng -> Gửi chờ duyệt
+      if (!canApplyDirectTreeChange(newMember.branch) || !canApplyDirectTreeChange(base.branch)) {
+        const relLabelMap = { child: "Con", grandchild: "Cháu", sibling: "Anh/Chị/Em" };
+        queuePendingTreeEdit({
+          actionType: "add_member",
+          relType,
+          relLabel: relLabelMap[relType] || "Thành viên",
+          baseName: parentMember ? parentMember.full_name : base.full_name,
+          memberName: newMember.full_name,
+          branch: newMember.branch,
+          generation: newMember.generation,
+          newData: newMember
+        });
+        closeModal();
+        return;
+      }
+
       membersData.push(newMember);
       if (newMember.address) {
         geocodeAddressForMember(newMember);
       }
-      renderTree(membersData);
-      renderDirectory();
-      if (clanMapInstance) renderClanMapMarkers();
+
+      // Đảm bảo nhánh cha của thành viên mới đang mở để nhìn thấy ngay thành viên vừa thêm mà không đổi mức zoom/tọa độ đang thao tác
+      const parentLi = parentId ? document.getElementById(`node-li-${parentId}`) : null;
+      if (parentLi && parentLi.classList.contains("collapsed")) {
+        parentLi.classList.remove("collapsed");
+      }
+
+      syncAllClanData(`Thêm thành viên mới: ${newMember.full_name} (Đời ${newMember.generation})`, baseId);
       closeModal();
-      focusMemberOnTree(newId);
-      addSystemLog("edit", currentSession?.displayName, `Thêm thành viên mới: ${newMember.full_name} (Đời ${newMember.generation})`);
-      showToast(`✅ Đã thêm ${newMember.full_name} vào Gia Phả!`);
+
+      document.querySelectorAll(".member-card.highlighted").forEach(el => el.classList.remove("highlighted"));
+      const newCard = document.getElementById(`card-${newId}`);
+      if (newCard) newCard.classList.add("highlighted");
+
+      showToast(`✅ Đã thêm ${newMember.full_name} & giữ nguyên tọa độ thao tác!`);
     }
 
     function deleteMember(id) {
@@ -3751,12 +6485,11 @@
       }
       if (!confirm(`Bạn có chắc muốn xóa "${m.full_name}" khỏi danh sách?`)) return;
 
+      const parentAnchorId = m.parent_id;
       membersData = membersData.filter(item => item.id !== id);
-      renderTree(membersData);
-      renderDirectory();
+      syncAllClanData(`Xóa thành viên: ${m.full_name}`, parentAnchorId);
       closeModal();
-      addSystemLog("edit", currentSession?.displayName, `Xóa thành viên: ${m.full_name}`);
-      showToast(`🗑️ Đã xóa ${m.full_name}`);
+      showToast(`🗑️ Đã xóa ${m.full_name} & đồng bộ hệ thống`);
     }
 
     /**
@@ -3792,19 +6525,308 @@
 
           const member = membersData.find(m => m.id === memberId);
           if (member) {
+            if (!canApplyDirectTreeChange(member.branch)) {
+              queuePendingTreeEdit({
+                actionType: "update_photo",
+                memberId: member.id,
+                memberName: member.full_name,
+                branch: member.branch || "Gốc",
+                generation: member.generation,
+                avatar_url: layer1Avatar,
+                thumb_url: layer2Thumb
+              });
+              openMemberModal(memberId);
+              return;
+            }
+
             member.avatar_url = layer1Avatar;
             member.thumb_url = layer2Thumb;
 
-            renderTree(membersData);
-            renderDirectory();
+            syncAllClanData(`Cập nhật ảnh chân dung: ${member.full_name}`, memberId);
             openMemberModal(memberId);
-            addSystemLog("edit", currentSession?.displayName, `Cập nhật ảnh chân dung: ${member.full_name}`);
-            showToast("📷 Đã cập nhật ảnh chân dung!");
+            showToast("📷 Đã cập nhật & đồng bộ ảnh chân dung!");
           }
         };
         img.src = e.target.result;
       };
       reader.readAsDataURL(file);
+    }
+
+    /**
+     * =================================================================
+     * HỆ THỐNG HÀNG CHỜ DUYỆT CHỈNH SỬA CÂY PHẢ HỆ (TRƯỞNG CHI & ADMIN)
+     * =================================================================
+     */
+    function queuePendingTreeEdit(payload) {
+      const now = new Date();
+      const createdAt = now.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) + " " + now.toLocaleDateString("vi-VN");
+      const entry = {
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        createdAt,
+        authorName: currentSession?.displayName || "Thành viên",
+        authorRole: currentSession?.roleLabel || "Con cháu",
+        ...payload
+      };
+      pendingTreeEdits.unshift(entry);
+      persistLocalState();
+      syncToSupabaseIfConfigured(false);
+      updateTreeApprovalBadge();
+      addSystemLog("edit", entry.authorName, `Gửi đề xuất chỉnh sửa phả hệ: ${entry.memberName}`);
+      alert("📩 Đã gửi đề xuất chỉnh sửa lên hệ thống!\n\nThay đổi của bạn sẽ hiển thị chính thức lên trang chủ Gia Phả ngay sau khi Trưởng Chi hoặc Admin duyệt.");
+    }
+
+    function getVisiblePendingTreeEdits() {
+      if (!currentSession) return [];
+      if (currentSession.role !== "admin" && currentSession.role !== "branch") return [];
+      return pendingTreeEdits.filter(item => canModerateTreeEdit(item));
+    }
+
+    function updateTreeApprovalBadge() {
+      const visibleList = getVisiblePendingTreeEdits();
+      const count = visibleList.length;
+
+      const topBtn = document.getElementById("btnOpenTreeApprovals");
+      const topCnt = document.getElementById("topPendingTreeCount");
+      if (topBtn && topCnt) {
+        topCnt.textContent = count;
+        topBtn.style.display = count > 0 ? "inline-block" : "none";
+      }
+
+      const mBtn = document.getElementById("mDrawerTreeApprovalBtn");
+      const mCnt = document.getElementById("mPendingTreeCount");
+      if (mBtn && mCnt) {
+        mCnt.textContent = count;
+        mBtn.style.display = count > 0 ? "flex" : "none";
+      }
+
+      const admBadge = document.getElementById("admTabPendingBadge");
+      if (admBadge) {
+        admBadge.textContent = count > 0 ? `(${count})` : "";
+      }
+
+      const bannerWrap = document.getElementById("treePendingBannerContainer");
+      if (bannerWrap) {
+        if (count > 0) {
+          bannerWrap.innerHTML = `
+            <div class="tree-pending-banner">
+              <span>⏳ Có <strong>${count} đề xuất chỉnh sửa/thêm mới</strong> trên cây phả hệ đang chờ duyệt hiển thị.</span>
+              <button type="button" class="btn-review-tree-pending" onclick="openTreeApprovalModal()">👁️ Xem & Duyệt ngay</button>
+            </div>
+          `;
+        } else {
+          bannerWrap.innerHTML = "";
+        }
+      }
+    }
+
+    function buildTreeEditDiffHTML(item) {
+      if (item.actionType === "edit_member" && item.oldData && item.newData) {
+        const fieldLabels = {
+          full_name: "Họ tên",
+          gender: "Phân loại",
+          branch: "Chi phái",
+          generation: "Đời thứ",
+          role: "Vai trò",
+          birth_year: "Năm sinh",
+          death_year: "Năm mất",
+          death_lunar: "Ngày kỵ ÂL",
+          phone: "Số điện thoại",
+          spouse: "Phối ngẫu",
+          address: "Địa chỉ",
+          notes: "Ghi chú"
+        };
+        const diffs = [];
+        Object.keys(fieldLabels).forEach(k => {
+          const oldVal = String(item.oldData[k] ?? "");
+          const newVal = String(item.newData[k] ?? "");
+          if (oldVal !== newVal) {
+            const fmt = (v) => k === "gender" ? (v === "female" ? "Nữ phái" : "Đinh") : (v || "(trống)");
+            diffs.push(`
+              <div class="tree-diff-row">
+                <strong>${fieldLabels[k]}:</strong>
+                <span class="diff-old">${escapeHtmlSafe(fmt(oldVal))}</span>
+                <span>➔</span>
+                <span class="diff-new">${escapeHtmlSafe(fmt(newVal))}</span>
+              </div>
+            `);
+          }
+        });
+        return diffs.length > 0
+          ? `<div class="tree-diff-list">${diffs.join("")}</div>`
+          : `<div class="tree-diff-list"><em>Không có trường dữ liệu nào thay đổi.</em></div>`;
+      }
+
+      if (item.actionType === "add_member" && item.newData) {
+        const d = item.newData;
+        return `
+          <div class="tree-diff-list">
+            <div><strong>Quan hệ:</strong> Thêm ${escapeHtmlSafe(item.relLabel || "thành viên")} của <strong>${escapeHtmlSafe(item.baseName)}</strong></div>
+            <div><strong>Họ tên mới:</strong> <span class="diff-new">${escapeHtmlSafe(d.full_name)}</span> (${d.gender === "female" ? "Nữ phái" : "Đinh"} • Đời ${d.generation} • ${escapeHtmlSafe(d.branch)})</div>
+            ${d.birth_year ? `<div><strong>Năm sinh:</strong> ${escapeHtmlSafe(d.birth_year)}</div>` : ""}
+            ${d.spouse ? `<div><strong>Phối ngẫu:</strong> ${escapeHtmlSafe(d.spouse)}</div>` : ""}
+            ${d.phone ? `<div><strong>SĐT:</strong> ${escapeHtmlSafe(d.phone)}</div>` : ""}
+            ${d.address ? `<div><strong>Địa chỉ:</strong> ${escapeHtmlSafe(d.address)}</div>` : ""}
+          </div>
+        `;
+      }
+
+      if (item.actionType === "add_inlaw") {
+        return `
+          <div class="tree-diff-list">
+            <div><strong>Thêm Dâu / Rể cho:</strong> ${escapeHtmlSafe(item.memberName)}</div>
+            <div class="tree-diff-row">
+              <strong>Phối ngẫu:</strong>
+              <span class="diff-old">${escapeHtmlSafe(item.oldSpouse || "(trống)")}</span>
+              <span>➔</span>
+              <span class="diff-new">${escapeHtmlSafe(item.newSpouse)}</span>
+            </div>
+          </div>
+        `;
+      }
+
+      if (item.actionType === "update_photo") {
+        return `
+          <div class="tree-diff-list" style="flex-direction:row; align-items:center; gap:10px;">
+            <img src="${item.thumb_url || item.avatar_url}" alt="Ảnh mới" style="width:52px; height:52px; border-radius:50%; object-fit:cover; border:2px solid var(--primary-gold);" />
+            <div>Đề xuất thay đổi <strong>ảnh chân dung mới</strong> cho <strong>${escapeHtmlSafe(item.memberName)}</strong>.</div>
+          </div>
+        `;
+      }
+
+      if (item.actionType === "move_sibling") {
+        return `
+          <div class="tree-diff-list">
+            <div><strong>Thao tác:</strong> ${escapeHtmlSafe(item.summaryText || "Đổi thứ tự trên cây")} cho <strong>${escapeHtmlSafe(item.memberName)}</strong></div>
+          </div>
+        `;
+      }
+
+      return "";
+    }
+
+    function buildPendingTreeApprovalsHTML() {
+      const list = getVisiblePendingTreeEdits();
+      if (list.length === 0) {
+        return `
+          <div style="text-align:center; padding:24px 14px; background:#faf6ee; border:1px dashed #d8c7ab; border-radius:10px; color:var(--text-muted); font-size:13px;">
+            ✅ Hiện không có yêu cầu chỉnh sửa hay thêm mới nào trên cây phả hệ đang chờ duyệt.
+          </div>
+        `;
+      }
+
+      const typeBadgeMap = {
+        edit_member: "✏️ Cập nhật thông tin",
+        add_member: "➕ Thêm thành viên mới",
+        add_inlaw: "💍 Thêm Dâu / Rể",
+        update_photo: "📷 Đổi ảnh chân dung",
+        move_sibling: "↔️ Đổi vị trí trên cây"
+      };
+
+      return `
+        <div style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
+          Các thay đổi do Con cháu gửi lên cần được <strong>Trưởng Chi</strong> hoặc <strong>Admin Tổng</strong> xác nhận trước khi hiển thị công khai lên sơ đồ cây.
+        </div>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          ${list.map(item => `
+            <div style="background:#fffdf9; border:1.5px solid #f59e0b; border-radius:10px; padding:11px 13px;">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap;">
+                <div>
+                  <span class="ev-badge hieu_hi">${typeBadgeMap[item.actionType] || "📝 Chỉnh sửa phả hệ"}</span>
+                  <span class="anniv-badge-normal" style="margin-left:4px;">${escapeHtmlSafe(item.branch || "Gốc")} • Đời ${item.generation || "?"}</span>
+                  <div style="font-weight:800; font-size:14px; color:var(--text-dark); margin-top:4px;">${escapeHtmlSafe(item.memberName)}</div>
+                  <div style="font-size:11px; color:var(--text-muted);">👤 Người gửi: <strong>${escapeHtmlSafe(item.authorName)}</strong> (${escapeHtmlSafe(item.authorRole)}) • ${escapeHtmlSafe(item.createdAt)}</div>
+                </div>
+                <div style="display:flex; gap:6px; flex-shrink:0;">
+                  <button type="button" class="btn-approve-ev" onclick="approveTreeEdit(${item.id})">✅ Duyệt & Hiển thị</button>
+                  <button type="button" class="btn-danger" style="padding:5px 9px; font-size:11.5px;" onclick="rejectTreeEdit(${item.id})">❌ Từ chối</button>
+                </div>
+              </div>
+              ${buildTreeEditDiffHTML(item)}
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function openTreeApprovalModal() {
+      if (!currentSession || (currentSession.role !== "admin" && currentSession.role !== "branch")) {
+        showToast("🔒 Chỉ Trưởng Chi hoặc Admin mới có quyền duyệt chỉnh sửa phả hệ.");
+        return;
+      }
+      document.getElementById("modalName").textContent = "⏳ Duyệt Chỉnh Sửa & Thêm Mới Trên Cây Phả Hệ";
+      document.getElementById("modalBody").innerHTML = buildPendingTreeApprovalsHTML();
+      document.getElementById("memberModal").style.display = "flex";
+    }
+
+    function approveTreeEdit(editId) {
+      const idx = pendingTreeEdits.findIndex(x => x.id === editId);
+      if (idx === -1) return;
+      const item = pendingTreeEdits[idx];
+      if (!canModerateTreeEdit(item)) {
+        showToast("🔒 Bạn không có quyền duyệt mục thuộc Chi này.");
+        return;
+      }
+
+      if (item.actionType === "edit_member") {
+        const m = membersData.find(x => x.id === item.memberId);
+        if (m && item.newData) {
+          Object.assign(m, item.newData);
+          if (m.address) geocodeAddressForMember(m);
+        }
+      } else if (item.actionType === "add_member" && item.newData) {
+        const freshId = membersData.reduce((max, m) => Math.max(max, m.id), 0) + 1;
+        const memberToAdd = { ...item.newData, id: freshId };
+        membersData.push(memberToAdd);
+        if (memberToAdd.address) geocodeAddressForMember(memberToAdd);
+      } else if (item.actionType === "add_inlaw") {
+        const m = membersData.find(x => x.id === item.memberId);
+        if (m) {
+          m.spouse = item.newSpouse;
+          m.notes = item.newNotes;
+        }
+      } else if (item.actionType === "update_photo") {
+        const m = membersData.find(x => x.id === item.memberId);
+        if (m) {
+          m.avatar_url = item.avatar_url;
+          m.thumb_url = item.thumb_url;
+        }
+      } else if (item.actionType === "move_sibling") {
+        applySiblingMoveDirect(item.memberId, item.direction);
+      }
+
+      pendingTreeEdits.splice(idx, 1);
+      syncAllClanData(`Duyệt chỉnh sửa phả hệ: ${item.memberName} (đề xuất bởi ${item.authorName})`);
+      showToast(`✅ Đã duyệt & hiển thị thay đổi cho ${item.memberName} lên trang chủ!`);
+
+      if (document.getElementById("adminModal").style.display === "flex") {
+        renderAdminTab("tree_approvals");
+      }
+      if (document.getElementById("memberModal").style.display === "flex") {
+        document.getElementById("modalBody").innerHTML = buildPendingTreeApprovalsHTML();
+      }
+    }
+
+    function rejectTreeEdit(editId) {
+      const idx = pendingTreeEdits.findIndex(x => x.id === editId);
+      if (idx === -1) return;
+      const item = pendingTreeEdits[idx];
+      if (!canModerateTreeEdit(item)) {
+        showToast("🔒 Bạn không có quyền từ chối mục này.");
+        return;
+      }
+      pendingTreeEdits.splice(idx, 1);
+      persistLocalState();
+      syncToSupabaseIfConfigured(false);
+      updateTreeApprovalBadge();
+      addSystemLog("edit", currentSession.displayName, `Từ chối đề xuất chỉnh sửa phả hệ: ${item.memberName}`);
+      showToast(`❌ Đã từ chối đề xuất cho ${item.memberName}.`);
+
+      if (document.getElementById("adminModal").style.display === "flex") {
+        renderAdminTab("tree_approvals");
+      }
+      if (document.getElementById("memberModal").style.display === "flex") {
+        document.getElementById("modalBody").innerHTML = buildPendingTreeApprovalsHTML();
+      }
     }
 
     /**
@@ -3827,7 +6849,9 @@
           const jitterLng = (Math.random() - 0.5) * 0.0025;
           member.lat = parseFloat(data[0].lat) + jitterLat;
           member.lng = parseFloat(data[0].lon) + jitterLng;
+          persistLocalState();
           if (clanMapInstance) renderClanMapMarkers();
+          syncToSupabaseIfConfigured(false);
         }
       } catch (err) {
         // Bỏ qua nếu offline
@@ -4484,8 +7508,10 @@ Nam mô A Di Đà Phật! (3 lần)`
         setConverterToday();
         renderPrayerList();
         renderActivePrayerText();
+        renderClanEventsBoard();
         renderAnniversaryTable();
       } else {
+        renderClanEventsBoard();
         renderAnniversaryTable();
       }
     }
@@ -4499,7 +7525,10 @@ Nam mô A Di Đà Phật! (3 lần)`
       document.getElementById("ritualPaneCalendar").style.display = sub === "calendar" ? "block" : "none";
       document.getElementById("ritualPaneAnniv").style.display = sub === "anniv" ? "block" : "none";
 
-      if (sub === "anniv") renderAnniversaryTable();
+      if (sub === "anniv") {
+        renderClanEventsBoard();
+        renderAnniversaryTable();
+      }
     }
 
     function renderPrayerList() {
@@ -4520,6 +7549,21 @@ Nam mô A Di Đà Phật! (3 lần)`
       activePrayerId = id;
       renderPrayerList();
       renderActivePrayerText();
+      if (window.innerWidth <= 860) {
+        const viewer = document.getElementById("prayerViewerCard");
+        if (viewer) {
+          setTimeout(() => {
+            viewer.scrollIntoView({ behavior: "smooth", block: "start" });
+          }, 40);
+        }
+      }
+    }
+
+    function scrollToPrayerList() {
+      const listBox = document.querySelector(".prayer-list-box");
+      if (listBox) {
+        listBox.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
     }
 
     function renderActivePrayerText() {
@@ -4659,6 +7703,379 @@ Nam mô A Di Đà Phật! (3 lần)`
      * 10. LỊCH GIỖ KỴ & NGÀY LỄ DÒNG TỘC (TỰ ĐỘNG QUY ĐỔI & ĐẾM NGƯỢC)
      * =================================================================
      */
+    /**
+     * =================================================================
+     * 10A. QUẢN LÝ BẢNG TIN HIẾU HỈ, TANG GIA & SỰ KIỆN TỘC TRÀ (CÓ DUYỆT BÀI)
+     * =================================================================
+     */
+    const EVENT_CATEGORIES = {
+      hieu_hi: { label: "🎊 Hiếu hỉ / Cưới hỏi", short: "Hiếu hỉ" },
+      tang_gia: { label: "🕯️ Tang gia / Báo hiếu", short: "Tang gia" },
+      hop_toc: { label: "🏮 Họp tộc / Sự kiện họ", short: "Họp tộc" },
+      khac: { label: "📢 Thông báo quan trọng", short: "Sự kiện" }
+    };
+
+    function escapeHtmlSafe(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function canModerateEvent(ev) {
+      if (!currentSession) return false;
+      // Admin Tổng và Trưởng Chi đều có quyền duyệt và xóa trực tiếp thông báo sự kiện mà không cần mật khẩu
+      if (currentSession.role === "admin" || currentSession.role === "branch") return true;
+      return false;
+    }
+
+    function getEventExpirationDateObj(ev) {
+      if (ev && ev.eventEndDate && /^\d{4}-\d{2}-\d{2}$/.test(ev.eventEndDate)) {
+        const [y, m, d] = ev.eventEndDate.split("-").map(Number);
+        return new Date(y, m - 1, d);
+      }
+      const text = (ev && ev.eventDate) ? ev.eventDate : "";
+      const matches = [...text.matchAll(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/g)];
+      if (matches.length > 0) {
+        const last = matches[matches.length - 1];
+        const d = parseInt(last[1], 10);
+        const m = parseInt(last[2], 10);
+        const y = parseInt(last[3], 10);
+        if (y >= 2000 && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+          return new Date(y, m - 1, d);
+        }
+      }
+      return null;
+    }
+
+    function purgeExpiredClanEvents(shouldSyncCloud = true) {
+      if (!Array.isArray(clanEvents) || clanEvents.length === 0) return false;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      const beforeLen = clanEvents.length;
+      const kept = clanEvents.filter(ev => {
+        const evDate = getEventExpirationDateObj(ev);
+        if (!evDate) return true;
+        evDate.setHours(0, 0, 0, 0);
+        // Sau ngày diễn ra sự kiện (today > evDate) thì tự động xóa
+        return today.getTime() <= evDate.getTime();
+      });
+
+      if (kept.length !== beforeLen) {
+        clanEvents = kept;
+        persistLocalState();
+        if (shouldSyncCloud && supabaseClient) {
+          syncToSupabaseIfConfigured(false);
+        }
+        return true;
+      }
+      return false;
+    }
+
+    function renderClanEventsBoard() {
+      purgeExpiredClanEvents(true);
+      const evBranchSel = document.getElementById("eventBranchFilter");
+      const evCatSel = document.getElementById("eventCategoryFilter");
+      const pendingBox = document.getElementById("pendingEventsContainer");
+      const approvedBox = document.getElementById("approvedEventsContainer");
+      if (!evBranchSel || !pendingBox || !approvedBox) return;
+
+      const curBranch = evBranchSel.value;
+      const branches = Array.from(new Set(membersData.map(m => m.branch).filter(b => b && b !== "Gốc")));
+      evBranchSel.innerHTML = `<option value="all">Tất cả các Chi</option><option value="Toàn tộc">Toàn tộc</option>` +
+        branches.map(b => `<option value="${escapeHtmlSafe(b)}">${escapeHtmlSafe(b)}</option>`).join("");
+      if (["all", "Toàn tộc", ...branches].includes(curBranch)) {
+        evBranchSel.value = curBranch;
+      }
+
+      const catFilter = evCatSel ? evCatSel.value : "all";
+      const branchFilter = evBranchSel.value;
+
+      // 1. Khu vực Tin chờ duyệt (Chỉ hiển thị cho Admin hoặc Trưởng Chi)
+      const isModerator = currentSession && (currentSession.role === "admin" || currentSession.role === "branch");
+      const pendingList = isModerator
+        ? clanEvents.filter(ev => ev.status === "pending" && canModerateEvent(ev))
+        : [];
+
+      if (isModerator && pendingList.length > 0) {
+        pendingBox.innerHTML = `
+          <div class="pending-box">
+            <div class="pending-box-title">
+              <span>⏳ Thông báo đang chờ duyệt (${pendingList.length} tin mới)</span>
+              <span style="font-size:11px; font-weight:500;">Chỉ Admin & Trưởng Chi nhìn thấy mục này</span>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              ${pendingList.map(ev => {
+                const catInfo = EVENT_CATEGORIES[ev.category] || EVENT_CATEGORIES.khac;
+                return `
+                  <div style="background:#fff; border:1px solid #f59e0b; border-radius:8px; padding:10px 12px; display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
+                    <div style="flex:1; min-width:220px;">
+                      <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:4px;">
+                        <span class="ev-badge ${escapeHtmlSafe(ev.category)}">${catInfo.label}</span>
+                        <span class="anniv-badge-normal">${escapeHtmlSafe(ev.branch || "Toàn tộc")}</span>
+                        <span style="font-size:11px; color:#92400e;">• Gửi lúc ${escapeHtmlSafe(ev.createdAt || "")}</span>
+                      </div>
+                      <div style="font-weight:700; font-size:13.5px; color:var(--text-dark);">${escapeHtmlSafe(ev.title)}</div>
+                      <div style="font-size:12px; color:#5c4b41; margin-top:2px;">
+                        📅 <strong>Thời gian:</strong> ${escapeHtmlSafe(ev.eventDate || "Chưa rõ")}
+                        ${ev.location ? ` • 📍 <strong>Địa điểm:</strong> ${escapeHtmlSafe(ev.location)}` : ""}
+                      </div>
+                      <div style="font-size:12px; color:var(--text-dark); margin-top:4px; white-space:pre-line;">${escapeHtmlSafe(ev.content)}</div>
+                      <div style="font-size:11px; color:var(--text-muted); margin-top:4px;">
+                        👤 Người gửi: <strong>${escapeHtmlSafe(ev.authorName)}</strong> ${ev.authorPhone ? `(SĐT: ${escapeHtmlSafe(ev.authorPhone)})` : ""}
+                      </div>
+                    </div>
+                    <div style="display:flex; gap:6px; flex-shrink:0;">
+                      <button type="button" class="btn-approve-ev" onclick="approveClanEvent(${ev.id})">✅ Duyệt đăng</button>
+                      <button type="button" class="btn-danger" style="padding:5px 9px; font-size:11.5px;" onclick="deleteClanEvent(${ev.id}, true)">❌ Từ chối</button>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      } else {
+        pendingBox.innerHTML = "";
+      }
+
+      // 2. Khu vực Tin Hiếu hỉ & Sự kiện đã được duyệt đăng công khai
+      let approvedList = clanEvents.filter(ev => ev.status === "approved");
+      if (catFilter !== "all") {
+        approvedList = approvedList.filter(ev => ev.category === catFilter);
+      }
+      if (branchFilter !== "all") {
+        approvedList = approvedList.filter(ev => (ev.branch || "Toàn tộc") === branchFilter);
+      }
+
+      if (approvedList.length === 0) {
+        approvedBox.innerHTML = `
+          <div style="text-align:center; padding:22px 14px; background:#faf6ee; border:1px dashed #d8c7ab; border-radius:10px; color:var(--text-muted); font-size:13px;">
+            Hiện chưa có thông báo Hiếu hỉ, Tang gia hoặc Sự kiện nào được đăng tải.<br/>
+            <span style="font-size:12px;">Bấm nút <strong>"➕ Gửi thông báo Hiếu hỉ / Sự kiện"</strong> ở góc trên để gửi tin mới (Trưởng Chi hoặc Admin sẽ duyệt hiển thị).</span>
+          </div>
+        `;
+        return;
+      }
+
+      approvedBox.innerHTML = `
+        <div class="event-cards-grid">
+          ${approvedList.map(ev => {
+            const catInfo = EVENT_CATEGORIES[ev.category] || EVENT_CATEGORIES.khac;
+            const canDel = canModerateEvent(ev);
+            return `
+              <div class="event-card cat-${escapeHtmlSafe(ev.category || 'khac')}">
+                <div class="event-card-top">
+                  <span class="ev-badge ${escapeHtmlSafe(ev.category || 'khac')}">${catInfo.label}</span>
+                  <span class="anniv-badge-normal">${escapeHtmlSafe(ev.branch || "Toàn tộc")}</span>
+                </div>
+                <div class="event-card-title">${escapeHtmlSafe(ev.title)}</div>
+                <div class="event-card-meta">
+                  <div>📅 <strong>Thời gian:</strong> ${escapeHtmlSafe(ev.eventDate || "Đang cập nhật")}</div>
+                  ${ev.location ? `<div>📍 <strong>Địa điểm:</strong> ${escapeHtmlSafe(ev.location)}</div>` : ""}
+                </div>
+                <div class="event-card-desc">${escapeHtmlSafe(ev.content)}</div>
+                <div class="event-card-footer">
+                  <span>👤 Đăng bởi: <strong>${escapeHtmlSafe(ev.authorName)}</strong>${ev.approvedBy ? ` • Duyệt: ${escapeHtmlSafe(ev.approvedBy)}` : ""}${ev.eventEndDate ? ` • Tự xóa sau ${ev.eventEndDate.split("-").reverse().join("/")}` : ""}</span>
+                  ${canDel ? `<button type="button" class="btn-danger" style="padding:3px 8px; font-size:11px;" onclick="deleteClanEvent(${ev.id}, false)" title="Xóa thông báo này ngay lập tức">🗑️ Xóa tin</button>` : ""}
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    function openSubmitEventModal() {
+      const branches = Array.from(new Set(membersData.map(m => m.branch).filter(b => b && b !== "Gốc")));
+      const defaultAuthor = (currentSession && currentSession.role !== "guest" && currentSession.displayName)
+        ? currentSession.displayName
+        : "";
+      let defaultPhone = "";
+      if (currentSession && currentSession.memberId) {
+        const me = membersData.find(m => m.id === currentSession.memberId);
+        if (me && me.phone) defaultPhone = me.phone;
+      }
+      const defaultBranch = (currentSession && currentSession.branch) ? currentSession.branch : "Toàn tộc";
+
+      document.getElementById("modalName").textContent = "📢 Gửi Thông Báo Hiếu Hỉ / Tang Gia / Sự Kiện";
+      document.getElementById("modalBody").innerHTML = `
+        <form onsubmit="submitClanEvent(event)">
+          <div style="background:#fdf8e8; border:1px solid #e6d29c; border-radius:8px; padding:8px 11px; margin-bottom:12px; font-size:12px; color:#6b4408;">
+            ℹ️ Mọi thành viên đều có thể gửi thông báo. Tin sẽ được <strong>Trưởng Chi hoặc Admin duyệt</strong> trước khi đăng và <strong>tự động xóa sau ngày diễn ra sự kiện</strong> (Admin/Trưởng Chi có thể xóa chủ động bất cứ lúc nào).
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Loại thông báo *</label>
+              <select class="form-control" id="evCatInput" required>
+                <option value="hieu_hi">🎊 Hiếu hỉ (Cưới hỏi, Tân gia, Mừng thọ)</option>
+                <option value="tang_gia">🕯️ Tang gia / Báo hiếu</option>
+                <option value="hop_toc">🏮 Họp tộc / Lễ từ đường</option>
+                <option value="khac">📢 Sự kiện quan trọng khác</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Phạm vi / Chi phái *</label>
+              <select class="form-control" id="evBranchInput">
+                <option value="Toàn tộc" ${defaultBranch === "Toàn tộc" ? "selected" : ""}>Toàn tộc TRÀ</option>
+                ${branches.map(b => `<option value="${escapeHtmlSafe(b)}" ${defaultBranch === b ? "selected" : ""}>${escapeHtmlSafe(b)}</option>`).join("")}
+              </select>
+            </div>
+            <div class="form-group full">
+              <label>Tiêu đề thông báo *</label>
+              <input type="text" class="form-control" id="evTitleInput" placeholder="VD: Lễ thành hôn cháu Trà Quang... / Tin buồn: Cụ... tạ thế" required />
+            </div>
+            <div class="form-group">
+              <label>Ngày diễn ra sự kiện (Dương lịch) *</label>
+              <input type="date" class="form-control" id="evEndDateInput" required />
+            </div>
+            <div class="form-group">
+              <label>Giờ & Ngày Âm lịch hiển thị *</label>
+              <input type="text" class="form-control" id="evDateInput" placeholder="VD: 09h00 Chủ Nhật (tức 12/11 ÂL)" required />
+            </div>
+            <div class="form-group full">
+              <label>Địa điểm tổ chức</label>
+              <input type="text" class="form-control" id="evLocationInput" placeholder="VD: Từ đường Tộc TRÀ hoặc Tư gia tại..." />
+            </div>
+            <div class="form-group full">
+              <label>Nội dung chi tiết *</label>
+              <textarea class="form-control" id="evContentInput" rows="3" placeholder="Ghi rõ thông tin gia đình, chương trình buổi lễ, lời mời bà con cô bác trong họ..." required></textarea>
+            </div>
+            <div class="form-group">
+              <label>Họ tên người gửi *</label>
+              <input type="text" class="form-control" id="evAuthorInput" value="${escapeHtmlSafe(defaultAuthor)}" placeholder="Nhập họ tên của bạn" required />
+            </div>
+            <div class="form-group">
+              <label>Số điện thoại liên hệ</label>
+              <input type="tel" class="form-control" id="evPhoneInput" value="${escapeHtmlSafe(defaultPhone)}" placeholder="VD: 0905..." />
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn-cancel" onclick="closeModal()">Hủy</button>
+            <button type="submit" class="btn-save">📨 Gửi thông báo</button>
+          </div>
+        </form>
+      `;
+      document.getElementById("memberModal").style.display = "flex";
+    }
+
+    function submitClanEvent(e) {
+      e.preventDefault();
+      const category = document.getElementById("evCatInput").value;
+      const branch = document.getElementById("evBranchInput").value;
+      const title = document.getElementById("evTitleInput").value.trim();
+      const eventEndDate = document.getElementById("evEndDateInput").value; // YYYY-MM-DD
+      const rawTimeText = document.getElementById("evDateInput").value.trim();
+      let formattedSolar = "";
+      if (eventEndDate) {
+        const [yy, mm, dd] = eventEndDate.split("-");
+        formattedSolar = `${dd}/${mm}/${yy}`;
+      }
+      const eventDate = formattedSolar
+        ? (rawTimeText.includes(formattedSolar) ? rawTimeText : `${rawTimeText} — Ngày ${formattedSolar}`)
+        : rawTimeText;
+      const location = document.getElementById("evLocationInput").value.trim();
+      const content = document.getElementById("evContentInput").value.trim();
+      const authorName = document.getElementById("evAuthorInput").value.trim();
+      const authorPhone = document.getElementById("evPhoneInput").value.trim();
+
+      const now = new Date();
+      const createdAt = now.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) + " " + now.toLocaleDateString("vi-VN");
+
+      const newEv = {
+        id: Date.now(),
+        category,
+        branch,
+        title,
+        eventEndDate,
+        eventDate,
+        location,
+        content,
+        authorName,
+        authorPhone,
+        createdAt,
+        status: "pending",
+        approvedBy: ""
+      };
+
+      // Nếu người gửi đang đăng nhập là Admin hoặc Trưởng Chi phụ trách thì tự động duyệt đăng luôn
+      if (canModerateEvent(newEv)) {
+        newEv.status = "approved";
+        newEv.approvedBy = currentSession.displayName;
+      }
+
+      clanEvents.unshift(newEv);
+      persistLocalState();
+      syncToSupabaseIfConfigured();
+      renderClanEventsBoard();
+      closeModal();
+
+      if (newEv.status === "approved") {
+        addSystemLog("edit", currentSession.displayName, `Đăng thông báo sự kiện: ${title}`);
+        showToast("✅ Đã đăng thông báo lên Bảng tin Tộc TRÀ!");
+      } else {
+        addSystemLog("edit", authorName, `Gửi thông báo chờ duyệt: ${title}`);
+        alert("📩 Đã gửi thông báo thành công!\n\nTin của bạn đang ở trạng thái CHỜ DUYỆT và sẽ hiển thị công khai ngay sau khi Trưởng Chi hoặc Admin xác nhận.");
+      }
+    }
+
+    function approveClanEvent(id) {
+      const ev = clanEvents.find(item => item.id === id);
+      if (!ev || !canModerateEvent(ev)) {
+        showToast("🔒 Bạn không có quyền duyệt thông báo này.");
+        return;
+      }
+      ev.status = "approved";
+      ev.approvedBy = currentSession.displayName;
+      persistLocalState();
+      syncToSupabaseIfConfigured();
+      renderClanEventsBoard();
+      addSystemLog("edit", currentSession.displayName, `Duyệt đăng thông báo: ${ev.title}`);
+      showToast("✅ Đã duyệt đăng thông báo lên website!");
+    }
+
+    let lastDeletedClanEvent = null;
+
+    function undoDeleteClanEvent() {
+      if (!lastDeletedClanEvent) return;
+      clanEvents.unshift(lastDeletedClanEvent);
+      const restoredTitle = lastDeletedClanEvent.title;
+      lastDeletedClanEvent = null;
+      persistLocalState();
+      syncToSupabaseIfConfigured(false);
+      renderClanEventsBoard();
+      addSystemLog("edit", currentSession?.displayName || "Quản trị", `Khôi phục thông báo: ${restoredTitle}`);
+      showToast("↩️ Đã khôi phục thông báo sự kiện!");
+    }
+
+    function deleteClanEvent(id, isReject = false) {
+      const ev = clanEvents.find(item => item.id === id);
+      if (!ev || !canModerateEvent(ev)) {
+        showToast("🔒 Chỉ Admin hoặc Trưởng Chi mới có quyền xóa thông báo.");
+        return;
+      }
+
+      lastDeletedClanEvent = { ...ev };
+      clanEvents = clanEvents.filter(item => item.id !== id);
+      persistLocalState();
+      syncToSupabaseIfConfigured(false);
+      renderClanEventsBoard();
+      addSystemLog("edit", currentSession.displayName, `${isReject ? "Từ chối" : "Xóa"} thông báo: ${ev.title}`);
+
+      const toastEl = document.getElementById("toastMsg");
+      if (toastEl) {
+        toastEl.innerHTML = `${isReject ? "🗑️ Đã từ chối thông báo." : "🗑️ Đã xóa tin sự kiện."} <button type="button" class="toast-undo-btn" onclick="undoDeleteClanEvent()">↩️ Hoàn tác</button>`;
+        toastEl.style.display = "block";
+        clearTimeout(window._toastTimer);
+        window._toastTimer = setTimeout(() => {
+          toastEl.style.display = "none";
+          lastDeletedClanEvent = null;
+        }, 5500);
+      }
+    }
+
     function parseLunarDayMonth(lunarStr) {
       if (!lunarStr) return null;
       const m = lunarStr.match(/(\d{1,2})\s*\/\s*(\d{1,2})/);
@@ -4698,11 +8115,7 @@ Nam mô A Di Đà Phật! (3 lần)`
           };
         });
 
-      // Bổ sung 2 sự kiện lễ tộc thường niên cố định
-      events.push(
-        { id: "clan-chapma", isMember: false, title: "Lễ Chạp Mã / Tảo Mộ Tộc TRÀ", subtitle: "Toàn tộc sum họp", branch: "Gốc", generation: 0, lunarDay: 25, lunarMonth: 12, lunarText: "25/12 ÂL", prayerId: 5 },
-        { id: "clan-gioto", isMember: false, title: "Lễ Hiệp Kỵ / Giỗ Tổ đầu năm", subtitle: "Từ đường Tộc TRÀ", branch: "Gốc", generation: 0, lunarDay: 15, lunarMonth: 1, lunarText: "15/01 ÂL", prayerId: 4 }
-      );
+      // Đã xóa 2 ngày lễ mẫu cố định; lịch giỗ tự động tổng hợp từ dữ liệu thành viên trong phả hệ
 
       if (branchSel.value !== "all") {
         events = events.filter(ev => ev.branch === branchSel.value);
@@ -4730,7 +8143,12 @@ Nam mô A Di Đà Phật! (3 lần)`
         return (a.lunarMonth * 40 + a.lunarDay) - (b.lunarMonth * 40 + b.lunarDay);
       });
 
-      document.getElementById("anniversaryTableBody").innerHTML = events.map(ev => {
+      const annivTbody = document.getElementById("anniversaryTableBody");
+      if (events.length === 0) {
+        annivTbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:22px; color:var(--text-muted);">Chưa có dữ liệu ngày kỵ âm lịch nào trong phả hệ.</td></tr>`;
+        return;
+      }
+      annivTbody.innerHTML = events.map(ev => {
         const solarStr = ev.solarDate
           ? `${WEEKDAYS_VI[ev.solarDate.getDay()]}, ${String(ev.solar.day).padStart(2, "0")}/${String(ev.solar.month).padStart(2, "0")}/${ev.solar.year}`
           : "—";
@@ -4764,8 +8182,135 @@ Nam mô A Di Đà Phật! (3 lần)`
       document.getElementById("memberModal").style.display = "none";
     }
 
-    // Khởi chạy ban đầu
+
+    /**
+     * =================================================================
+     * TẠO BIỂU TƯỢNG ỨNG DỤNG (PWA APP ICON) & NÚT ĐƯA RA MÀN HÌNH CHÍNH
+     * =================================================================
+     */
+    let deferredInstallPrompt = null;
+
+    function generateClanAppIconDataUrl(size) {
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext("2d");
+
+      // Nền đỏ son hoàng gia
+      const grad = ctx.createLinearGradient(0, 0, size, size);
+      grad.addColorStop(0, "#8b1e1e");
+      grad.addColorStop(1, "#520d0d");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, size, size);
+
+      // Viền vàng kim đôi
+      const pad = size * 0.06;
+      ctx.strokeStyle = "#c59b27";
+      ctx.lineWidth = Math.max(2, size * 0.025);
+      ctx.strokeRect(pad, pad, size - pad * 2, size - pad * 2);
+
+      // Vòng tròn trung tâm
+      ctx.beginPath();
+      ctx.arc(size / 2, size / 2, size * 0.36, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255, 248, 231, 0.1)";
+      ctx.fill();
+      ctx.strokeStyle = "#ffe89e";
+      ctx.lineWidth = Math.max(1.5, size * 0.015);
+      ctx.stroke();
+
+      // Chữ GIA PHẢ
+      ctx.fillStyle = "#f7d774";
+      ctx.font = `700 ${Math.round(size * 0.11)}px sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("GIA PHẢ", size / 2, size * 0.40);
+
+      // Chữ TỘC TRÀ
+      ctx.fillStyle = "#ffffff";
+      ctx.font = `800 ${Math.round(size * 0.16)}px sans-serif`;
+      ctx.fillText("TỘC TRÀ", size / 2, size * 0.58);
+
+      return canvas.toDataURL("image/png");
+    }
+
+    function setupPwaManifestAndIcons() {
+      try {
+        const icon192 = generateClanAppIconDataUrl(192);
+        const icon512 = generateClanAppIconDataUrl(512);
+
+        const appleIcon = document.getElementById("appleTouchIcon");
+        if (appleIcon) appleIcon.href = icon192;
+
+        const manifestObj = {
+          name: "Gia Phả Tộc TRÀ",
+          short_name: "Gia Phả TRÀ",
+          description: "Sơ đồ phả hệ, danh bạ và lịch giỗ kỵ Tộc TRÀ",
+          start_url: window.location.href,
+          display: "standalone",
+          background_color: "#faf6ee",
+          theme_color: "#8b1e1e",
+          icons: [
+            { src: icon192, sizes: "192x192", type: "image/png" },
+            { src: icon512, sizes: "512x512", type: "image/png" }
+          ]
+        };
+
+        const blob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+        const manifestUrl = URL.createObjectURL(blob);
+        const manifestLink = document.getElementById("dynamicManifest");
+        if (manifestLink) manifestLink.href = manifestUrl;
+      } catch (e) {}
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const wrap = document.getElementById("nativeInstallPromptWrap");
+      if (wrap) wrap.style.display = "block";
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      closeInstallModal();
+      showToast("✅ Đã thêm biểu tượng Gia Phả Tộc TRÀ ra màn hình chính!");
+    });
+
+    async function runNativeInstallPrompt() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      if (outcome === "accepted") {
+        deferredInstallPrompt = null;
+        closeInstallModal();
+      }
+    }
+
+    function triggerInstallApp() {
+      // Nếu chạy trong chế độ App độc lập rồi thì báo cho người dùng biết
+      if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true) {
+        showToast("📱 Bạn đang mở Gia Phả ở chế độ Ứng dụng màn hình chính rồi!");
+        return;
+      }
+      // Nếu trình duyệt Android/Chrome hỗ trợ cài 1 chạm trực tiếp thì gọi ngay
+      if (deferredInstallPrompt) {
+        runNativeInstallPrompt();
+        return;
+      }
+      // Ngược lại (iPhone Safari hoặc trình duyệt khác) mở hướng dẫn trực quan 2 bước
+      document.getElementById("installAppModal").style.display = "flex";
+    }
+
+    function closeInstallModal() {
+      document.getElementById("installAppModal").style.display = "none";
+    }
+
+    setupPwaManifestAndIcons();
+
+    // Khởi chạy ban đầu & tự động đồng bộ từ Supabase nếu đã cấu hình
     initSupabaseClient();
+    if (supabaseClient) {
+      pullFromSupabase(true).catch(() => {});
+    }
     switchLoginRole("member");
     if (currentSession) {
       applySessionUI();
@@ -4773,10 +8318,21 @@ Nam mô A Di Đà Phật! (3 lần)`
     } else {
       document.getElementById("loginOverlay").style.display = "flex";
     }
-    renderTree(membersData);
+    purgeExpiredClanEvents(true);
+    updateTreeApprovalBadge();
+    switchTab("tree");
+    activateCompactByBranchView(false);
     renderDirectory();
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && supabaseClient) {
+        pullFromSupabase(true).catch(() => {});
+      }
+    });
     window.addEventListener("load", () => {
-      setTimeout(() => centerOnAncestor(false), 80);
+      setTimeout(() => {
+        centerOnAncestor(false);
+        scheduleMinimapDraw();
+      }, 90);
     });
   </script>
 </body>
