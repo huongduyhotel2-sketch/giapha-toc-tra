@@ -3854,7 +3854,7 @@
       admin: {
         username: "Trà Quang Kiên",
         phone: "0903513573",
-        password: "admin123",
+        password: "",
         roleLabel: "Admin Tổng"
       },
       // Danh sách đại diện từng Chi mở động (tối đa 3 người/Chi: Trưởng chi, Phó chi, Ban tổ chức), không set cứng tên cố định
@@ -4421,8 +4421,28 @@ Dữ liệu hiện tại sẽ được sao lưu tự động trước khi ghi đ
       }
     }
 
-    function handleLoginSubmit(e) {
+    function buildAuthPayload() {
+      if (!currentSession) return { role: "guest" };
+      return {
+        role: currentSession.role || "guest",
+        displayName: currentSession.displayName || "",
+        fullName: currentSession.displayName || "",
+        phone: (currentSession.phone || "").replace(/\s+/g, "").trim(),
+        branch: currentSession.branch || "",
+        password: currentSession.password || ""
+      };
+    }
+
+    async function handleLoginSubmit(e) {
       e.preventDefault();
+      const submitBtn = e.target.querySelector("button[type='submit']");
+      const origBtnHtml = submitBtn ? submitBtn.innerHTML : "";
+      const setBtnBusy = (busy) => {
+        if (!submitBtn) return;
+        submitBtn.disabled = busy;
+        submitBtn.innerHTML = busy ? "⏳ Đang xác thực bảo mật..." : origBtnHtml;
+      };
+
       if (selectedLoginRole === "member") {
         const rawName = document.getElementById("loginMemberName").value.trim();
         const rawPhone = document.getElementById("loginMemberPhone").value.replace(/\s+/g, "").trim();
@@ -4440,16 +4460,17 @@ Dữ liệu hiện tại sẽ được sao lưu tự động trước khi ghi đ
 
         const now = new Date();
         const accessTime = now.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) + " " + now.toLocaleDateString("vi-VN");
-        if (!Array.isArray(accountsConfig.memberAccessLogs)) {
-          accountsConfig.memberAccessLogs = [];
-        }
-        accountsConfig.memberAccessLogs.unshift({
+        const accessEntry = {
           id: Date.now(),
           fullName: rawName,
           phone: rawPhone,
           matchedMember: matched ? matched.full_name : "",
           time: accessTime
-        });
+        };
+        if (!Array.isArray(accountsConfig.memberAccessLogs)) {
+          accountsConfig.memberAccessLogs = [];
+        }
+        accountsConfig.memberAccessLogs.unshift(accessEntry);
         accountsConfig.memberAccessLogs = accountsConfig.memberAccessLogs.slice(0, 500);
 
         currentSession = {
@@ -4460,6 +4481,7 @@ Dữ liệu hiện tại sẽ được sao lưu tự động trước khi ghi đ
           memberId: matched ? matched.id : null,
           branch: matched ? matched.branch : ""
         };
+        window._pendingMemberAccessEntry = accessEntry;
       } else if (selectedLoginRole === "branch") {
         if (branchAuthSubMode === "register") {
           const branch = document.getElementById("regBranchSelect").value;
@@ -4516,7 +4538,8 @@ Dữ liệu hiện tại sẽ được sao lưu tự động trước khi ghi đ
             approvedAt: ""
           };
 
-          accountsConfig.branchReps.push(newRep);
+          window._pendingBranchRepReg = newRep;
+          accountsConfig.branchReps.push({ ...newRep, password: "********" });
           persistLocalState();
           syncToSupabaseIfConfigured(false);
           addSystemLog("edit", `${fullName} (${phone})`, `Đăng ký tài khoản đại diện ${branch} (${roleTitle}) — Chờ Admin Trà Quang Kiên phê duyệt`);
@@ -4541,56 +4564,108 @@ Dữ liệu hiện tại sẽ được sao lưu tự động trước khi ghi đ
           const phone = document.getElementById("loginBranchPhone").value.replace(/\s+/g, "").trim();
           const pw = document.getElementById("loginBranchPw").value;
 
-          const matchedRep = (accountsConfig.branchReps || []).find(
-            r => r.branch === branch && (r.phone || "").replace(/\s+/g, "") === phone
-          );
+          if (!supabaseClient) {
+            alert("⚠️ Không thể kết nối máy chủ Supabase để xác thực tài khoản Trưởng Chi.");
+            return;
+          }
 
-          if (!matchedRep) {
-            alert(`Không tìm thấy tài khoản đại diện nào của ${branch} với số điện thoại này.
+          setBtnBusy(true);
+          try {
+            const { data: authRes, error: rpcErr } = await supabaseClient.rpc("verify_giapha_login", {
+              p_role: "branch",
+              p_phone: phone,
+              p_password: pw,
+              p_branch: branch
+            });
+            setBtnBusy(false);
+
+            if (rpcErr) {
+              alert("❌ Lỗi xác thực máy chủ Supabase:
+" + rpcErr.message + "
+
+(Vui lòng kiểm tra đã chạy mã SQL tạo hàm verify_giapha_login trên Supabase chưa).");
+              return;
+            }
+
+            if (!authRes || !authRes.ok) {
+              if (authRes && authRes.code === "PENDING") {
+                const statusArea = document.getElementById("branchPendingStatusArea");
+                if (statusArea) {
+                  statusArea.innerHTML = `
+                    <div class="branch-pending-notice-box">
+                      <span class="notice-big-title">⏳ CHƯA THỂ ĐĂNG NHẬP</span>
+                      <span class="notice-big-body">MỤC NÀY ĐANG ĐỢI ADMIN TRÀ QUANG KIÊN PHÊ DUYỆT.</span>
+                    </div>
+                  `;
+                }
+                showBigPendingApprovalPopup(authRes.fullName || "Đại diện Chi", branch, authRes.roleTitle || "Trưởng chi");
+                return;
+              }
+              if (authRes && authRes.code === "WRONG_PASSWORD") {
+                alert("Mật khẩu không chính xác! Vui lòng kiểm tra lại.");
+                return;
+              }
+              alert(`Không tìm thấy tài khoản đại diện nào của ${branch} với số điện thoại này.
 
 Nếu bạn là người đại diện mới được bình chọn của ${branch}, hãy bấm sang mục "📝 Đăng ký Đại diện Chi" để đăng ký!`);
-            return;
-          }
-
-          if (matchedRep.password !== pw) {
-            alert("Mật khẩu không chính xác! Vui lòng kiểm tra lại.");
-            return;
-          }
-
-          if (matchedRep.status === "pending") {
-            const statusArea = document.getElementById("branchPendingStatusArea");
-            if (statusArea) {
-              statusArea.innerHTML = `
-                <div class="branch-pending-notice-box">
-                  <span class="notice-big-title">⏳ CHƯA THỂ ĐĂNG NHẬP</span>
-                  <span class="notice-big-body">MỤC NÀY ĐANG ĐỢI ADMIN TRÀ QUANG KIÊN PHÊ DUYỆT.</span>
-                </div>
-              `;
+              return;
             }
-            showBigPendingApprovalPopup(matchedRep.fullName, branch, matchedRep.roleTitle);
+
+            currentSession = {
+              role: "branch",
+              displayName: authRes.displayName,
+              roleLabel: authRes.roleLabel || `Trưởng chi (${branch})`,
+              branch: branch,
+              repId: authRes.repId,
+              phone: authRes.phone || phone,
+              password: pw
+            };
+          } catch (err) {
+            setBtnBusy(false);
+            alert("❌ Lỗi kết nối mạng khi đăng nhập: " + (err.message || ""));
+            return;
+          }
+        }
+      } else {
+        const pw = document.getElementById("loginAdminPw").value;
+        if (!supabaseClient) {
+          alert("⚠️ Không thể kết nối máy chủ Supabase để xác thực Admin.");
+          return;
+        }
+
+        setBtnBusy(true);
+        try {
+          const { data: authRes, error: rpcErr } = await supabaseClient.rpc("verify_giapha_login", {
+            p_role: "admin",
+            p_phone: "",
+            p_password: pw,
+            p_branch: ""
+          });
+          setBtnBusy(false);
+
+          if (rpcErr) {
+            alert("❌ Lỗi xác thực Admin trên Supabase:
+" + rpcErr.message + "
+
+(Admin cần chạy đoạn mã SQL bảo mật trong Supabase SQL Editor trước khi sử dụng).");
+            return;
+          }
+          if (!authRes || !authRes.ok) {
+            alert("Mật khẩu Admin Tổng không chính xác!");
             return;
           }
 
           currentSession = {
-            role: "branch",
-            displayName: matchedRep.fullName,
-            roleLabel: `${matchedRep.roleTitle} (${branch})`,
-            branch: branch,
-            repId: matchedRep.id,
-            phone: matchedRep.phone
+            role: "admin",
+            displayName: authRes.displayName || accountsConfig.admin.username,
+            roleLabel: "Admin Tổng",
+            password: pw
           };
-        }
-      } else {
-        const pw = document.getElementById("loginAdminPw").value;
-        if (pw !== accountsConfig.admin.password) {
-          alert("Mật khẩu Admin Tổng không chính xác!");
+        } catch (err) {
+          setBtnBusy(false);
+          alert("❌ Lỗi kết nối mạng khi đăng nhập Admin: " + (err.message || ""));
           return;
         }
-        currentSession = {
-          role: "admin",
-          displayName: accountsConfig.admin.username,
-          roleLabel: "Admin Tổng"
-        };
       }
 
       persistLocalState();
@@ -4598,6 +4673,9 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
       document.getElementById("loginOverlay").style.display = "none";
       const phoneTag = currentSession.phone ? ` — SĐT: ${currentSession.phone}` : "";
       addSystemLog("login", `${currentSession.displayName} (${currentSession.roleLabel}${phoneTag})`, "Truy cập hệ thống Gia Phả");
+      if (supabaseClient) {
+        pullFromSupabase(true).catch(() => {});
+      }
       showToast(`👋 Xin chào ${currentSession.displayName} (${currentSession.roleLabel})`);
     }
     function loginAsGuest() {
@@ -4792,9 +4870,9 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
                 <input type="text" class="form-control" id="admRootName" value="${escapeHtmlSafe(accountsConfig.admin.username)}" required />
               </div>
               <div class="form-group">
-                <label>Mật khẩu Admin Tổng</label>
+                <label>Mật khẩu Admin Tổng (Nhập mật khẩu mới nếu muốn đổi)</label>
                 <div class="pw-input-wrap">
-                  <input type="password" class="form-control" id="admRootPw" value="${escapeHtmlSafe(accountsConfig.admin.password)}" required />
+                  <input type="password" class="form-control" id="admRootPw" value="${escapeHtmlSafe(accountsConfig.admin.password || '********')}" placeholder="Nhập mật khẩu Admin mới..." required />
                   <button type="button" class="pw-eye-btn" onclick="togglePasswordVisibility('admRootPw', this)">👁️</button>
                 </div>
               </div>
@@ -4980,6 +5058,7 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
 
       rep.status = "approved";
       rep.approvedAt = new Date().toLocaleDateString("vi-VN");
+      window._adminAccountsDirty = true;
       persistLocalState();
       applySessionUI();
       addSystemLog("edit", currentSession.displayName, `Phê duyệt đại diện ${rep.branch}: ${rep.fullName} (${rep.roleTitle})`);
@@ -4994,6 +5073,7 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
       if (!confirm(`Từ chối và xóa yêu cầu đăng ký của "${rep.fullName}" (${rep.branch})?`)) return;
 
       accountsConfig.branchReps = accountsConfig.branchReps.filter(r => r.id !== repId);
+      window._adminAccountsDirty = true;
       persistLocalState();
       applySessionUI();
       addSystemLog("edit", currentSession.displayName, `Từ chối đăng ký đại diện ${rep.branch}: ${rep.fullName}`);
@@ -5008,6 +5088,7 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
       if (!confirm(`Gỡ quyền điều hành ${rep.branch} của "${rep.fullName}"?`)) return;
 
       accountsConfig.branchReps = accountsConfig.branchReps.filter(r => r.id !== repId);
+      window._adminAccountsDirty = true;
       persistLocalState();
       applySessionUI();
       addSystemLog("edit", currentSession.displayName, `Gỡ quyền đại diện ${rep.branch}: ${rep.fullName}`);
@@ -5042,6 +5123,7 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
         approvedAt: new Date().toLocaleDateString("vi-VN")
       });
 
+      window._adminAccountsDirty = true;
       persistLocalState();
       applySessionUI();
       addSystemLog("edit", currentSession.displayName, `Cấp trực tiếp đại diện ${branch}: ${fullName} (${roleTitle})`);
@@ -5049,15 +5131,37 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
       showToast(`✅ Đã thêm ${fullName} (${roleTitle} - ${branch})!`);
     }
 
-    function saveAdminPasswords(e) {
+    async function saveAdminPasswords(e) {
       e.preventDefault();
-      accountsConfig.admin.username = document.getElementById("admRootName").value.trim();
-      accountsConfig.admin.password = document.getElementById("admRootPw").value;
+      if (!currentSession || currentSession.role !== "admin") return;
+      const newUsername = document.getElementById("admRootName").value.trim();
+      const newPw = document.getElementById("admRootPw").value;
+
+      accountsConfig.admin.username = newUsername;
+      if (newPw && newPw !== "********") {
+        accountsConfig.admin.password = newPw;
+        window._pendingNewAdminPassword = newPw;
+      }
+      window._adminAccountsDirty = true;
+      currentSession.displayName = newUsername;
 
       persistLocalState();
       applySessionUI();
-      addSystemLog("edit", currentSession.displayName, "Cập nhật thông tin tài khoản Admin Tổng");
-      showToast("✅ Đã lưu cấu hình tài khoản Admin Tổng!");
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) + " " + now.toLocaleDateString("vi-VN");
+      systemLogs.unshift({
+        id: Date.now(),
+        type: "edit",
+        actor: currentSession.displayName,
+        action: "Cập nhật thông tin tài khoản Admin Tổng",
+        time: timeStr
+      });
+      await executeSmartPullMergeAndPush(false, null);
+      if (newPw && newPw !== "********") {
+        currentSession.password = newPw;
+        persistLocalState();
+      }
+      showToast("✅ Đã lưu & đồng bộ cấu hình tài khoản Admin Tổng lên Supabase!");
     }
     function clearSystemLogs() {
       if (!confirm("Xóa toàn bộ nhật ký hệ thống?")) return;
@@ -5220,12 +5324,11 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
       let createdMember = null;
 
       try {
-        // BƯỚC 1 (FETCH): Kéo ngay bản members_json mới nhất từ Supabase về trước
+        const authPayload = buildAuthPayload();
+
+        // BƯỚC 1 (FETCH QUA RPC BẢO MẬT): Kéo bản dữ liệu đã lọc quyền từ Server
         const { data: remoteRow, error: pullErr } = await supabaseClient
-          .from("giapha_state")
-          .select("*")
-          .eq("id", 1)
-          .maybeSingle();
+          .rpc("get_giapha_state", { p_auth: authPayload });
 
         let hasRemoteUpdates = false;
         if (!pullErr && remoteRow) {
@@ -5266,35 +5369,53 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
         );
         persistLocalState();
 
-        // BƯỚC 3 (WRITE): Thực thi ngay lệnh upsert lên bảng giapha_state (id: 1)
-        const accountsPayload = {
-          ...accountsConfig,
+        // BƯỚC 3 (WRITE QUA RPC BẢO MẬT save_giapha_state): Server kiểm tra quyền trước khi ghi
+        const canWriteMembers = currentSession && (currentSession.role === "admin" || currentSession.role === "branch");
+        const accountsPatch = {
           _clanEvents: clanEvents,
           _pendingTreeEdits: pendingTreeEdits,
           _deletedMemberIds: deletedMemberIds.slice(-500),
           _resolvedEditIds: resolvedEditIds.slice(-500)
         };
 
-        const { error } = await supabaseClient
-          .from("giapha_state")
-          .upsert({
-            id: 1,
-            members_json: membersData,
-            accounts_json: accountsPayload,
-            logs_json: systemLogs.slice(0, 200),
-            updated_at: new Date().toISOString()
-          }, { onConflict: "id" });
+        if (window._pendingMemberAccessEntry) {
+          accountsPatch.memberAccessLogEntry = window._pendingMemberAccessEntry;
+        }
+        if (window._pendingBranchRepReg) {
+          accountsPatch.newBranchRepRegistration = window._pendingBranchRepReg;
+        }
+        if (currentSession && currentSession.role === "admin" && window._adminAccountsDirty) {
+          accountsPatch.adminUpdate = {
+            username: accountsConfig.admin.username,
+            password: window._pendingNewAdminPassword || ""
+          };
+          accountsPatch.branchRepsUpdate = accountsConfig.branchReps;
+        }
 
-        if (error) {
-          const errMsg = `${error.message || "Lỗi Supabase"}${error.code ? " (" + error.code + ")" : ""}`;
+        const { data: saveRes, error } = await supabaseClient.rpc("save_giapha_state", {
+          p_auth: authPayload,
+          p_members: canWriteMembers ? membersData : null,
+          p_accounts_patch: accountsPatch,
+          p_new_logs: systemLogs.slice(0, 20)
+        });
+
+        if (error || (saveRes && saveRes.ok === false)) {
+          const errMsg = error
+            ? `${error.message || "Lỗi Supabase"}${error.code ? " (" + error.code + ")" : ""}`
+            : (saveRes.message || "Từ chối cập nhật do không đủ quyền xác thực.");
           if (showFeedback || createdMember) {
-            alert("❌ Đồng bộ lên Supabase thất bại:\n" + errMsg + "\n\nGợi ý kiểm tra:\n1. Đúng Project URL & Anon Public Key chưa?\n2. Đã chạy lệnh tạo bảng giapha_state & mở RLS Policies chưa?");
+            alert("❌ Đồng bộ lên Supabase thất bại:\n" + errMsg + "\n\nGợi ý kiểm tra:\n1. Đã chạy mã SQL tạo 3 hàm bảo mật (get_giapha_state, verify_giapha_login, save_giapha_state) trên Supabase chưa?\n2. Tài khoản đăng nhập còn hợp lệ không?");
           }
           return { ok: false, message: errMsg, createdMember };
         }
 
+        window._pendingMemberAccessEntry = null;
+        window._pendingBranchRepReg = null;
+        window._adminAccountsDirty = false;
+        window._pendingNewAdminPassword = null;
+
         if (showFeedback) {
-          showToast("✅ Đã gộp thông minh & đồng bộ lên Supabase thành công!");
+          showToast("✅ Đã xác thực bảo mật & đồng bộ lên Supabase thành công!");
         }
         return { ok: true, createdMember };
       } catch (e) {
@@ -5331,20 +5452,17 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
       }
       try {
         const { data, error } = await supabaseClient
-          .from("giapha_state")
-          .select("*")
-          .eq("id", 1)
-          .maybeSingle();
+          .rpc("get_giapha_state", { p_auth: buildAuthPayload() });
 
         if (error) {
           if (!isAutoOnLoad) {
-            alert("❌ Lỗi khi tải dữ liệu từ Supabase:\n" + error.message + (error.code ? " (" + error.code + ")" : ""));
+            alert("❌ Lỗi khi tải dữ liệu bảo mật từ Supabase:\n" + error.message + (error.code ? " (" + error.code + ")" : "") + "\n\nLưu ý: Hãy đảm bảo bạn đã chạy mã SQL tạo hàm get_giapha_state trên Supabase!");
           }
           return;
         }
-        if (!data) {
+        if (!data || !data.members_json) {
           if (!isAutoOnLoad) {
-            showToast("⚠️ Bảng giapha_state trên Supabase đang trống (chưa có dòng id=1). Hãy bấm 'Lưu & Đồng bộ lên Cloud' trước!");
+            showToast("⚠️ Bảng giapha_state trên Supabase đang trống (chưa có dòng id=1). Hãy đăng nhập Admin và bấm 'Lưu & Đồng bộ lên Cloud'!");
           }
           return;
         }
