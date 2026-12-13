@@ -5443,6 +5443,10 @@ Dữ liệu hiện tại sẽ được sao lưu tự động trước khi ghi đ
         if (!isAutoOnLoad) showToast("⚠️ Vui lòng nhập URL và Anon Key trước.");
         return;
       }
+      if (!currentSession || currentSession.role === "guest") {
+        if (!isAutoOnLoad) showToast("🔒 Vui lòng đăng nhập bằng SĐT thành viên hoặc mật khẩu Ban điều hành để tải dữ liệu.");
+        return;
+      }
       try {
         const { data, error } = await supabaseClient
           .rpc("get_giapha_state", { p_auth: buildAuthPayload() });
@@ -9374,7 +9378,7 @@ Nam mô A Di Đà Phật! (3 lần)`
           updateTreeApprovalBadge();
         }
       } catch (e) {}
-      if (supabaseClient) {
+      if (supabaseClient && currentSession && currentSession.role !== "guest") {
         pullFromSupabase(true).catch(() => {});
       }
     })();
@@ -9391,7 +9395,7 @@ Nam mô A Di Đà Phật! (3 lần)`
     activateCompactByBranchView(false);
     renderDirectory();
     document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible" && supabaseClient) {
+      if (document.visibilityState === "visible" && supabaseClient && currentSession && currentSession.role !== "guest") {
         pullFromSupabase(true).catch(() => {});
       }
     });
