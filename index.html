@@ -3284,11 +3284,11 @@
       <button type="button" class="tree-overview-pill active" id="pillCompactBranch" onclick="activateCompactByBranchView()" title="Hiển thị sơ đồ phả hệ tinh gọn theo từng Chi">
         📁 Tinh gọn theo chi
       </button>
-      <div class="nested-nav-wrap" id="nestedNavWrap" onmouseenter="handleQuickLocatorHoverOpen()" onmouseleave="handleQuickLocatorHoverLeave()">
-        <button type="button" class="tree-overview-pill" id="btnQuickTreeLocator" onclick="toggleQuickTreeLocator(event)" title="Di chuột (hoặc chạm trên điện thoại) vào từng Chi và từng người để mở tiếp các đời sau; kích đôi chuột để đi tới vị trí trên bản đồ">
+      <div class="nested-nav-wrap" id="nestedNavWrap">
+        <button type="button" class="tree-overview-pill" id="btnQuickTreeLocator" onclick="toggleQuickTreeLocator(event)" title="Bấm (click) để mở danh sách; bấm vào từng Chi và từng người để mở tiếp các đời sau; kích đôi chuột để đi tới vị trí trên sơ đồ">
           🧭 <span id="quickLocatorBtnLabel">Xác định nhanh cây phả hệ của tôi</span> ▾
         </button>
-        <div class="nested-nav-panel" id="nestedNavPanel" onmouseenter="handleQuickLocatorHoverOpen()" onmouseleave="handleQuickLocatorHoverLeave()" onclick="event.stopPropagation()"></div>
+        <div class="nested-nav-panel" id="nestedNavPanel" onclick="event.stopPropagation()"></div>
       </div>
       <button type="button" class="tree-overview-pill my-pending-pill" id="btnMyPendingProposals" style="display:none;" onclick="openMyPendingProposalsModal()" title="Xem các đề xuất cập nhật / thêm mới bạn vừa gửi đang chờ duyệt">
         ⏳ Đề xuất của tôi (<span id="myPendingProposalsCount">0</span>)
@@ -5616,21 +5616,7 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
         .sort((a, b) => (a.sort_order ?? a.id) - (b.sort_order ?? b.id));
     }
 
-    function handleQuickLocatorHoverOpen() {
-      if (window.matchMedia && !window.matchMedia("(hover: hover)").matches) return;
-      clearTimeout(quickLocatorState.closeTimer);
-      if (!quickLocatorState.open) {
-        openQuickTreeLocator();
-      }
-    }
 
-    function handleQuickLocatorHoverLeave() {
-      if (window.matchMedia && !window.matchMedia("(hover: hover)").matches) return;
-      clearTimeout(quickLocatorState.closeTimer);
-      quickLocatorState.closeTimer = setTimeout(() => {
-        closeQuickTreeLocator();
-      }, 450);
-    }
 
     function toggleQuickTreeLocator(event) {
       if (event) event.stopPropagation();
@@ -5679,21 +5665,17 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
       }
     });
 
-    function onHoverQuickBranch(branchName, fromTouch = false) {
-      if (quickLocatorState.activeBranch === branchName && !fromTouch) return;
+    function onSelectQuickBranch(branchName, scrollToNewest = false) {
       quickLocatorState.activeBranch = branchName;
       quickLocatorState.hoveredChain = [];
-      renderQuickTreeLocatorPanel(fromTouch);
+      renderQuickTreeLocatorPanel(scrollToNewest);
     }
 
-    function onHoverQuickPerson(levelIdx, memberId, fromTouch = false) {
-      if (quickLocatorState.hoveredChain[levelIdx] === memberId && quickLocatorState.hoveredChain.length === levelIdx + 1 && !fromTouch) {
-        return;
-      }
+    function onSelectQuickPerson(levelIdx, memberId, scrollToNewest = false) {
       const nextChain = quickLocatorState.hoveredChain.slice(0, levelIdx);
       nextChain[levelIdx] = memberId;
       quickLocatorState.hoveredChain = nextChain;
-      renderQuickTreeLocatorPanel(fromTouch);
+      renderQuickTreeLocatorPanel(scrollToNewest);
     }
 
     let lastTouchTapInfo = { id: null, time: 0 };
@@ -5712,13 +5694,13 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
         }
         const children = getSortedChildrenOf(memberId);
         if (children.length > 0) {
-          onHoverQuickPerson(levelIdx, memberId, true);
+          onSelectQuickPerson(levelIdx, memberId, true);
         } else {
-          onHoverQuickPerson(levelIdx, memberId, false);
+          onSelectQuickPerson(levelIdx, memberId, false);
           showToast("👆 Chạm thêm lần nữa (hoặc bấm nút 'Tới vị trí') để chọn");
         }
       } else {
-        onHoverQuickPerson(levelIdx, memberId, false);
+        onSelectQuickPerson(levelIdx, memberId, false);
       }
     }
 
@@ -5792,10 +5774,9 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
             const isSel = quickLocatorState.activeBranch === b.branch;
             return `
               <div class="nested-item ${isSel ? 'active' : ''}"
-                   onmouseenter="onHoverQuickBranch('${b.branch}', false)"
-                   onclick="onHoverQuickBranch('${b.branch}', true)"
+                   onclick="onSelectQuickBranch('${b.branch}', ${isMobile})"
                    ondblclick="${b.headId ? `selectAndJumpToMemberOnTree(${b.headId})` : ''}"
-                   title="Di chuột/chạm để xem Đời 3 • Kích đôi để tới Trưởng Chi">
+                   title="Bấm (click) để xem Đời 3 • Kích đôi chuột để tới Trưởng Chi">
                 <span>🏮 ${escapeHtmlSafe(b.label)}</span>
                 <span class="nested-item-actions">
                   ${(isMobile && b.headId) ? `<button type="button" class="nested-jump-chip" onclick="event.stopPropagation(); selectAndJumpToMemberOnTree(${b.headId});">Tới vị trí</button>` : ""}
@@ -5804,7 +5785,7 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
               </div>
             `;
           }).join("")}
-          <div class="nested-hint-bar">👆 Chạm Chi để mở Đời 3 • Chạm đôi (hoặc bấm Tới vị trí) để định vị</div>
+          <div class="nested-hint-bar">👆 Bấm (click) vào Chi để mở Đời 3 • Kích đôi (hoặc bấm Tới vị trí) để định vị</div>
         </div>
       `;
 
@@ -5823,10 +5804,9 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
               const orderLabel = idx === 0 ? "Trưởng" : `Thứ ${idx + 1}`;
               return `
                 <div class="nested-item ${isHovered ? 'active' : ''}"
-                     onmouseenter="onHoverQuickPerson(${levelIdx}, ${person.id}, false)"
                      onclick="handleQuickPersonClick(event, ${levelIdx}, ${person.id})"
                      ondblclick="selectAndJumpToMemberOnTree(${person.id})"
-                     title="Di chuột/chạm để xem đời con • Kích đôi chuột để di chuyển tới ${escapeHtmlSafe(person.full_name)} trên bản đồ">
+                     title="Bấm (click) để mở danh sách đời con • Kích đôi chuột để di chuyển tới ${escapeHtmlSafe(person.full_name)} trên bản đồ">
                   <span class="${colorClass}">${idx + 1}. ${escapeHtmlSafe(person.full_name)}</span>
                   <span class="nested-item-actions">
                     <span class="nested-item-sub">${orderLabel}${kids.length > 0 ? ` (${kids.length} con) ▸` : ""}</span>
@@ -5835,7 +5815,7 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
                 </div>
               `;
             }).join("")}
-            <div class="nested-hint-bar">🔴 Nam (Đỏ) • 🔵 Nữ (Xanh) • Kích đôi (hoặc bấm Tới vị trí) để chọn</div>
+            <div class="nested-hint-bar">🔴 Nam (Đỏ) • 🔵 Nữ (Xanh) • Bấm tên để mở đời con • Kích đôi để chọn</div>
           </div>
         `;
       };
