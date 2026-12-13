@@ -4964,7 +4964,7 @@ Dữ liệu hiện tại sẽ được sao lưu tự động trước khi ghi đ
             <span style="font-size:11px; color:var(--text-muted);">Hiện có: <strong>${membersData.length}</strong> thành viên</span>
           </div>
           <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
-            Hệ thống tự động <strong>Gộp thông minh (Pull ➔ Merge ➔ Push)</strong> để tránh ghi đè chéo khi nhiều người cùng cập nhật, kết hợp nén ảnh WebP ≤ 15KB lên kho Storage.
+            Hệ thống tự động <strong>Gộp thông minh (Pull ➔ Merge ➔ Push)</strong> để tránh ghi đè chéo khi nhiều người cùng cập nhật, kết hợp nén ảnh chuẩn JPG 600px (~70–90 KB) lên bucket <code>giapha-images</code>.
           </p>
           <form onsubmit="saveSupabaseSettings(event)">
             <div class="form-group" style="margin-bottom:8px;">
@@ -4992,16 +4992,17 @@ Dữ liệu hiện tại sẽ được sao lưu tự động trước khi ghi đ
           </form>
 
           <hr style="border:none; border-top:1px dashed #d8c3a5; margin:14px 0;" />
-          <div style="background:#f5f9ff; border:1px solid #bfd7f5; border-radius:10px; padding:10px 12px; margin-bottom:12px;">
-            <div style="font-weight:700; color:#1e4669; font-size:13px; margin-bottom:4px;">
-              🖼️ Tối ưu Kho Ảnh Storage (Bucket: giapha-images)
+          <div style="background:#fff8eb; border:1px solid #e6c67c; border-radius:10px; padding:10px 12px; margin-bottom:12px;">
+            <div style="font-weight:700; color:#8b1e1e; font-size:13px; margin-bottom:5px;">
+              🗜️ Tối ưu & Chuyển đổi Ảnh Base64 Cũ sang Storage
             </div>
-            <div style="font-size:11.5px; color:var(--text-muted); margin-bottom:8px;">
-              Ảnh đại diện tải lên tự động nén chuẩn <strong>600px</strong> (~70–90 KB) vào bucket <code>giapha-images</code>. Hiện có <strong>${getOldBase64PhotoMembers().length}</strong> ảnh Base64 cũ trong Database.
-            </div>
-            <button type="button" id="btnMigrateBase64" class="btn-cancel" style="padding:6px 11px; font-size:12px; font-weight:700; color:#1e4669; border-color:#93c5fd; background:#fff;" onclick="migrateOldBase64ImagesToStorage()">
-              🗜️ Nén & chuyển ảnh Base64 cũ sang Storage (${getOldBase64PhotoMembers().length})
+            <p style="font-size:11.5px; color:var(--text-muted); margin-bottom:8px; line-height:1.45;">
+              Tự động quét toàn bộ danh sách thành viên trong Database, nén ảnh Base64 cũ về chuẩn <strong>600px (JPG 75%)</strong> và đẩy hết lên bucket <code>giapha-images</code> để làm nhẹ hoàn toàn dữ liệu gia phả.
+            </p>
+            <button type="button" id="btnMigrateBase64Storage" class="btn-save" style="padding:7px 12px; font-size:12px;" onclick="migrateLegacyBase64ImagesToStorage()">
+              🗜️ Nén & chuyển ảnh Base64 cũ sang Storage
             </button>
+            <div id="base64MigrationStatus" style="font-size:11.5px; color:#5c4b41; margin-top:6px; font-weight:600;"></div>
           </div>
 
           <div style="background:#fdf8f0; border:1px solid #e6d5b8; border-radius:10px; padding:10px 12px;">
@@ -7393,71 +7394,103 @@ Dữ liệu hiện tại sẽ được sao lưu tự động trước khi ghi đ
     }
 
     /**
-     * TỰ ĐỘNG THU NHỎ & NÉN ẢNH TRƯỚC KHI ĐẨY LÊN SUPABASE STORAGE (BUCKET: giapha-images)
-     * - Ảnh đại diện (folder = "avatars"): 600px, chất lượng 75% (~70-90 KB)
-     * - Ảnh sự kiện/từ đường (folder = "events"): 1000px, chất lượng 78% (~180-220 KB)
+     * NÉN ẢNH CHUẨN JPG & ĐẨY TRỰC TIẾP LÊN SUPABASE STORAGE BUCKET 'giapha-images'
+     * - folder = "avatars": tối đa 600px, chất lượng 75% (~70-90 KB)
+     * - folder = "events": tối đa 1000px, chất lượng 78%
      */
-    async function compressAndUploadImage(file, folder = "avatars") {
-      if (!file) return "";
+    function loadImageFromSource(source) {
+      return new Promise((resolve, reject) => {
+        const handleDataUrl = (dataUrl) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => reject(new Error("Không thể đọc dữ liệu hình ảnh."));
+          img.src = dataUrl;
+        };
+
+        if (typeof source === "string") {
+          handleDataUrl(source);
+        } else if (source instanceof Blob) {
+          const reader = new FileReader();
+          reader.onload = (e) => handleDataUrl(e.target.result);
+          reader.onerror = () => reject(new Error("Lỗi đọc tệp hình ảnh."));
+          reader.readAsDataURL(source);
+        } else {
+          reject(new Error("Nguồn ảnh không hợp lệ."));
+        }
+      });
+    }
+
+    async function compressAndUploadImage(fileOrDataUrl, folder = "avatars", customPrefix = "") {
       if (!supabaseClient) {
-        throw new Error("Chưa kết nối được máy chủ Supabase Storage.");
+        throw new Error("Chưa kết nối Supabase Cloud. Vui lòng kiểm tra cấu hình Supabase.");
       }
 
-      const isAvatar = folder === "avatars";
-      const MAX_SIZE = isAvatar ? 600 : 1000;
-      const QUALITY = isAvatar ? 0.75 : 0.78;
+      const isEventFolder = folder === "events";
+      const maxDim = isEventFolder ? 1000 : 600;
+      const quality = isEventFolder ? 0.78 : 0.75;
 
-      const compressedBlob = await new Promise((resolve, reject) => {
-        const img = new Image();
-        const reader = new FileReader();
-        reader.onload = (e) => { img.src = e.target.result; };
-        reader.onerror = () => reject(new Error("Không thể đọc tệp ảnh"));
-        img.onerror = () => reject(new Error("Tệp ảnh không hợp lệ"));
-        img.onload = () => {
-          let width = img.width;
-          let height = img.height;
+      const img = await loadImageFromSource(fileOrDataUrl);
 
-          if (width > height && width > MAX_SIZE) {
-            height = Math.round((height * MAX_SIZE) / width);
-            width = MAX_SIZE;
-          } else if (height > MAX_SIZE) {
-            width = Math.round((width * MAX_SIZE) / height);
-            height = MAX_SIZE;
-          }
+      let targetW = img.width;
+      let targetH = img.height;
+      if (targetW > maxDim || targetH > maxDim) {
+        if (targetW >= targetH) {
+          targetH = Math.round((targetH * maxDim) / targetW);
+          targetW = maxDim;
+        } else {
+          targetW = Math.round((targetW * maxDim) / targetH);
+          targetH = maxDim;
+        }
+      }
 
-          const canvas = document.createElement("canvas");
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext("2d");
-          ctx.imageSmoothingEnabled = true;
-          ctx.imageSmoothingQuality = "high";
-          ctx.drawImage(img, 0, 0, width, height);
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, targetW);
+      canvas.height = Math.max(1, targetH);
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-          canvas.toBlob(
-            (blob) => (blob ? resolve(blob) : reject(new Error("Lỗi nén ảnh"))),
-            "image/jpeg",
-            QUALITY
-          );
-        };
-        reader.readAsDataURL(file);
+      const jpgBlob = await new Promise((resolve, reject) => {
+        canvas.toBlob(
+          (blob) => (blob ? resolve(blob) : reject(new Error("Không thể nén ảnh sang định dạng JPG."))),
+          "image/jpeg",
+          quality
+        );
       });
 
-      const fileName = `${folder}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.jpg`;
-      const { error: uploadError } = await supabaseClient.storage
+      const safePrefix = (customPrefix || (isEventFolder ? "event" : "avatar"))
+        .replace(/[^a-zA-Z0-9_-]/g, "_");
+      const randTag = Math.random().toString(36).slice(2, 7);
+      const filePath = `${folder}/${safePrefix}_${Date.now()}_${randTag}.jpg`;
+
+      const { error: upErr } = await supabaseClient.storage
         .from("giapha-images")
-        .upload(fileName, compressedBlob, {
+        .upload(filePath, jpgBlob, {
           contentType: "image/jpeg",
           cacheControl: "31536000",
-          upsert: false
+          upsert: true
         });
 
-      if (uploadError) throw uploadError;
+      if (upErr) {
+        throw new Error(`Lỗi đẩy ảnh lên bucket giapha-images: ${upErr.message}`);
+      }
 
-      const { data } = supabaseClient.storage
+      const { data: pubData } = supabaseClient.storage
         .from("giapha-images")
-        .getPublicUrl(fileName);
+        .getPublicUrl(filePath);
 
-      return data.publicUrl;
+      if (!pubData || !pubData.publicUrl) {
+        throw new Error("Không lấy được đường dẫn công khai (publicUrl) từ Supabase Storage.");
+      }
+
+      return {
+        publicUrl: pubData.publicUrl,
+        sizeKB: Math.max(1, Math.round(jpgBlob.size / 1024)),
+        filePath
+      };
     }
 
     async function handleDualLayerUpload(event, memberId) {
@@ -7467,11 +7500,10 @@ Dữ liệu hiện tại sẽ được sao lưu tự động trước khi ghi đ
       const member = membersData.find(m => m.id === memberId);
       if (!member) return;
 
-      showToast("⏳ Đang nén ảnh (600px) & tải lên Supabase Storage...");
+      showToast("⏳ Đang nén ảnh 600px (JPG) & tải lên giapha-images...");
 
       try {
-        const avatarUrl = await compressAndUploadImage(file, "avatars");
-        if (!avatarUrl) return;
+        const { publicUrl, sizeKB } = await compressAndUploadImage(file, "avatars", `member_${memberId}`);
 
         if (!canApplyDirectTreeChange(member.branch)) {
           queuePendingTreeEdit({
@@ -7480,82 +7512,96 @@ Dữ liệu hiện tại sẽ được sao lưu tự động trước khi ghi đ
             memberName: member.full_name,
             branch: member.branch || "Gốc",
             generation: member.generation,
-            avatar_url: avatarUrl,
-            thumb_url: avatarUrl
+            avatar_url: publicUrl,
+            thumb_url: publicUrl
           });
           openMemberModal(memberId);
           return;
         }
 
-        member.avatar_url = avatarUrl;
-        member.thumb_url = avatarUrl;
+        member.avatar_url = publicUrl;
+        member.thumb_url = publicUrl;
         member.updated_at = new Date().toISOString();
 
         syncAllClanData(`Cập nhật ảnh chân dung: ${member.full_name}`, memberId);
         openMemberModal(memberId);
-        showToast("📷 Đã cập nhật ảnh & đồng bộ lên giapha-images!");
+        showToast(`📷 Đã nén (${sizeKB} KB) & lưu ảnh lên giapha-images thành công!`);
       } catch (err) {
-        console.error("Lỗi tải ảnh lên giapha-images:", err);
-        alert("❌ Không thể tải ảnh lên Supabase Storage:
-" + (err.message || err));
+        console.error(err);
+        alert("❌ Không thể tải ảnh lên Supabase Storage:\n" + (err.message || "Lỗi kết nối mạng"));
       } finally {
-        event.target.value = "";
+        if (event.target) event.target.value = "";
       }
     }
 
-    function getOldBase64PhotoMembers() {
-      return (membersData || []).filter(m => {
-        const src = m.avatar_url || m.thumb_url || "";
-        return src.startsWith("data:image/") && !src.startsWith("data:image/svg+xml");
-      });
+    function isLegacyRasterBase64(url) {
+      return typeof url === "string" && /^data:image\/(jpeg|jpg|png|webp|gif|bmp);base64,/i.test(url);
     }
 
-    async function migrateOldBase64ImagesToStorage() {
+    async function migrateLegacyBase64ImagesToStorage() {
+      if (!currentSession || currentSession.role !== "admin") {
+        showToast("🔒 Chỉ Admin Tổng mới có quyền chạy chuyển đổi dữ liệu hàng loạt.");
+        return;
+      }
       if (!supabaseClient) {
-        alert("⚠️ Chưa kết nối được máy chủ Supabase.");
-        return;
-      }
-      const targets = getOldBase64PhotoMembers();
-      if (targets.length === 0) {
-        showToast("✅ Tất cả ảnh trong Database đều đã tối ưu, không còn ảnh Base64 cũ!");
-        return;
-      }
-      if (!confirm(`Tìm thấy ${targets.length} thành viên đang lưu ảnh Base64 cũ trong Database.
-Bạn có muốn tự động nén xuống 600px và chuyển toàn bộ sang kho ảnh giapha-images không?`)) {
+        alert("⚠️ Vui lòng kết nối Supabase Cloud trước khi chuyển đổi ảnh.");
         return;
       }
 
-      const btn = document.getElementById("btnMigrateBase64");
+      const targets = membersData.filter(
+        m => isLegacyRasterBase64(m.avatar_url) || isLegacyRasterBase64(m.thumb_url)
+      );
+
+      if (targets.length === 0) {
+        showToast("✅ Toàn bộ dữ liệu thành viên đã dùng đường dẫn ảnh nhẹ, không còn ảnh Base64 cũ!");
+        return;
+      }
+
+      if (!confirm(`Tìm thấy ${targets.length} thành viên đang lưu ảnh Base64 cũ trong Database.\nHệ thống sẽ tự động nén về chuẩn 600px (JPG ~75%) và chuyển hết lên bucket 'giapha-images'. Tiếp tục?`)) {
+        return;
+      }
+
+      const btn = document.getElementById("btnMigrateBase64Storage");
+      const statusEl = document.getElementById("base64MigrationStatus");
       if (btn) {
         btn.disabled = true;
-        btn.textContent = `⏳ Đang xử lý 0/${targets.length}...`;
+        btn.textContent = "⏳ Đang quét & nén ảnh lên Storage...";
       }
 
       let successCount = 0;
+      let failCount = 0;
+
       for (let i = 0; i < targets.length; i++) {
         const m = targets[i];
-        if (btn) btn.textContent = `⏳ Đang xử lý ${i + 1}/${targets.length}...`;
+        const rawDataUrl = isLegacyRasterBase64(m.avatar_url) ? m.avatar_url : m.thumb_url;
+        if (statusEl) {
+          statusEl.textContent = `⏳ Đang xử lý (${i + 1}/${targets.length}): ${m.full_name}...`;
+        }
         try {
-          const dataUrl = m.avatar_url || m.thumb_url;
-          const res = await fetch(dataUrl);
-          const rawBlob = await res.blob();
-          const newUrl = await compressAndUploadImage(rawBlob, "avatars");
-          if (newUrl) {
-            m.avatar_url = newUrl;
-            m.thumb_url = newUrl;
-            m.updated_at = new Date().toISOString();
-            successCount++;
-          }
+          const { publicUrl } = await compressAndUploadImage(rawDataUrl, "avatars", `member_${m.id}`);
+          m.avatar_url = publicUrl;
+          m.thumb_url = publicUrl;
+          m.updated_at = new Date().toISOString();
+          successCount++;
         } catch (err) {
           console.warn(`Lỗi chuyển ảnh cho ${m.full_name}:`, err);
+          failCount++;
         }
       }
 
       if (successCount > 0) {
-        syncAllClanData(`Chuyển đổi ${successCount} ảnh Base64 cũ sang Storage (giapha-images)`);
+        syncAllClanData(`Nén & chuyển ${successCount} ảnh Base64 sang Storage giapha-images`);
+        await executeSmartPullMergeAndPush(false, null);
       }
-      renderAdminTab("cloud");
-      showToast(`✅ Đã nén & chuyển ${successCount}/${targets.length} ảnh sang giapha-images!`);
+
+      if (statusEl) {
+        statusEl.textContent = `✅ Hoàn tất: Đã chuyển ${successCount}/${targets.length} ảnh sang giapha-images${failCount > 0 ? ` (${failCount} ảnh lỗi)` : ""}.`;
+      }
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = "🗜️ Nén & chuyển ảnh Base64 cũ sang Storage";
+      }
+      showToast(`✅ Đã nén & chuyển ${successCount} ảnh sang Storage giapha-images!`);
     }
 
     /**
