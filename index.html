@@ -4580,10 +4580,7 @@ Dữ liệu hiện tại sẽ được sao lưu tự động trước khi ghi đ
             setBtnBusy(false);
 
             if (rpcErr) {
-              alert("❌ Lỗi xác thực máy chủ Supabase:
-" + rpcErr.message + "
-
-(Vui lòng kiểm tra đã chạy mã SQL tạo hàm verify_giapha_login trên Supabase chưa).");
+              alert("❌ Lỗi xác thực máy chủ Supabase:\n" + rpcErr.message + "\n\n(Vui lòng kiểm tra đã chạy mã SQL tạo hàm verify_giapha_login trên Supabase chưa).");
               return;
             }
 
@@ -4605,9 +4602,7 @@ Dữ liệu hiện tại sẽ được sao lưu tự động trước khi ghi đ
                 alert("Mật khẩu không chính xác! Vui lòng kiểm tra lại.");
                 return;
               }
-              alert(`Không tìm thấy tài khoản đại diện nào của ${branch} với số điện thoại này.
-
-Nếu bạn là người đại diện mới được bình chọn của ${branch}, hãy bấm sang mục "📝 Đăng ký Đại diện Chi" để đăng ký!`);
+              alert(`Không tìm thấy tài khoản đại diện nào của ${branch} với số điện thoại này.\n\nNếu bạn là người đại diện mới được bình chọn của ${branch}, hãy bấm sang mục "📝 Đăng ký Đại diện Chi" để đăng ký!`);
               return;
             }
 
@@ -4644,10 +4639,7 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
           setBtnBusy(false);
 
           if (rpcErr) {
-            alert("❌ Lỗi xác thực Admin trên Supabase:
-" + rpcErr.message + "
-
-(Admin cần chạy đoạn mã SQL bảo mật trong Supabase SQL Editor trước khi sử dụng).");
+            alert("❌ Lỗi xác thực Admin trên Supabase:\n" + rpcErr.message + "\n\n(Admin cần chạy đoạn mã SQL bảo mật trong Supabase SQL Editor trước khi sử dụng).");
             return;
           }
           if (!authRes || !authRes.ok) {
@@ -4678,6 +4670,7 @@ Nếu bạn là người đại diện mới được bình chọn của ${branc
       }
       showToast(`👋 Xin chào ${currentSession.displayName} (${currentSession.roleLabel})`);
     }
+
     function loginAsGuest() {
       currentSession = {
         role: "guest",
